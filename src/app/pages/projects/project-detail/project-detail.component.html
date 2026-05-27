@@ -1,0 +1,20 @@
+<div class="page-content">
+  @if (loading()) { <p>Loading...</p> } @else if (project(); as p) {
+    <app-page-header [title]="p.name" [subtitle]="p.description ?? ''">
+      <a mat-flat-button color="primary" routerLink="/app/projects/{{ p.id }}/board">Kanban board</a>
+      <ng-container *hasPermission="'Projects.Edit'">
+        <a mat-button routerLink="/app/projects/{{ p.id }}/edit">Edit</a>
+      </ng-container>
+    </app-page-header>
+    <div class="app-card">
+      <p><strong>Start:</strong> {{ p.startDate ?? '—' }}</p>
+      <p><strong>End:</strong> {{ p.endDate ?? '—' }}</p>
+      <h3>Columns</h3>
+      <ul>
+        @for (col of p.columns; track col.id) {
+          <li>{{ col.name }} ({{ col.tasks.length }} tasks)</li>
+        }
+      </ul>
+    </div>
+  }
+</div>

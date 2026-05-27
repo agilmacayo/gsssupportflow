@@ -1,0 +1,17 @@
+<div class="layout" [class.sidebar-collapsed]="sidebarCollapsed()" [class.mobile]="isMobile()">
+  @if (isMobile() && mobileSidebarOpen()) {
+    <div class="sidebar-backdrop" (click)="closeMobileSidebar()"></div>
+  }
+  <app-sidebar
+    [collapsed]="sidebarCollapsed() && !isMobile()"
+    [mobileOpen]="mobileSidebarOpen()"
+    (navigate)="closeMobileSidebar()"
+  />
+  <div class="layout-main">
+    <app-header (menuToggle)="toggleMenu()" />
+    <main class="page-content">
+      <router-outlet />
+    </main>
+  </div>
+  <app-ticket-create-modal />
+</div>

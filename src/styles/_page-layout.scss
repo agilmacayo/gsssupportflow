@@ -1,0 +1,141 @@
+@use 'variables' as *;
+
+.loading-text,
+.empty-msg {
+  color: $text-muted;
+  font-size: 0.9375rem;
+}
+
+.empty-msg {
+  text-align: center;
+  padding: 2rem;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  @media (max-width: 1400px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @media (max-width: 900px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: 520px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kpi-card {
+  --kpi-color: #{$accent};
+  background: $card-bg;
+  border-radius: $radius-lg;
+  border: 1px solid $border-color;
+  box-shadow: $shadow-card;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 130px;
+
+  .kpi-icon-wrap {
+    margin-bottom: 0.25rem;
+  }
+
+  .kpi-icon-dot {
+    display: inline-block;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--kpi-color) 14%, white);
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 10px;
+      border-radius: 4px;
+      background: var(--kpi-color);
+    }
+  }
+
+  .kpi-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: $text-primary;
+  }
+
+  .kpi-label {
+    font-size: 0.8125rem;
+    color: $text-muted;
+    font-weight: 500;
+  }
+
+  .kpi-link {
+    margin-top: auto;
+    font-size: 0.8125rem;
+    color: $accent;
+    text-decoration: none;
+    font-weight: 500;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.panel-title {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: $text-primary;
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 140px;
+  flex: 1;
+
+  label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: $text-muted;
+  }
+
+  select,
+  input {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid $border-color;
+    border-radius: $radius;
+    font-size: 0.875rem;
+    background: #fff;
+    color: $text-primary;
+  }
+}
+
+.filter-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.filter-grow {
+  flex: 2;
+  min-width: 180px;
+}
+
+.ticket-id-link {
+  color: $accent;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

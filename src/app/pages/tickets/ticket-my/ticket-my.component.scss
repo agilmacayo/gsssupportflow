@@ -1,0 +1,83 @@
+@use '../../../../styles/variables' as *;
+
+.charts-row-my {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+
+  @media (max-width: 1000px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.chart-panel {
+  background: $card-bg;
+  border-radius: $radius-lg;
+  border: 1px solid $border-color;
+  box-shadow: $shadow-card;
+  padding: 1.25rem;
+}
+
+.chart-with-legend {
+  display: grid;
+  grid-template-columns: minmax(140px, 200px) 1fr;
+  gap: 1rem;
+  align-items: center;
+
+  @media (max-width: 520px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.chart-canvas-wrap {
+  position: relative;
+
+  &.doughnut {
+    max-width: 200px;
+    margin: 0 auto;
+    aspect-ratio: 1;
+  }
+
+  &.line {
+    height: 220px;
+  }
+}
+
+.chart-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+
+  li {
+    display: grid;
+    grid-template-columns: 12px 1fr auto;
+    gap: 0.5rem;
+    align-items: center;
+    color: $text-muted;
+
+    strong {
+      color: $text-primary;
+      font-weight: 600;
+    }
+
+    &.total {
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid $border-color;
+      grid-template-columns: 1fr;
+      font-weight: 600;
+      color: $text-primary;
+    }
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+}

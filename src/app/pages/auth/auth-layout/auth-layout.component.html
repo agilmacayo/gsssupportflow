@@ -1,0 +1,35 @@
+<div class="auth-page">
+  <header class="auth-brand">
+    <a routerLink="/login" class="brand-link">
+      <div class="brand-logo" aria-hidden="true">G77</div>
+      <div class="brand-text">
+        <strong>GRUPO 77 IMPORT, C.A.</strong>
+        <span>Sistema de Soporte e Inventario</span>
+      </div>
+    </a>
+  </header>
+
+  <main class="auth-main" [class.no-hero]="!showHero">
+    <section class="auth-form-section">
+      <div class="auth-card">
+        <h1>{{ title }}</h1>
+        @if (subtitle) {
+          <p class="auth-subtitle">{{ subtitle }}</p>
+        }
+        <ng-content />
+      </div>
+    </section>
+
+    @if (showHero) {
+      <section class="auth-hero" aria-hidden="true">
+        <div class="hero-glow"></div>
+        <div class="hero-dots"></div>
+        <img src="/images/login-illustration.svg" alt="" class="hero-image" width="560" height="420" />
+      </section>
+    }
+  </main>
+
+  <footer class="auth-footer">
+    © {{ currentYear }} Grupo 77 Import, C.A. Todos los derechos reservados.
+  </footer>
+</div>

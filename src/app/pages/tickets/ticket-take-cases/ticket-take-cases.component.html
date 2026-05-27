@@ -1,0 +1,93 @@
+<app-page-header
+  title="Toma de Casos"
+  subtitle="Tickets abiertos sin asignar disponibles para tomar."
+>
+  <button type="button" class="btn-outline-gss" (click)="reload()" [disabled]="loading()">
+    Actualizar
+  </button>
+</app-page-header>
+
+@if (loading()) {
+  <p class="loading-text">Cargando casos...</p>
+} @else {
+  <div class="filter-bar">
+    <div class="filter-field">
+      <label for="tcStatus">Estado</label>
+      <select id="tcStatus" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
+        <option value="1">Abiertos</option>
+        <option value="">Todos</option>
+      </select>
+    </div>
+    <div class="filter-field">
+      <label for="tcPriority">Prioridad</label>
+      <select id="tcPriority" [ngModel]="priorityFilter()" (ngModelChange)="priorityFilter.set($event)">
+        <option value="">Todas</option>
+        @for (p of priorityOptions(); track p) {
+          <option [value]="p">{{ p }}</option>
+        }
+      </select>
+    </div>
+    <div class="filter-field" style="flex: 2">
+      <label for="tcSearch">Buscar</label>
+      <input
+        id="tcSearch"
+        pInputText
+        type="search"
+        class="w-full"
+        placeholder="Número, título, solicitante..."
+        [ngModel]="searchFilter()"
+        (ngModelChange)="searchFilter.set($event)"
+      />
+    </div>
+    <div class="filter-actions">
+      <button type="button" class="btn-outline-gss" (click)="clearFilters()">Limpiar filtros</button>
+    </div>
+  </div>
+
+  <div class="panel-card">
+    @if (!filteredTickets().length) {
+      <p class="empty-msg">No hay casos abiertos disponibles.</p>
+    } @else {
+      <p-table [value]="filteredTickets()" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[5, 10, 25]">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>ID Ticket</th>
+            <th>Título</th>
+            <th>Solicitante</th>
+            <th>Prioridad</th>
+            <th>Fecha Creación</th>
+            <th style="width: 140px">Acción</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-row>
+          <tr>
+            <td>
+              <a class="ticket-id-link" href="#" (click)="openDetail(row.id); $event.preventDefault()">
+                INC-{{ row.id }}
+              </a>
+            </td>
+            <td>{{ row.title }}</td>
+            <td>{{ row.createdByUserName }}</td>
+            <td>
+              <span class="badge-pill" [class]="priorityClass(row.ticketPriorityName)">
+                {{ row.ticketPriorityName }}
+              </span>
+            </td>
+            <td>{{ row.createdAtDisplay }}</td>
+            <td>
+              <button
+                type="button"
+                class="btn-primary-gss"
+                style="padding: 0.4rem 0.75rem; font-size: 0.8125rem"
+                [disabled]="takingId() === row.id"
+                (click)="takeCase(row, $event)"
+              >
+                {{ takingId() === row.id ? 'Tomando...' : 'Tomar Caso' }}
+              </button>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    }
+  </div>
+}

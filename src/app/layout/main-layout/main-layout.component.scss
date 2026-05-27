@@ -1,0 +1,49 @@
+@use '../../../styles/variables' as *;
+
+.layout {
+  min-height: 100vh;
+  background: $content-bg;
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 150;
+  pointer-events: auto;
+}
+
+.layout-main {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 1;
+
+  @media (min-width: $breakpoint-mobile) {
+    margin-left: $sidebar-width;
+    width: calc(100% - #{$sidebar-width});
+  }
+}
+
+.layout.sidebar-collapsed:not(.mobile) .layout-main {
+  @media (min-width: $breakpoint-mobile) {
+    margin-left: $sidebar-collapsed;
+    width: calc(100% - #{$sidebar-collapsed});
+  }
+}
+
+.layout.mobile .layout-main {
+  margin-left: 0;
+  width: 100%;
+}
+
+.page-content {
+  flex: 1;
+  padding: 1.5rem 1.75rem 2rem;
+  background: $content-bg;
+
+  @media (max-width: $breakpoint-mobile) {
+    padding: 1rem;
+  }
+}

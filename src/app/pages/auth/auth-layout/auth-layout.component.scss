@@ -1,0 +1,50 @@
+@use '../auth-shared' as *;
+
+.auth-page {
+  @include auth-page-shell;
+}
+
+.auth-brand {
+  @include auth-brand;
+}
+
+.auth-main {
+  @include auth-main-grid;
+
+  &.no-hero {
+    grid-template-columns: minmax(320px, 520px);
+    justify-content: center;
+  }
+}
+
+.auth-form-section {
+  width: 100%;
+}
+
+.auth-card {
+  @include auth-card;
+  @include auth-form-controls;
+
+  h1 {
+    margin: 0 0 0.5rem;
+    font-size: 1.875rem;
+    font-weight: 800;
+    color: $primary-dark;
+    letter-spacing: -0.02em;
+  }
+
+  .auth-subtitle {
+    margin: 0 0 2rem;
+    color: $text-muted;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+}
+
+.auth-hero {
+  @include auth-hero;
+}
+
+.auth-footer {
+  @include auth-footer;
+}

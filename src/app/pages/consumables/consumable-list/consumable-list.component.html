@@ -1,0 +1,42 @@
+<app-page-header title="Inventario de Consumibles" subtitle="Consulta y administración de consumibles y existencias.">
+  <ng-container *hasPermission="'Inventory.Create'">
+    <a class="btn-primary-gss" routerLink="/app/consumables/new">+ Nuevo Consumible</a>
+  </ng-container>
+</app-page-header>
+
+@if (loading()) {
+  <p class="loading-text">Cargando consumibles...</p>
+} @else {
+  <div class="filter-bar">
+    <div class="filter-field filter-grow">
+      <label for="consSearch">Buscar</label>
+      <input
+        id="consSearch"
+        type="search"
+        placeholder="Nombre o SKU..."
+        [ngModel]="searchFilter()"
+        (ngModelChange)="searchFilter.set($event)"
+      />
+    </div>
+    <div class="filter-field">
+      <label for="consStock">Stock</label>
+      <select id="consStock" [ngModel]="stockFilter()" (ngModelChange)="stockFilter.set($event)">
+        @for (opt of stockOptions; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button type="button" class="btn-outline-gss" (click)="clearFilters()">Limpiar filtros</button>
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <app-data-table
+      [data]="filteredItems()"
+      [columns]="columns"
+      exportFileName="consumibles"
+      (rowSelect)="onRowSelect($event)"
+    />
+  </div>
+}

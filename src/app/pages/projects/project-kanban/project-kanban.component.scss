@@ -1,0 +1,167 @@
+@use '../../../../styles/variables' as *;
+
+.kanban-board {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  padding-bottom: 1rem;
+  align-items: flex-start;
+}
+
+.kanban-column {
+  min-width: 280px;
+  max-width: 300px;
+  flex: 0 0 280px;
+  border-radius: $radius-lg;
+  border: 1px solid $border-color;
+  background: $card-bg;
+  box-shadow: $shadow-card;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 220px);
+
+  &.tone-start .column-header {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+  &.tone-progress .column-header {
+    background: #bfdbfe;
+    color: #1e40af;
+  }
+  &.tone-review .column-header {
+    background: #fef3c7;
+    color: #b45309;
+  }
+  &.tone-done .column-header {
+    background: #d1fae5;
+    color: #047857;
+  }
+  &.tone-default .column-header {
+    background: #f1f5f9;
+    color: $text-primary;
+  }
+}
+
+.column-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.875rem 1rem;
+  border-radius: $radius-lg $radius-lg 0 0;
+  font-weight: 700;
+
+  h3 {
+    margin: 0;
+    font-size: 0.875rem;
+  }
+
+  .count {
+    font-size: 0.75rem;
+    background: rgba(255, 255, 255, 0.65);
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+  }
+}
+
+.task-list {
+  flex: 1;
+  min-height: 120px;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  overflow-y: auto;
+}
+
+.task-card {
+  position: relative;
+  padding: 0.875rem;
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: $radius;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+  cursor: grab;
+
+  .task-top {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-right: 2rem;
+
+    strong {
+      font-size: 0.875rem;
+      color: $text-primary;
+      line-height: 1.35;
+    }
+  }
+
+  .task-project {
+    font-size: 0.75rem;
+    color: $accent;
+    font-weight: 600;
+  }
+
+  .task-desc {
+    margin: 0.5rem 0 0;
+    font-size: 0.75rem;
+    color: $text-muted;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .task-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .task-due {
+    font-size: 0.7rem;
+    color: $text-muted;
+  }
+
+  .task-assignee {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: $accent;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.add-card-btn {
+  margin: 0 0.75rem 0.75rem;
+  padding: 0.5rem;
+  border: 1px dashed $border-color;
+  border-radius: $radius;
+  background: transparent;
+  color: $text-muted;
+  font-size: 0.8125rem;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.cdk-drag-preview {
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+  border-radius: $radius;
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.35;
+  border: 2px dashed $accent;
+  border-radius: $radius;
+  min-height: 80px;
+}

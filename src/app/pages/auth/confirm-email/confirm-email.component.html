@@ -1,0 +1,45 @@
+<app-auth-layout
+  title="Confirmar correo"
+  [subtitle]="confirmed() ? '' : 'Ingrese su correo para reenviar el enlace de confirmación.'"
+  [showHero]="false"
+>
+  @if (loading() && !confirmed() && !errorMessage()) {
+    <p class="auth-subtitle">Confirmando su correo electrónico...</p>
+  } @else if (confirmed()) {
+    <p class="auth-success">{{ successMessage() }}</p>
+    <a routerLink="/login" class="auth-submit-btn" style="text-decoration: none; margin-top: 0.5rem">Iniciar sesión</a>
+  } @else {
+    <form class="auth-form" [formGroup]="resendForm" (ngSubmit)="resend()">
+      <div class="auth-field">
+        <label for="resendEmail">Correo electrónico</label>
+        <div
+          class="auth-input-wrap"
+          [class.invalid]="resendForm.controls.email.touched && resendForm.controls.email.invalid"
+        >
+          <svg lucideMail [size]="18" class="field-icon" />
+          <input
+            id="resendEmail"
+            type="email"
+            formControlName="email"
+            placeholder="usuario@grupo77.com"
+            autocomplete="email"
+          />
+        </div>
+      </div>
+
+      @if (errorMessage()) {
+        <p class="auth-error" role="alert">{{ errorMessage() }}</p>
+      }
+      @if (successMessage()) {
+        <p class="auth-success">{{ successMessage() }}</p>
+      }
+
+      <button type="submit" class="auth-submit-btn" [disabled]="loading()">
+        <svg lucideSend [size]="20" />
+        <span>{{ loading() ? 'Enviando...' : 'Reenviar confirmación' }}</span>
+      </button>
+    </form>
+
+    <a routerLink="/login" class="auth-back-link">Volver al inicio de sesión</a>
+  }
+</app-auth-layout>

@@ -1,0 +1,178 @@
+@use '../../../styles/variables' as *;
+
+.app-header {
+  height: $header-height;
+  background: #fff;
+  border-bottom: 1px solid $border-color;
+  display: flex;
+  align-items: center;
+  padding: 0 1.5rem;
+  gap: 1.25rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.menu-btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: $text-primary;
+  padding: 0.35rem;
+  display: flex;
+  border-radius: 8px;
+
+  &:hover {
+    background: #f1f5f9;
+  }
+
+  @media (min-width: 1200px) {
+    display: none;
+  }
+}
+
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  color: $text-muted;
+
+  a {
+    color: $accent;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .current {
+    color: $text-primary;
+    font-weight: 600;
+  }
+
+  .sep {
+    color: #cbd5e1;
+  }
+
+  @media (max-width: 768px) {
+    display: none;
+  }
+}
+
+.search-wrap {
+  flex: 1;
+  max-width: 420px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #f8fafc;
+  border: 1px solid $border-color;
+  border-radius: 999px;
+  padding: 0.5rem 1rem;
+  margin: 0 auto;
+
+  input {
+    border: none;
+    background: transparent;
+    outline: none;
+    width: 100%;
+    font-size: 0.875rem;
+    color: $text-primary;
+  }
+
+  @media (max-width: 991px) {
+    display: none;
+  }
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.icon-btn {
+  position: relative;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: $text-muted;
+  padding: 0.5rem;
+  border-radius: 8px;
+  display: flex;
+
+  &:hover {
+    background: #f1f5f9;
+    color: $text-primary;
+  }
+
+  .badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 0.625rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding-left: 0.75rem;
+  border-left: 1px solid $border-color;
+
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, $accent, #1d4ed8);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.875rem;
+  }
+
+  .user-text {
+    display: none;
+    flex-direction: column;
+    line-height: 1.2;
+
+    @media (min-width: 768px) {
+      display: flex;
+    }
+
+    strong {
+      font-size: 0.8125rem;
+      color: $text-primary;
+    }
+
+    span {
+      font-size: 0.75rem;
+      color: $text-muted;
+    }
+  }
+}

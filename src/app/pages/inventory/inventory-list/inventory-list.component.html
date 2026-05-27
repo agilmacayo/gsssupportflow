@@ -1,0 +1,6 @@
+<div class="page-content">
+  <app-page-header title="Inventario" subtitle="Movimientos de inventario y operaciones de stock." />
+  @if (loading()) { <p>Loading...</p> } @else {
+    <app-data-table [data]="items()" [columns]="columns" exportFileName="purchase-requests" />
+  }
+</div>

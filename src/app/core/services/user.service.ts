@@ -1,0 +1,70 @@
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import {
+  AppModule,
+  CreateRole,
+  CreateUser,
+  Role,
+  RolePermission,
+  SetRolePermissions,
+  UpdateUser,
+  User,
+} from '../models/user.models';
+import { ApiClientService } from './api-client.service';
+
+@Injectable({ providedIn: 'root' })
+export class UserService {
+  private readonly api = inject(ApiClientService);
+
+  getAll(): Observable<User[]> {
+    return this.api.get<User[]>('/users').pipe(this.api.unwrap$());
+  }
+
+  getById(id: number): Observable<User> {
+    return this.api.get<User>(`/users/${id}`).pipe(this.api.unwrap$());
+  }
+
+  create(dto: CreateUser): Observable<User> {
+    return this.api.post<User>('/users', dto).pipe(this.api.unwrap$());
+  }
+
+  update(id: number, dto: UpdateUser): Observable<User> {
+    return this.api.put<User>(`/users/${id}`, dto).pipe(this.api.unwrap$());
+  }
+
+  delete(id: number): Observable<boolean> {
+    return this.api.delete<boolean>(`/users/${id}`).pipe(this.api.unwrap$());
+  }
+
+  getRoles(): Observable<Role[]> {
+    return this.api.get<Role[]>('/users/roles').pipe(this.api.unwrap$());
+  }
+
+  createRole(dto: CreateRole): Observable<Role> {
+    return this.api.post<Role>('/users/roles', dto).pipe(this.api.unwrap$());
+  }
+
+  updateRole(id: number, dto: CreateRole): Observable<Role> {
+    return this.api.put<Role>(`/users/roles/${id}`, dto).pipe(this.api.unwrap$());
+  }
+
+  deleteRole(id: number): Observable<boolean> {
+    return this.api.delete<boolean>(`/users/roles/${id}`).pipe(this.api.unwrap$());
+  }
+
+  getModules(): Observable<AppModule[]> {
+    return this.api.get<AppModule[]>('/users/modules').pipe(this.api.unwrap$());
+  }
+
+  getRolePermissions(roleId: number): Observable<RolePermission[]> {
+    return this.api.get<RolePermission[]>(`/users/roles/${roleId}/permissions`).pipe(this.api.unwrap$());
+  }
+
+  setRolePermissions(roleId: number, dto: SetRolePermissions): Observable<boolean> {
+    return this.api.put<boolean>(`/users/roles/${roleId}/permissions`, dto).pipe(this.api.unwrap$());
+  }
+
+  resendEmailConfirmation(id: number): Observable<boolean> {
+    return this.api.post<boolean>(`/users/${id}/resend-email-confirmation`, {}).pipe(this.api.unwrap$());
+  }
+}

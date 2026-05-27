@@ -1,0 +1,37 @@
+<header class="app-header">
+  <div class="header-left">
+    <button type="button" class="menu-btn" (click)="toggleMenu()" aria-label="Menú">
+      <svg lucideMenu [size]="22" />
+    </button>
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      @for (crumb of breadcrumbService.items(); track crumb.label; let last = $last) {
+        @if (!last && crumb.url) {
+          <a [routerLink]="crumb.url">{{ crumb.label }}</a>
+          <span class="sep">/</span>
+        } @else {
+          <span class="current">{{ crumb.label }}</span>
+        }
+      }
+    </nav>
+  </div>
+
+  <div class="search-wrap">
+    <svg lucideSearch [size]="18" />
+    <input type="search" placeholder="Buscar en el sistema..." [(ngModel)]="searchQuery" name="search" />
+  </div>
+
+  <div class="header-actions">
+    <app-notification-panel />
+    <button type="button" class="icon-btn" aria-label="Mensajes">
+      <svg lucideMail [size]="20" />
+      <span class="badge">3</span>
+    </button>
+    <div class="user-profile">
+      <span class="avatar">{{ sessionService.currentUser()?.fullName?.charAt(0) ?? 'U' }}</span>
+      <div class="user-text">
+        <strong>{{ sessionService.currentUser()?.fullName }}</strong>
+        <span>{{ sessionService.currentUser()?.roleName }}</span>
+      </div>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,8 @@
+@use '../app/pages/auth/auth-shared' as auth;
+
+// Estilos globales del login: el formulario se proyecta con ng-content y queda fuera del encapsulado del layout.
+.auth-page {
+  .auth-card {
+    @include auth.auth-form-controls;
+  }
+}

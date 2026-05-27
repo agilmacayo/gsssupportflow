@@ -1,0 +1,17 @@
+<div class="page-content">
+  <app-page-header [title]="isEdit() ? 'Editar usuario' : 'Nuevo usuario'" />
+  <form class="app-card form-grid" [formGroup]="form" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline"><mat-label>Usuario</mat-label><input matInput formControlName="username" /></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Correo</mat-label><input matInput type="email" formControlName="email" /></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Nombre</mat-label><input matInput formControlName="firstName" /></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Apellido</mat-label><input matInput formControlName="lastName" /></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Teléfono</mat-label><input matInput formControlName="phone" /></mat-form-field>
+    @if (!isEdit()) {
+      <mat-form-field appearance="outline"><mat-label>Contraseña</mat-label><input matInput type="password" formControlName="password" /></mat-form-field>
+    }
+    <mat-form-field appearance="outline"><mat-label>Rol</mat-label>
+      <mat-select formControlName="roleId">@for (r of roles(); track r.id) { <mat-option [value]="r.id">{{ r.name }}</mat-option> }</mat-select>
+    </mat-form-field>
+    <div class="actions"><a mat-button routerLink="/app/users">Cancelar</a><button mat-flat-button color="primary" type="submit" [disabled]="loading()">Guardar</button></div>
+  </form>
+</div>

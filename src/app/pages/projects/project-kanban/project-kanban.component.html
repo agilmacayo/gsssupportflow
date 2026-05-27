@@ -1,0 +1,53 @@
+@if (loading()) {
+  <p class="loading-text">Cargando tablero...</p>
+} @else if (project(); as p) {
+  <app-page-header
+    [title]="'Proyectos — Tablero Kanban'"
+    [subtitle]="p.name + ' — Organice las tareas arrastrándolas entre columnas.'"
+  >
+    <a class="btn-outline-gss" [routerLink]="'/app/projects/' + p.id">Ver proyecto</a>
+    <a class="btn-primary-gss" routerLink="/app/projects/new">+ Nuevo Proyecto</a>
+  </app-page-header>
+
+  <div class="kanban-board" cdkDropListGroup>
+    @for (col of columns(); track col.id) {
+      <div class="kanban-column" [class]="columnTone(col.name)">
+        <div class="column-header">
+          <h3>{{ col.name }}</h3>
+          <span class="count">{{ col.tasks.length }}</span>
+        </div>
+        <div
+          class="task-list"
+          cdkDropList
+          [id]="'col-' + col.id"
+          [cdkDropListData]="col.tasks"
+          (cdkDropListDropped)="drop($event)"
+        >
+          @for (task of col.tasks; track task.id) {
+            <article class="task-card" cdkDrag>
+              <div class="task-top">
+                <strong>{{ task.title }}</strong>
+                <span class="task-project">PROY-{{ p.id }}</span>
+              </div>
+              @if (task.description) {
+                <p class="task-desc">{{ task.description }}</p>
+              }
+              <div class="task-footer">
+                @if (task.dueDate) {
+                  <span class="task-due">{{ formatDue(task.dueDate) }}</span>
+                }
+                <span class="badge-pill" [class]="taskPriorityClass(task)">{{ taskPriorityLabel(task) }}</span>
+              </div>
+              @if (task.responsibleUserName) {
+                <span class="task-assignee" [title]="task.responsibleUserName">
+                  {{ task.responsibleUserName.charAt(0) }}
+                </span>
+              }
+            </article>
+          }
+        </div>
+        <button type="button" class="add-card-btn" disabled>+ Agregar tarjeta</button>
+      </div>
+    }
+  </div>
+}

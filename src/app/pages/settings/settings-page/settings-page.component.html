@@ -1,0 +1,36 @@
+<div class="page-content">
+  <app-page-header title="Configuración" subtitle="Catálogos y parámetros del sistema." />
+
+  <div class="settings-grid">
+    <section class="app-card">
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Catalog</mat-label>
+        <mat-select [formControl]="resourceControl">
+          @for (opt of catalogOptions; track opt.value) {
+            <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      @if (loading()) { <p>Loading...</p> } @else {
+        <ul class="catalog-list">
+          @for (item of items(); track item.id) {
+            <li>
+              <span>{{ item.name }}</span>
+              <button mat-button color="warn" type="button" (click)="deleteItem(item)">Delete</button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="app-card">
+      <h3>Add catalog item</h3>
+      <form [formGroup]="itemForm" (ngSubmit)="addItem()">
+        <mat-form-field appearance="outline" class="w-full"><mat-label>Name</mat-label><input matInput formControlName="name" /></mat-form-field>
+        <mat-form-field appearance="outline" class="w-full"><mat-label>Description</mat-label><input matInput formControlName="description" /></mat-form-field>
+        <button mat-flat-button color="primary" type="submit" [disabled]="saving()">Add</button>
+      </form>
+    </section>
+  </div>
+</div>

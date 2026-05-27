@@ -1,0 +1,22 @@
+<app-page-header title="Nueva Serialización de Equipo" subtitle="Registre un nuevo equipo en el inventario serializado." />
+<form class="app-card form-grid" [formGroup]="form" (ngSubmit)="submit()">
+  <label>Internal Code<input formControlName="internalCode" /></label>
+  <label>Serial<input formControlName="serial" (blur)="updateQr()" /></label>
+  <label>Barcode<input formControlName="barcode" /></label>
+  <label>Template
+    <select formControlName="templateId">
+      <option [ngValue]="null">Select</option>
+      @for (t of templates(); track t.id) {
+        <option [ngValue]="t.id">{{ t.name }}</option>
+      }
+    </select>
+  </label>
+  <app-catalog-select formControlName="brandId" resource="brands" placeholder="Brand" />
+  <app-catalog-select formControlName="modelId" resource="models" placeholder="Model" />
+  <app-catalog-select formControlName="colorId" resource="colors" placeholder="Color" />
+  <app-catalog-select formControlName="locationId" resource="locations" placeholder="Location" />
+  @if (qrDataUrl()) {
+    <div class="qr-preview"><img [src]="qrDataUrl()" alt="QR label" /></div>
+  }
+  <button mat-flat-button color="primary" type="submit">Create Equipment</button>
+</form>

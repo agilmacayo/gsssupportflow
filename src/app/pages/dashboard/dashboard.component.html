@@ -1,0 +1,69 @@
+<app-page-header
+  title="Dashboard General"
+  subtitle="Resumen general de la actividad del sistema"
+>
+  <button type="button" class="btn-outline-gss">
+    Personalizar
+  </button>
+</app-page-header>
+
+@if (loading()) {
+  <p class="loading-text">Cargando dashboard...</p>
+} @else {
+  <div class="kpi-grid">
+    @for (card of kpiCards(); track card.label) {
+      <div class="kpi-card" [style.--kpi-color]="card.color">
+        <div class="kpi-icon-wrap">
+          <span class="kpi-icon-dot"></span>
+        </div>
+        <span class="kpi-value">{{ card.value }}</span>
+        <span class="kpi-label">{{ card.label }}</span>
+        @if (card.link) {
+          <a [routerLink]="card.link" class="kpi-link">Ver más →</a>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-panel">
+      <div class="panel-head">
+        <h3>Tickets por Estado</h3>
+      </div>
+      <div class="chart-body doughnut-wrap">
+        <canvas #statusChart></canvas>
+      </div>
+    </div>
+    <div class="chart-panel">
+      <div class="panel-head">
+        <h3>Tickets por Prioridad</h3>
+      </div>
+      <div class="chart-body">
+        <canvas #priorityChart></canvas>
+      </div>
+    </div>
+    <div class="chart-panel chart-panel-wide">
+      <div class="panel-head">
+        <h3>Resumen de Inventario y Proyectos</h3>
+      </div>
+      <div class="summary-stats">
+        <div class="summary-item">
+          <span class="label">Consumibles registrados</span>
+          <strong>{{ inventory()?.totalConsumables ?? 0 }}</strong>
+        </div>
+        <div class="summary-item">
+          <span class="label">Bajo stock mínimo</span>
+          <strong class="warn">{{ inventory()?.lowStockCount ?? 0 }}</strong>
+        </div>
+        <div class="summary-item">
+          <span class="label">Proyectos activos</span>
+          <strong>{{ projects()?.totalProjects ?? 0 }}</strong>
+        </div>
+        <div class="summary-item">
+          <span class="label">Tareas vencidas</span>
+          <strong class="danger">{{ projects()?.overdueTasks ?? 0 }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+}

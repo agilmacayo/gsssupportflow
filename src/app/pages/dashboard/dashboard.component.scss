@@ -1,0 +1,77 @@
+@use '../../../styles/variables' as *;
+
+.charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.chart-panel {
+  background: $card-bg;
+  border-radius: $radius-lg;
+  border: 1px solid $border-color;
+  box-shadow: $shadow-card;
+  padding: 1.25rem;
+
+  &.chart-panel-wide {
+    grid-column: 1 / -1;
+  }
+
+  .panel-head h3 {
+    margin: 0 0 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: $text-primary;
+  }
+
+  .chart-body {
+    min-height: 260px;
+    position: relative;
+  }
+
+  .doughnut-wrap {
+    max-width: 280px;
+    margin: 0 auto;
+  }
+}
+
+.summary-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+
+  @media (max-width: 768px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .summary-item {
+    padding: 1rem;
+    background: #f8fafc;
+    border-radius: $radius;
+    border: 1px solid $border-color;
+
+    .label {
+      display: block;
+      font-size: 0.75rem;
+      color: $text-muted;
+      margin-bottom: 0.35rem;
+    }
+
+    strong {
+      font-size: 1.5rem;
+      color: $text-primary;
+
+      &.warn {
+        color: #d97706;
+      }
+
+      &.danger {
+        color: #dc2626;
+      }
+    }
+  }
+}

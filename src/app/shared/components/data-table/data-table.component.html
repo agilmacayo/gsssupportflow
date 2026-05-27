@@ -1,0 +1,71 @@
+<div class="table-toolbar flex flex-wrap gap-2 mb-3 align-items-center justify-content-between">
+  <span class="p-input-icon-left">
+    <i class="pi pi-search"></i>
+    <input pInputText type="text" placeholder="Buscar en la tabla..." (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+  </span>
+  <div class="flex gap-2 flex-wrap">
+    <p-multiSelect
+      [options]="columns"
+      [(ngModel)]="selectedColumns"
+      optionLabel="header"
+      placeholder="Columnas"
+      (onChange)="onColumnToggle()"
+    />
+    <p-button label="Exportar Excel" icon="pi pi-file-excel" severity="success" (onClick)="exportExcel()" />
+  </div>
+</div>
+<p-table
+  [value]="data"
+  [paginator]="true"
+  [rows]="rows"
+  [rowsPerPageOptions]="[10, 25, 50]"
+  [globalFilterFields]="globalFilterFields"
+  [scrollable]="true"
+  scrollHeight="flex"
+  [responsiveLayout]="'stack'"
+  [sortMode]="'multiple'"
+  #dt
+>
+  <ng-template pTemplate="header">
+    <tr>
+      @for (col of visibleColumns; track col.field) {
+        <th [pSortableColumn]="col.sortable !== false ? col.field : undefined">
+          {{ col.header }}
+          @if (col.sortable !== false) {
+            <p-sortIcon [field]="col.field" />
+          }
+        </th>
+      }
+    </tr>
+    <tr>
+      @for (col of visibleColumns; track col.field) {
+        <th>
+          @if (col.filter !== false) {
+            <input
+              pInputText
+              type="text"
+              class="w-full"
+              (input)="dt.filter($any($event.target).value, col.field, 'contains')"
+              placeholder="Filtrar"
+            />
+          }
+        </th>
+      }
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-row>
+    <tr (click)="rowSelect.emit(row)" class="cursor-pointer">
+      @for (col of visibleColumns; track col.field) {
+        <td>
+          <span class="p-column-title">{{ col.header }}</span>
+          {{ getCellValue(row, col.field) }}
+        </td>
+      }
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="emptymessage">
+    <tr>
+      <td [attr.colspan]="visibleColumns.length">No se encontraron registros.</td>
+    </tr>
+  </ng-template>
+</p-table>

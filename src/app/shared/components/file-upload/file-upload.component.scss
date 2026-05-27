@@ -1,0 +1,109 @@
+@use '../../../../styles/variables' as *;
+
+.upload-zone {
+  border: 2px dashed $border-color;
+  border-radius: $radius-lg;
+  padding: 1.75rem 1.25rem;
+  text-align: center;
+  background: #f8fafc;
+  transition: border-color 0.2s, background 0.2s;
+
+  &:hover {
+    border-color: $accent;
+    background: #f0f7ff;
+  }
+}
+
+.upload-icon {
+  color: $accent;
+  margin-bottom: 0.75rem;
+}
+
+.upload-title {
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+  color: $text-primary;
+  font-size: 0.9375rem;
+}
+
+.upload-hint {
+  margin: 0 0 1rem;
+  font-size: 0.75rem;
+  color: $text-muted;
+}
+
+.upload-btn {
+  display: inline-flex;
+  padding: 0.5rem 1rem;
+  border-radius: $radius;
+  background: #fff;
+  border: 1px solid $border-color;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: $accent;
+  cursor: pointer;
+
+  &:hover {
+    background: #eff6ff;
+    border-color: $accent;
+  }
+}
+
+.upload-error {
+  margin: 0.5rem 0 0;
+  color: #dc2626;
+  font-size: 0.8125rem;
+}
+
+.file-list {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid $border-color;
+    border-radius: $radius;
+    background: #fff;
+  }
+
+  .file-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+
+    strong {
+      font-size: 0.8125rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    small {
+      color: $text-muted;
+      font-size: 0.75rem;
+    }
+  }
+
+  .remove-btn {
+    border: none;
+    background: #fef2f2;
+    color: #dc2626;
+    border-radius: 8px;
+    padding: 0.35rem;
+    cursor: pointer;
+    display: flex;
+
+    &:hover {
+      background: #fee2e2;
+    }
+  }
+}

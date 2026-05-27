@@ -1,0 +1,11 @@
+<div class="page-content">
+  <app-page-header title="Reportes" subtitle="Exporte reportes operativos del sistema." />
+  <form class="app-card form-grid" [formGroup]="form" (ngSubmit)="download()">
+    <mat-form-field appearance="outline"><mat-label>Tipo de reporte</mat-label>
+      <mat-select formControlName="reportType">@for (t of typeOptions; track t.value) { <mat-option [value]="t.value">{{ t.label }}</mat-option> }</mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Desde</mat-label><input matInput type="date" formControlName="from" /></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Hasta</mat-label><input matInput type="date" formControlName="to" /></mat-form-field>
+    <button mat-flat-button color="primary" type="submit" [disabled]="loading()">{{ loading() ? 'Generando...' : 'Descargar reporte' }}</button>
+  </form>
+</div>

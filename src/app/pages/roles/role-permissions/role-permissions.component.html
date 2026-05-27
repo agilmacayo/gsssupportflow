@@ -1,0 +1,22 @@
+<div class="page-content">
+  <app-page-header [title]="'Permisos — ' + (role()?.name ?? '')" subtitle="Acciones permitidas por módulo.">
+    <a mat-button routerLink="/app/roles">Back</a>
+    <button mat-flat-button color="primary" type="button" (click)="save()" [disabled]="saving()">Save permissions</button>
+  </app-page-header>
+
+  @if (loading()) { <p>Loading...</p> } @else {
+    @for (mod of modules(); track mod.id) {
+      <div class="app-card perm-module">
+        <h3>{{ mod.name }}</h3>
+        <div class="perm-actions">
+          @for (action of mod.actions; track action.id) {
+            <mat-checkbox
+              [checked]="isChecked(mod.id, action.id)"
+              (change)="toggle(mod.id, action.id, $event.checked)"
+            >{{ action.name }} ({{ action.code }})</mat-checkbox>
+          }
+        </div>
+      </div>
+    }
+  }
+</div>

@@ -1,0 +1,70 @@
+@if (!modalMode()) {
+  <app-page-header
+    [title]="isEdit() ? 'Editar Ticket' : 'Nuevo Ticket de Soporte'"
+    [subtitle]="
+      isEdit()
+        ? 'Actualice la información del ticket.'
+        : 'Complete el formulario para registrar una nueva solicitud de soporte.'
+    "
+  />
+}
+
+<form
+  [class.ticket-form-card]="!modalMode()"
+  [class.ticket-form-modal]="modalMode()"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+>
+  <div class="form-row-double">
+    <div class="form-field">
+      <label>Tipo de solicitud <span class="req">*</span></label>
+      <app-catalog-select
+        formControlName="ticketTypeId"
+        resource="ticket-types"
+        placeholder="Soporte técnico"
+      />
+    </div>
+    <div class="form-field">
+      <label>Prioridad <span class="req">*</span></label>
+      <app-catalog-select
+        formControlName="ticketPriorityId"
+        resource="ticket-priorities"
+        placeholder="Media"
+      />
+    </div>
+  </div>
+
+  <div class="form-field">
+    <label for="title">Título <span class="req">*</span></label>
+    <input id="title" type="text" formControlName="title" placeholder="Describa brevemente el problema" />
+  </div>
+
+  <div class="form-split">
+    <div class="form-field editor-field">
+      <label>Descripción <span class="req">*</span></label>
+      <div class="editor-box">
+        <ngx-editor-menu [editor]="editor" [toolbar]="toolbar" />
+        <ngx-editor [editor]="editor" formControlName="description" />
+      </div>
+      <span class="char-count">{{ descriptionLength() }} / 2000 caracteres</span>
+    </div>
+
+    <div class="form-field">
+      <label>Adjuntos</label>
+      <app-file-upload (filesChanged)="onFilesChanged($event)" />
+    </div>
+  </div>
+
+  <div class="form-footer">
+    <label class="email-copy">
+      <input type="checkbox" formControlName="sendEmailCopy" />
+      <span>Enviar copia a mi correo electrónico</span>
+    </label>
+    <div class="form-actions">
+      <button type="button" class="btn-outline-gss" (click)="cancel()">Cancelar</button>
+      <button type="submit" class="btn-primary-gss" [disabled]="loading()">
+        {{ loading() ? 'Enviando...' : isEdit() ? 'Guardar cambios' : 'Enviar Ticket' }}
+      </button>
+    </div>
+  </div>
+</form>

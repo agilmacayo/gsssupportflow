@@ -1,0 +1,222 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/scrollbar' as *;
+
+.sidebar {
+  width: $sidebar-width;
+  min-height: 100vh;
+  height: 100vh;
+  background: $sidebar-bg;
+  color: $sidebar-text;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 300;
+  pointer-events: auto;
+  transform: translateX(-100%);
+  transition: transform 0.2s ease, width 0.2s ease;
+
+  &.mobile-open {
+    transform: translateX(0);
+  }
+
+  @media (min-width: $breakpoint-mobile) {
+    transform: translateX(0);
+  }
+
+  &.collapsed {
+    width: $sidebar-collapsed;
+
+    .brand-text,
+    .nav-group-toggle span,
+    .nav-children,
+    .sidebar-user,
+    .logout-btn span {
+      display: none;
+    }
+  }
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+
+  .brand-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+
+    strong {
+      font-size: 0.7rem;
+      line-height: 1.3;
+      letter-spacing: 0.02em;
+    }
+
+    span {
+      font-size: 0.7rem;
+      color: $sidebar-text-muted;
+      line-height: 1.3;
+    }
+  }
+}
+
+.sidebar-nav {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem 0.35rem 0.75rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  @include scrollbar-dark(
+    rgba(255, 255, 255, 0.22),
+    rgba(255, 255, 255, 0.38),
+    rgba(0, 0, 0, 0.12)
+  );
+
+  .nav-link,
+  .nav-group-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 8px;
+    color: $sidebar-text;
+    text-decoration: none;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 0.875rem;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    &.active {
+      background: $sidebar-bg-active;
+      color: #fff;
+      font-weight: 600;
+    }
+  }
+
+  .nav-child-link {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.8125rem;
+    color: $sidebar-text-muted;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: $sidebar-text;
+    }
+
+    &.active {
+      color: #fff;
+      background: rgba(26, 86, 200, 0.5);
+      font-weight: 600;
+    }
+  }
+
+  .nav-group-toggle .chevron {
+    margin-left: auto;
+    opacity: 0.8;
+  }
+
+  .nav-children {
+    padding-left: 2.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    margin-bottom: 0.25rem;
+  }
+}
+
+.sidebar-user {
+  margin: 0.5rem;
+  padding: 1rem;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.2);
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+
+  .user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #3b82f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+    font-size: 0.75rem;
+
+    strong {
+      font-size: 0.8125rem;
+    }
+
+    span {
+      color: $sidebar-text-muted;
+    }
+
+    .user-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      word-break: break-all;
+    }
+  }
+}
+
+.logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.5rem;
+  padding: 0.75rem;
+  border: none;
+  background: transparent;
+  color: #fca5a5;
+  cursor: pointer;
+  font-size: 0.875rem;
+  border-radius: 8px;
+
+  &:hover {
+    background: rgba(239, 68, 68, 0.15);
+  }
+}

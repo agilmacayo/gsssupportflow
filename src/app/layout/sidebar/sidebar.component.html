@@ -1,0 +1,99 @@
+<aside class="sidebar" [class.collapsed]="collapsed" [class.mobile-open]="mobileOpen">
+  <div class="sidebar-brand">
+    <div class="brand-logo">G77</div>
+    @if (!collapsed) {
+      <div class="brand-text">
+        <strong>GRUPO 77 IMPORT, C.A.</strong>
+        <span>Sistema de Soporte e Inventario</span>
+      </div>
+    }
+  </div>
+
+  <nav class="sidebar-nav">
+    @for (item of visibleItems(); track item.groupId ?? item.route ?? item.label) {
+      @if (item.children?.length && item.groupId) {
+        <div class="nav-group">
+          <button
+            type="button"
+            class="nav-group-toggle"
+            (click)="toggleGroup(item.groupId, $event)"
+            [attr.aria-expanded]="isGroupExpanded(item.groupId)"
+          >
+            @switch (item.icon) {
+              @case ('ticket') { <svg lucideTicket [size]="20" /> }
+              @case ('warehouse') { <svg lucideWarehouse [size]="20" /> }
+            }
+            @if (!collapsed) {
+              <span>{{ item.label }}</span>
+              @if (isGroupExpanded(item.groupId)) {
+                <svg lucideChevronDown [size]="16" class="chevron" />
+              } @else {
+                <svg lucideChevronRight [size]="16" class="chevron" />
+              }
+            }
+          </button>
+          @if (isGroupExpanded(item.groupId) && !collapsed) {
+            <div class="nav-children">
+              @for (child of item.children; track child.route) {
+                <a
+                  href="#"
+                  class="nav-child-link"
+                  [class.active]="isRouteActive(child.route!)"
+                  (click)="navigateTo(child.route!, $event)"
+                >
+                  <span>{{ child.label }}</span>
+                </a>
+              }
+            </div>
+          }
+        </div>
+      } @else if (item.route) {
+        <a
+          href="#"
+          class="nav-link"
+          [class.active]="isRouteActive(item.route)"
+          [title]="collapsed ? item.label : ''"
+          (click)="navigateTo(item.route, $event)"
+        >
+          @switch (item.icon) {
+            @case ('dashboard') { <svg lucideLayoutDashboard [size]="20" /> }
+            @case ('monitor') { <svg lucideMonitor [size]="20" /> }
+            @case ('assignment') { <svg lucideUserCheck [size]="20" /> }
+            @case ('kanban') { <svg lucideKanban [size]="20" /> }
+            @case ('reports') { <svg lucideFileBarChart [size]="20" /> }
+            @case ('users') { <svg lucideUsers [size]="20" /> }
+            @case ('shield') { <svg lucideShield [size]="20" /> }
+            @case ('organization') { <svg lucideBuilding2 [size]="20" /> }
+            @case ('settings') { <svg lucideSettings [size]="20" /> }
+          }
+          @if (!collapsed) {
+            <span>{{ item.label }}</span>
+          }
+        </a>
+      }
+    }
+  </nav>
+
+  @if (!collapsed) {
+    <div class="sidebar-user">
+      <div class="user-avatar">{{ sessionService.currentUser()?.fullName?.charAt(0) ?? 'U' }}</div>
+      <div class="user-info">
+        <strong>{{ sessionService.currentUser()?.fullName }}</strong>
+        <span>{{ sessionService.currentUser()?.roleName }}</span>
+        @if (sessionService.currentUser()?.email) {
+          <span class="user-meta">
+            <svg lucideMail [size]="12" />
+            {{ sessionService.currentUser()?.email }}
+          </span>
+        }
+      </div>
+    </div>
+  }
+
+  <button type="button" class="logout-btn" (click)="logout()" title="Cerrar sesión">
+    <svg lucideLogOut [size]="20" />
+    @if (!collapsed) {
+      <span>Cerrar Sesión</span>
+    }
+  </button>
+</aside>

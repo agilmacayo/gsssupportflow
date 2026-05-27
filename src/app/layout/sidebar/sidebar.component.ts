@@ -1,0 +1,216 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  LucideBarcode,
+  LucideBuilding2,
+  LucideChevronDown,
+  LucideChevronRight,
+  LucideClipboardList,
+  LucideFileBarChart,
+  LucideHand,
+  LucideKanban,
+  LucideLayoutDashboard,
+  LucideLogOut,
+  LucideMail,
+  LucideMonitor,
+  LucidePackage,
+  LucideSettings,
+  LucideShield,
+  LucideTicket,
+  LucideUserCheck,
+  LucideUsers,
+  LucideWarehouse,
+} from '@lucide/angular';
+import { AuthService } from '../../core/auth/auth.service';
+import { SessionService } from '../../core/auth/session.service';
+import { PermissionService } from '../../core/services/permission.service';
+
+export interface NavItem {
+  label: string;
+  route?: string;
+  icon: string;
+  permission?: string;
+  groupId?: string;
+  children?: NavItem[];
+}
+
+@Component({
+  selector: 'app-sidebar',
+  standalone: true,
+  imports: [
+    LucideLayoutDashboard,
+    LucideTicket,
+    LucideHand,
+    LucideMonitor,
+    LucideBarcode,
+    LucideUserCheck,
+    LucidePackage,
+    LucideWarehouse,
+    LucideKanban,
+    LucideClipboardList,
+    LucideFileBarChart,
+    LucideUsers,
+    LucideShield,
+    LucideBuilding2,
+    LucideSettings,
+    LucideLogOut,
+    LucideChevronDown,
+    LucideChevronRight,
+    LucideMail,
+  ],
+  templateUrl: './sidebar.component.html',
+  styleUrl: './sidebar.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class SidebarComponent {
+  private readonly authService = inject(AuthService);
+  private readonly permissionService = inject(PermissionService);
+  private readonly router = inject(Router);
+  readonly sessionService = inject(SessionService);
+
+  @Input() collapsed = false;
+  @Input() mobileOpen = false;
+  @Output() navigate = new EventEmitter<void>();
+
+  readonly expandedGroups = signal<Record<string, boolean>>({
+    tickets: true,
+    inventario: true,
+  });
+
+  readonly navItems: NavItem[] = [
+    { label: 'Dashboard', route: '/app/dashboard', icon: 'dashboard', permission: 'Dashboard.View' },
+    {
+      label: 'Tickets',
+      icon: 'ticket',
+      groupId: 'tickets',
+      permission: 'Tickets.View',
+      children: [
+        { label: 'Mis Tickets', route: '/app/tickets/my', icon: 'ticket', permission: 'Tickets.View' },
+        { label: 'Toma de Casos', route: '/app/tickets/take-cases', icon: 'hand', permission: 'Tickets.TakeCase' },
+        { label: 'Todos los Tickets', route: '/app/tickets', icon: 'ticket', permission: 'Tickets.View' },
+      ],
+    },
+    { label: 'Equipos', route: '/app/equipment', icon: 'monitor', permission: 'Equipment.View' },
+    { label: 'Asignaciones', route: '/app/assignments', icon: 'assignment', permission: 'Equipment.View' },
+    {
+      label: 'Inventario',
+      icon: 'warehouse',
+      groupId: 'inventario',
+      permission: 'Inventory.View',
+      children: [
+        { label: 'Consumibles', route: '/app/consumables', icon: 'package', permission: 'Inventory.View' },
+        { label: 'Serialización', route: '/app/equipment-serialization', icon: 'barcode', permission: 'Equipment.View' },
+        {
+          label: 'Solicitudes',
+          route: '/app/consumables/purchase-requests',
+          icon: 'clipboard',
+          permission: 'Inventory.View',
+        },
+      ],
+    },
+    { label: 'Proyectos', route: '/app/projects', icon: 'kanban', permission: 'Projects.View' },
+    { label: 'Reportes', route: '/app/reports', icon: 'reports', permission: 'Reports.Export' },
+    { label: 'Usuarios', route: '/app/users', icon: 'users', permission: 'Users.View' },
+    { label: 'Roles', route: '/app/roles', icon: 'shield', permission: 'Users.View' },
+    { label: 'Organización', route: '/app/organization', icon: 'organization', permission: 'Organization.View' },
+    { label: 'Configuración', route: '/app/settings', icon: 'settings' },
+  ];
+
+  readonly visibleItems = computed(() =>
+    this.navItems
+      .filter((item) => this.canShow(item))
+      .map((item) => ({
+        ...item,
+        children: item.children?.filter((c) => this.canShow(c)),
+      }))
+      .filter((item) => !item.children || item.children.length > 0),
+  );
+
+  constructor() {
+    this.syncExpandedFromUrl(this.router.url);
+    this.router.events
+      .pipe(
+        filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe((e) => this.syncExpandedFromUrl(e.urlAfterRedirects));
+  }
+
+  private canShow(item: NavItem): boolean {
+    if (!item.permission) {
+      return true;
+    }
+    if (item.children?.length) {
+      return item.children.some((c) => this.canShow(c));
+    }
+    return this.permissionService.hasPermission(item.permission);
+  }
+
+  toggleGroup(groupId: string, event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.expandedGroups.update((state) => ({
+      ...state,
+      [groupId]: !(state[groupId] ?? false),
+    }));
+  }
+
+  isGroupExpanded(groupId: string): boolean {
+    return this.expandedGroups()[groupId] ?? false;
+  }
+
+  isRouteActive(route: string): boolean {
+    const tree = this.router.parseUrl(route);
+    return this.router.isActive(tree, {
+      paths: 'subset',
+      queryParams: 'ignored',
+      fragment: 'ignored',
+      matrixParams: 'ignored',
+    });
+  }
+
+  navigateTo(route: string, event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!this.isRouteActive(route)) {
+      void this.router.navigateByUrl(route);
+    }
+    this.onNavClick();
+  }
+
+  onNavClick(): void {
+    this.navigate.emit();
+  }
+
+  logout(): void {
+    this.authService.logout().subscribe();
+  }
+
+  private syncExpandedFromUrl(url: string): void {
+    const patch: Record<string, boolean> = {};
+    if (url.includes('/tickets')) {
+      patch['tickets'] = true;
+    }
+    if (
+      url.includes('/consumables') ||
+      url.includes('/inventory') ||
+      url.includes('/equipment-serialization')
+    ) {
+      patch['inventario'] = true;
+    }
+    if (Object.keys(patch).length) {
+      this.expandedGroups.update((state) => ({ ...state, ...patch }));
+    }
+  }
+}

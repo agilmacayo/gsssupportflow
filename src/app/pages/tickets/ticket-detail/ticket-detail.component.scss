@@ -1,0 +1,43 @@
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.description {
+  white-space: pre-wrap;
+}
+
+.comment {
+  border-bottom: 1px solid #e2e8f0;
+  padding: 0.75rem 0;
+
+  .date {
+    color: #64748b;
+    font-size: 0.75rem;
+    margin-left: 0.5rem;
+  }
+}
+
+.editor-wrap {
+  margin-top: 1rem;
+}
+
+.history-list {
+  margin: 0;
+  padding-left: 1.25rem;
+
+  .meta {
+    display: block;
+    color: #64748b;
+    font-size: 0.75rem;
+  }
+}
+
+.mt-2 {
+  margin-top: 0.5rem;
+}
+
+.w-full {
+  width: 100%;
+}

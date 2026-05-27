@@ -1,0 +1,66 @@
+<div class="page-content">
+  @if (loading()) {
+    <p>Cargando ticket...</p>
+  } @else if (ticket(); as t) {
+    <app-page-header [title]="t.title" [subtitle]="'#' + t.id">
+      <app-status-badge [status]="t.status" />
+      <ng-container *hasPermission="'Tickets.Edit'">
+        <a mat-button routerLink="/app/tickets/{{ t.id }}/edit">Editar</a>
+      </ng-container>
+      <ng-container *hasPermission="'Tickets.Close'">
+        <button mat-flat-button color="warn" type="button" (click)="closeTicket()">Cerrar</button>
+      </ng-container>
+    </app-page-header>
+
+    <div class="detail-grid">
+      <section class="app-card">
+        <h3>Detalles</h3>
+        <p><strong>Tipo:</strong> {{ t.ticketTypeName }}</p>
+        <p><strong>Prioridad:</strong> {{ t.ticketPriorityName }}</p>
+        <p><strong>Creado por:</strong> {{ t.createdByUserName }}</p>
+        <p><strong>Asignado:</strong> {{ t.assignedUserName ?? 'Sin asignar' }}</p>
+        <p class="description">{{ t.description }}</p>
+
+        <mat-form-field appearance="outline" class="w-full" *hasPermission="'Tickets.Edit'">
+          <mat-label>Estado</mat-label>
+          <mat-select [value]="t.status" (selectionChange)="onStatusChange($event)">
+            @for (opt of statusOptions; track opt.value) {
+              <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </section>
+
+      <section class="app-card">
+        <h3>Comentarios</h3>
+        @for (c of comments(); track c.id) {
+          <div class="comment">
+            <strong>{{ c.userName }}</strong>
+            <span class="date">{{ c.createdAt | date: 'short' }}</span>
+            <div [innerHTML]="c.content"></div>
+          </div>
+        }
+
+        <div class="editor-wrap" *hasPermission="'Tickets.Comment'">
+          <ngx-editor-menu [editor]="editor" [toolbar]="toolbar" />
+          <ngx-editor [editor]="editor" [formControl]="commentControl" placeholder="Escriba su comentario..." />
+          <button mat-flat-button color="primary" type="button" class="mt-2" (click)="addComment()" [disabled]="savingComment()">
+            Agregar comentario
+          </button>
+        </div>
+      </section>
+
+      <section class="app-card">
+        <h3>Historial</h3>
+        <ul class="history-list">
+          @for (h of history(); track h.id) {
+            <li>
+              <strong>{{ h.action }}</strong> — {{ h.description }}
+              <span class="meta">{{ h.userName }} · {{ h.createdAt | date: 'short' }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    </div>
+  }
+</div>

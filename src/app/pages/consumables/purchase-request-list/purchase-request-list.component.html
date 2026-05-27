@@ -1,0 +1,4 @@
+<app-page-header title="Solicitudes de Compra" subtitle="Gestión de solicitudes de compra de consumibles.">
+  <a mat-flat-button color="primary" routerLink="/app/consumables/purchase-requests/new" *hasPermission="'Inventory.Create'">New Request</a>
+</app-page-header>
+<app-data-table [data]="items()" [columns]="columns" exportFileName="purchase-requests" />

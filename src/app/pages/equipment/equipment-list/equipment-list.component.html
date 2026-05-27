@@ -1,0 +1,42 @@
+<app-page-header title="Equipos" subtitle="Consulta y administración del inventario de equipos.">
+  <ng-container *hasPermission="'Equipment.Create'">
+    <a class="btn-primary-gss" routerLink="/app/equipment/new">+ Nuevo Equipo</a>
+  </ng-container>
+</app-page-header>
+
+@if (loading()) {
+  <p class="loading-text">Cargando equipos...</p>
+} @else {
+  <div class="filter-bar">
+    <div class="filter-field filter-grow">
+      <label for="eqSearch">Buscar</label>
+      <input
+        id="eqSearch"
+        type="search"
+        placeholder="Nombre, serial, código o usuario..."
+        [ngModel]="searchFilter()"
+        (ngModelChange)="searchFilter.set($event)"
+      />
+    </div>
+    <div class="filter-field">
+      <label for="eqStatus">Estado</label>
+      <select id="eqStatus" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
+        @for (opt of statusOptions; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button type="button" class="btn-outline-gss" (click)="clearFilters()">Limpiar filtros</button>
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <app-data-table
+      [data]="filteredItems()"
+      [columns]="columns"
+      exportFileName="equipos"
+      (rowSelect)="onRowSelect($event)"
+    />
+  </div>
+}
