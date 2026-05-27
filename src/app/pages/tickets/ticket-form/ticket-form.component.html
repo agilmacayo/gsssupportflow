@@ -15,28 +15,49 @@
   [formGroup]="form"
   (ngSubmit)="submit()"
 >
+  @if (validationAlert()) {
+    <div class="form-alert" role="alert">{{ validationAlert() }}</div>
+  }
+
   <div class="form-row-double">
     <div class="form-field">
       <label>Tipo de solicitud <span class="req">*</span></label>
       <app-catalog-select
         formControlName="ticketTypeId"
         resource="ticket-types"
-        placeholder="Soporte técnico"
+        placeholder="Seleccione tipo"
+        [autoSelectFirst]="!isEdit()"
       />
+      @if (form.controls.ticketTypeId.touched && form.controls.ticketTypeId.errors?.['catalogRequired']) {
+        <small class="field-error">Seleccione un tipo de solicitud.</small>
+      }
     </div>
     <div class="form-field">
       <label>Prioridad <span class="req">*</span></label>
       <app-catalog-select
         formControlName="ticketPriorityId"
         resource="ticket-priorities"
-        placeholder="Media"
+        placeholder="Seleccione prioridad"
+        [autoSelectFirst]="!isEdit()"
       />
+      @if (form.controls.ticketPriorityId.touched && form.controls.ticketPriorityId.errors?.['catalogRequired']) {
+        <small class="field-error">Seleccione una prioridad.</small>
+      }
     </div>
   </div>
 
   <div class="form-field">
     <label for="title">Título <span class="req">*</span></label>
-    <input id="title" type="text" formControlName="title" placeholder="Describa brevemente el problema" />
+    <input
+      id="title"
+      type="text"
+      formControlName="title"
+      [attr.maxlength]="titleMax"
+      placeholder="Describa brevemente el problema"
+    />
+    @if (form.controls.title.touched && form.controls.title.errors?.['required']) {
+      <small class="field-error">El título es obligatorio.</small>
+    }
   </div>
 
   <div class="form-split">
@@ -46,7 +67,10 @@
         <ngx-editor-menu [editor]="editor" [toolbar]="toolbar" />
         <ngx-editor [editor]="editor" formControlName="description" />
       </div>
-      <span class="char-count">{{ descriptionLength() }} / 2000 caracteres</span>
+      @if (form.controls.description.touched && form.controls.description.errors?.['required']) {
+        <small class="field-error">La descripción es obligatoria.</small>
+      }
+      <span class="char-count">{{ descriptionLength() }} / {{ descriptionMax }} caracteres</span>
     </div>
 
     <div class="form-field">

@@ -9,18 +9,6 @@ export default [
     data: { permissions: ['Equipment.View'] },
   },
   {
-    path: 'new',
-    loadComponent: () => import('./equipment-form/equipment-form.component').then((m) => m.EquipmentFormComponent),
-    canActivate: [permissionGuard],
-    data: { permissions: ['Equipment.Create'] },
-  },
-  {
-    path: ':id/edit',
-    loadComponent: () => import('./equipment-form/equipment-form.component').then((m) => m.EquipmentFormComponent),
-    canActivate: [permissionGuard],
-    data: { permissions: ['Equipment.Edit'] },
-  },
-  {
     path: ':id',
     loadComponent: () => import('./equipment-detail/equipment-detail.component').then((m) => m.EquipmentDetailComponent),
     canActivate: [permissionGuard],

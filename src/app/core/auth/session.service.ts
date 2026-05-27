@@ -10,7 +10,12 @@ export class SessionService {
   private readonly currentUserSignal = signal<UserSummary | null>(this.loadUser());
 
   readonly currentUser = this.currentUserSignal.asReadonly();
-  readonly isAuthenticated = computed(() => !!this.tokenService.getAccessToken() && !this.tokenService.isExpired());
+
+  /** Lee el token en cada llamada (no usar computed: el token no es un signal). */
+  isAuthenticated(): boolean {
+    return !!this.tokenService.getAccessToken() && !this.tokenService.isExpired();
+  }
+
   readonly isMasterAdmin = computed(
     () => this.currentUserSignal()?.isMasterAdmin === true || this.tokenService.isMasterAdminFromToken(),
   );

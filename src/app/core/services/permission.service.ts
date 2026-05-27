@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { NgxPermissionsService } from 'ngx-permissions';
-import { tap } from 'rxjs';
+import { Observable, map, tap } from 'rxjs';
 import { RolePermission } from '../models/user.models';
 import { ApiClientService } from './api-client.service';
 import { SessionService } from '../auth/session.service';
@@ -20,18 +20,16 @@ export class PermissionService {
     return this.permissions().includes(key);
   }
 
-  loadForRole(roleId: number): void {
-    this.api
-      .get<RolePermission[]>(`/users/roles/${roleId}/permissions`)
-      .pipe(
-        this.api.unwrap$(),
-        tap((items) => {
-          const keys = items.map((p) => `${p.moduleCode}.${p.actionCode}`);
-          this.permissions.set(keys);
-          this.ngxPermissions.loadPermissions(keys);
-        }),
-      )
-      .subscribe();
+  loadForRole(roleId: number): Observable<void> {
+    return this.api.get<RolePermission[]>(`/users/roles/${roleId}/permissions`).pipe(
+      this.api.unwrap$(),
+      tap((items) => {
+        const keys = items.map((p) => `${p.moduleCode}.${p.actionCode}`);
+        this.permissions.set(keys);
+        this.ngxPermissions.loadPermissions(keys);
+      }),
+      map(() => void 0),
+    );
   }
 
   clear(): void {

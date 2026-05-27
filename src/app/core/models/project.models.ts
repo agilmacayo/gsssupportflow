@@ -8,16 +8,12 @@ export interface Project {
 
 export interface CreateProject {
   name: string;
-  description?: string;
-  startDate?: string;
-  endDate?: string;
+  description: string;
 }
 
 export interface UpdateProject {
   name: string;
-  description?: string;
-  startDate?: string;
-  endDate?: string;
+  description: string;
 }
 
 export interface BoardColumn {
@@ -38,6 +34,12 @@ export interface CreateBoardColumn {
   sortOrder: number;
 }
 
+export interface TaskLabel {
+  id: number;
+  name: string;
+  color?: string;
+}
+
 export interface TaskItem {
   id: number;
   projectId: number;
@@ -47,10 +49,15 @@ export interface TaskItem {
   responsibleUserId?: number;
   responsibleUserName?: string;
   ticketPriorityId?: number;
+  ticketPriorityName?: string;
   dueDate?: string;
   sortOrder: number;
   subTasks: SubTask[];
   comments: TaskComment[];
+  /** Vista previa de adjunto (imagen) en la tarjeta */
+  attachmentPreviewUrl?: string;
+  commentCount?: number;
+  labels?: TaskLabel[];
 }
 
 export interface CreateTaskItem {

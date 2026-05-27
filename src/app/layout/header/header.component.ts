@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { LucideBell, LucideMail, LucideMenu, LucideSearch } from '@lucide/angular';
 import { BreadcrumbService } from '../../core/services/breadcrumb.service';
 import { SessionService } from '../../core/auth/session.service';
+import { roleNameLabelEs, userDisplayNameEs } from '../../shared/utils/display-labels';
 import { NotificationPanelComponent } from '../../shared/components/notification-panel/notification-panel.component';
 
 @Component({
@@ -14,7 +15,6 @@ import { NotificationPanelComponent } from '../../shared/components/notification
     RouterLink,
     LucideMenu,
     LucideSearch,
-    LucideBell,
     LucideMail,
     NotificationPanelComponent,
   ],
@@ -24,6 +24,8 @@ import { NotificationPanelComponent } from '../../shared/components/notification
 export class HeaderComponent {
   readonly sessionService = inject(SessionService);
   readonly breadcrumbService = inject(BreadcrumbService);
+  readonly userDisplayName = userDisplayNameEs;
+  readonly roleDisplayName = roleNameLabelEs;
 
   @Output() menuToggle = new EventEmitter<void>();
 

@@ -5,6 +5,12 @@
     </ng-container>
   </app-page-header>
   @if (loading()) { <p>Loading...</p> } @else {
-    <app-data-table [data]="items()" [columns]="columns" exportFileName="templates" (rowSelect)="onRowSelect($event)" />
+    <app-data-table
+      [data]="items()"
+      [columns]="columns"
+      exportFileName="templates"
+      [rowClickable]="true"
+      (rowSelect)="onRowSelect($event)"
+    />
   }
 </div>

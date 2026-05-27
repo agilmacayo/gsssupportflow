@@ -1,16 +1,19 @@
-<app-page-header title="Tickets" subtitle="Gestión general de tickets de soporte.">
-    <ng-container *hasPermission="'Tickets.Create'">
-      <button type="button" class="btn-primary-gss" (click)="ticketModal.open()">+ Nuevo Ticket</button>
-    </ng-container>
-  </app-page-header>
+<app-page-header title="Tickets" subtitle="Gestión general de tickets de soporte." />
 
-  @if (loading()) {
-    <p class="loading-text">Cargando tickets...</p>
-  } @else {
-    <app-data-table
-      [data]="tickets()"
-      [columns]="columns"
-      exportFileName="tickets"
-      (rowSelect)="onRowSelect($event)"
-    />
-  }
+@if (loading()) {
+  <p class="loading-text">Cargando tickets...</p>
+} @else {
+  <app-data-table
+    [data]="tickets()"
+    [columns]="columns"
+    exportFileName="tickets"
+    [scrollable]="false"
+    [createLabel]="canCreateTicket() ? 'Nuevo ticket' : ''"
+    [showViewDetail]="true"
+    viewDetailAdjacentField="createdAtDisplay"
+    (createItem)="ticketModal.open()"
+    [rowClickable]="true"
+    (rowSelect)="onRowSelect($event)"
+    (viewDetail)="onRowSelect($event)"
+  />
+}

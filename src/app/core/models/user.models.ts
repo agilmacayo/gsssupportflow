@@ -20,7 +20,7 @@ export interface CreateUser {
   phone?: string;
   password: string;
   roleId: number;
-  isActive: boolean;
+  isActive?: boolean;
 }
 
 export interface UpdateUser {

@@ -1,0 +1,46 @@
+<div class="dialog-header">
+  <div class="header-text">
+    <h2>Nueva tarea</h2>
+    <p>Columna: {{ data.columnName }}</p>
+  </div>
+  <button type="button" class="close-btn" mat-dialog-close aria-label="Cerrar">✕</button>
+</div>
+<div style="padding: 1.25rem 1.5rem 1.5rem">
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="form-field">
+      <label>Título <span style="color: #dc2626">*</span></label>
+      <input type="text" formControlName="title" placeholder="Descripción breve de la tarea" />
+    </div>
+    <div class="form-field">
+      <label>Descripción</label>
+      <textarea formControlName="description" rows="3" placeholder="Detalles adicionales"></textarea>
+    </div>
+    <div class="form-field">
+      <label>Responsable</label>
+      <select formControlName="responsibleUserId">
+        <option [value]="0">Sin asignar</option>
+        @for (u of users(); track u.id) {
+          <option [value]="u.id">{{ u.firstName }} {{ u.lastName }}</option>
+        }
+      </select>
+    </div>
+    <div class="form-field">
+      <label>Prioridad</label>
+      <select formControlName="ticketPriorityId">
+        <option [value]="1">Alta</option>
+        <option [value]="2">Media</option>
+        <option [value]="3">Baja</option>
+      </select>
+    </div>
+    <div class="form-field">
+      <label>Fecha límite</label>
+      <input type="date" formControlName="dueDate" />
+    </div>
+    <div class="form-footer">
+      <button type="button" class="btn-cancel" mat-dialog-close [disabled]="saving()">Cancelar</button>
+      <button type="submit" class="btn-save" [disabled]="saving()">
+        {{ saving() ? 'Guardando...' : 'Crear tarea' }}
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,10 +1,17 @@
 <div class="page-content">
-  <app-page-header title="Roles" subtitle="Roles del sistema y conjuntos de permisos.">
-    <ng-container *hasPermission="'Users.Create'">
-      <a mat-flat-button color="primary" routerLink="/app/roles/new">New role</a>
-    </ng-container>
-  </app-page-header>
-  @if (loading()) { <p>Loading...</p> } @else {
-    <app-data-table [data]="items()" [columns]="columns" exportFileName="roles" (rowSelect)="onRowSelect($event)" />
+  <app-page-header title="Roles" subtitle="Roles del sistema y conjuntos de permisos." />
+  @if (loading()) { <p>Cargando...</p> } @else {
+    <app-data-table
+      [data]="items()"
+      [columns]="columns"
+      exportFileName="roles"
+      createLabel="Nuevo rol"
+      [showActions]="true"
+      [canDelete]="neverDelete"
+      (createItem)="openRoleModal()"
+      (editItem)="openRoleModal($any($event).id)"
+      [rowClickable]="true"
+      (rowSelect)="onRowSelect($event)"
+    />
   }
 </div>

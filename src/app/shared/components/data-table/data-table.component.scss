@@ -1,0 +1,185 @@
+.table-search {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.table-search i {
+  position: absolute;
+  left: 0.9rem;
+  color: #64748b;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.table-search input {
+  min-width: 325px;
+  padding-left: 2.5rem;
+}
+
+.toolbar-actions {
+  align-items: center;
+}
+
+:host ::ng-deep .toolbar-action-btn {
+  min-width: 10.5rem;
+}
+
+:host ::ng-deep .toolbar-action-btn .p-button {
+  width: 100%;
+  justify-content: center;
+  font-size: 0.875rem;
+  padding: 0.5rem 1rem;
+}
+
+:host ::ng-deep .p-datatable-thead > tr > th.table-header-cell {
+  padding-top: 1.14rem !important;
+  padding-bottom: 1.14rem !important;
+  font-size: calc(0.8125rem + 2pt) !important;
+  font-weight: 600;
+}
+
+:host ::ng-deep .p-datatable-thead > tr > th.table-header-cell:first-child,
+:host ::ng-deep .p-datatable-tbody > tr > td:first-child {
+  padding-left: 1.5rem !important;
+}
+
+:host ::ng-deep .p-datatable-thead > tr > th.table-header-cell,
+:host ::ng-deep .p-datatable-tbody > tr > td {
+  padding-right: 1rem;
+}
+
+:host ::ng-deep .p-datatable-tbody > tr > td {
+  font-size: 0.875rem;
+}
+
+:host ::ng-deep th.col-priority-cell,
+:host ::ng-deep td.col-priority-cell {
+  text-align: center !important;
+  vertical-align: middle;
+}
+
+:host ::ng-deep th.col-priority-cell .p-datatable-column-header-content,
+:host ::ng-deep th.col-priority-cell .p-column-header-content {
+  justify-content: center;
+  width: 100%;
+}
+
+.priority-cell-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+.actions-header {
+  text-align: center;
+  min-width: 120px;
+}
+
+.actions-cell {
+  text-align: center;
+  vertical-align: middle;
+}
+
+.row-actions {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+}
+
+:host ::ng-deep .row-action-btn.p-button {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+}
+
+:host ::ng-deep .row-action-btn--edit.p-button .p-button-icon {
+  color: #3b82f6;
+}
+
+:host ::ng-deep .row-action-btn--view.p-button .p-button-icon {
+  color: #0061d5;
+}
+
+:host ::ng-deep .row-action-btn--delete.p-button .p-button-icon {
+  color: #ef4444;
+}
+
+:host ::ng-deep .p-datatable-tbody > tr.cursor-pointer {
+  cursor: pointer;
+}
+
+.row-actions-placeholder {
+  display: inline-block;
+  width: 4.5rem;
+  height: 2rem;
+  flex-shrink: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+:host ::ng-deep .gss-data-table--view-detail .p-datatable-table {
+  width: 100%;
+  table-layout: auto;
+}
+
+:host ::ng-deep .col-adjacent-view {
+  width: 1%;
+  white-space: nowrap;
+  padding-right: 0.35rem !important;
+}
+
+.view-detail-header {
+  width: 1%;
+  white-space: nowrap;
+  padding-left: 0.25rem !important;
+  padding-right: 0.75rem !important;
+  text-align: left;
+}
+
+.view-detail-cell {
+  text-align: left;
+  vertical-align: middle;
+  width: 1%;
+  white-space: nowrap;
+  padding-left: 0.25rem !important;
+  padding-right: 0.75rem !important;
+}
+
+.cell-with-view-col {
+  min-width: 12rem;
+}
+
+.cell-with-view {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.625rem;
+  width: 100%;
+}
+
+.cell-with-view .cell-value {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+:host ::ng-deep .view-detail-btn.p-button {
+  color: #0061d5;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+:host ::ng-deep .view-detail-btn--inline.p-button {
+  width: 2.35rem;
+  height: 2.35rem;
+}
+
+:host ::ng-deep .view-detail-btn--inline .p-button-icon {
+  font-size: 1.125rem;
+}

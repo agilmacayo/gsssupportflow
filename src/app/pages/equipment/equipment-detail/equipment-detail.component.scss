@@ -1,10 +1,49 @@
 @use '../../../../styles/variables' as *;
 
+.form-shell {
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.12);
+  overflow: hidden;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid #e2e8f0;
+  background: #fff;
+}
+
+.header-text h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0a2d6e;
+}
+
+.header-text p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #64748b;
+  line-height: 1.45;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
 .detail-layout {
   display: grid;
   grid-template-columns: 1fr 340px;
   gap: 1.25rem;
   align-items: start;
+  padding: 1.25rem 1.5rem 1.5rem;
 
   @media (max-width: 960px) {
     grid-template-columns: 1fr;

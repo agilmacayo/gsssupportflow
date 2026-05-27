@@ -1,11 +1,27 @@
-<div class="page-content">
-  <app-page-header [title]="isEdit() ? 'Editar consumible' : 'Nuevo consumible'" />
-  <form class="app-card form-grid" [formGroup]="form" (ngSubmit)="submit()">
-    <mat-form-field appearance="outline"><mat-label>Nombre</mat-label><input matInput formControlName="name" /></mat-form-field>
-    <mat-form-field appearance="outline"><mat-label>SKU</mat-label><input matInput formControlName="sku" /></mat-form-field>
-    <mat-form-field appearance="outline"><mat-label>Unidad</mat-label><input matInput formControlName="unit" /></mat-form-field>
-    <mat-form-field appearance="outline"><mat-label>Stock actual</mat-label><input matInput type="number" formControlName="currentStock" /></mat-form-field>
-    <mat-form-field appearance="outline"><mat-label>Stock mínimo</mat-label><input matInput type="number" formControlName="minimumStock" /></mat-form-field>
-    <div class="actions"><a mat-button routerLink="/app/consumables">Cancelar</a><button mat-flat-button color="primary" type="submit" [disabled]="loading()">Guardar</button></div>
+<div class="dialog-header">
+  <div class="header-text">
+    <h2>{{ isEdit() ? 'Editar consumible' : 'Nuevo consumible' }}</h2>
+    <p>{{ isEdit() ? 'Actualice la información del consumible.' : 'Complete los datos para registrar un consumible.' }}</p>
+  </div>
+  <button type="button" class="close-btn" (click)="closeForm()" aria-label="Cerrar">
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+  </button>
+</div>
+<div style="overflow-y:auto;padding:1.25rem 1.5rem 1.5rem;max-height:calc(90vh - 85px);">
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    @if (validationAlert()) {
+      <div class="alert-error">{{ validationAlert() }}</div>
+    }
+    <div class="form-grid">
+      <div class="form-field"><label>Nombre <span class="req">*</span></label><input type="text" formControlName="name" /></div>
+      <div class="form-field"><label>SKU</label><input type="text" formControlName="sku" /></div>
+      <div class="form-field"><label>Unidad</label><input type="text" formControlName="unit" /></div>
+      <div class="form-field"><label>Stock actual <span class="req">*</span></label><input type="number" formControlName="currentStock" /></div>
+      <div class="form-field"><label>Stock mínimo <span class="req">*</span></label><input type="number" formControlName="minimumStock" /></div>
+    </div>
+    <div class="form-footer">
+      <button type="button" class="btn-cancel" (click)="closeForm()" [disabled]="loading()">Cancelar</button>
+      <button type="submit" class="btn-save" [disabled]="loading()">{{ loading() ? 'Guardando...' : 'Guardar consumible' }}</button>
+    </div>
   </form>
 </div>

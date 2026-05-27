@@ -22,8 +22,10 @@ import { CatalogService } from '../../../core/services/catalog.service';
       optionValue="id"
       [placeholder]="placeholder"
       [(ngModel)]="value"
-      (ngModelChange)="onChange($event)"
+      (ngModelChange)="onSelect($event)"
+      (onBlur)="onTouchedFn()"
       [disabled]="disabled"
+      [loading]="loading()"
       class="w-full"
     />
   `,
@@ -33,20 +35,33 @@ export class CatalogSelectComponent implements ControlValueAccessor, OnInit {
 
   @Input({ required: true }) resource!: CatalogResource;
   @Input() placeholder = 'Seleccionar...';
+  /** Selecciona el primer ítem si el valor actual no es válido (p. ej. 0). */
+  @Input() autoSelectFirst = false;
 
-  items = signal<CatalogItem[]>([]);
+  readonly items = signal<CatalogItem[]>([]);
+  readonly loading = signal(true);
+
   value: number | null = null;
   disabled = false;
 
   private onChangeFn: (v: number | null) => void = () => undefined;
-  private onTouchedFn: () => void = () => undefined;
+  onTouchedFn: () => void = () => undefined;
 
   ngOnInit(): void {
-    this.catalogService.getAll(this.resource).subscribe((data) => this.items.set(data));
+    this.catalogService.getAll(this.resource).subscribe({
+      next: (data) => {
+        this.items.set(data);
+        this.loading.set(false);
+        if (this.autoSelectFirst && data.length && !this.isValidId(this.value)) {
+          this.applyValue(data[0].id);
+        }
+      },
+      error: () => this.loading.set(false),
+    });
   }
 
-  writeValue(value: number | null): void {
-    this.value = value;
+  writeValue(value: number | null | undefined): void {
+    this.value = this.isValidId(value) ? value! : null;
   }
 
   registerOnChange(fn: (v: number | null) => void): void {
@@ -61,9 +76,17 @@ export class CatalogSelectComponent implements ControlValueAccessor, OnInit {
     this.disabled = isDisabled;
   }
 
-  onChange(value: number | null): void {
+  onSelect(value: number | null): void {
+    this.applyValue(this.isValidId(value) ? value! : null);
+  }
+
+  private applyValue(value: number | null): void {
     this.value = value;
     this.onChangeFn(value);
     this.onTouchedFn();
+  }
+
+  private isValidId(value: number | null | undefined): boolean {
+    return typeof value === 'number' && value > 0;
   }
 }

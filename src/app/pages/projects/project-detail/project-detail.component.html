@@ -1,20 +1,124 @@
-<div class="page-content">
-  @if (loading()) { <p>Loading...</p> } @else if (project(); as p) {
-    <app-page-header [title]="p.name" [subtitle]="p.description ?? ''">
-      <a mat-flat-button color="primary" routerLink="/app/projects/{{ p.id }}/board">Kanban board</a>
-      <ng-container *hasPermission="'Projects.Edit'">
-        <a mat-button routerLink="/app/projects/{{ p.id }}/edit">Edit</a>
-      </ng-container>
-    </app-page-header>
-    <div class="app-card">
-      <p><strong>Start:</strong> {{ p.startDate ?? '—' }}</p>
-      <p><strong>End:</strong> {{ p.endDate ?? '—' }}</p>
-      <h3>Columns</h3>
-      <ul>
-        @for (col of p.columns; track col.id) {
-          <li>{{ col.name }} ({{ col.tasks.length }} tasks)</li>
+<div class="page-content project-detail-page">
+  @if (loading()) {
+    <p class="loading-text">Cargando proyecto...</p>
+  } @else if (project(); as p) {
+    <app-page-header [title]="p.name" [subtitle]="p.description ?? 'Gestión de tareas por flujo de trabajo'" />
+
+    <div class="project-meta-bar app-card">
+      @if (p.description) {
+        <div class="meta-item meta-item--wide">
+          <span class="meta-label">Descripción</span>
+          <span class="meta-value">{{ p.description }}</span>
+        </div>
+      }
+      <div class="meta-item">
+        <span class="meta-label">Tareas</span>
+        <span class="meta-value">{{ totalTasks() }}</span>
+      </div>
+    </div>
+
+    @if (!columns().length) {
+      <div class="empty-board app-card">
+        <h3>Sin columnas de flujo</h3>
+        <p>
+          El tablero necesita columnas definidas en el backend (por ejemplo: Pendiente, En desarrollo, Revisión,
+          Completado).
+        </p>
+      </div>
+    } @else {
+      <div class="kanban-board" cdkDropListGroup>
+        @for (col of columns(); track col.id) {
+          <section class="kanban-column" [class]="columnTone(col.name)">
+            <header class="column-header">
+              <h3>{{ columnLabel(col.name) }}</h3>
+              <span class="count">{{ col.tasks.length }}</span>
+            </header>
+
+            <div
+              class="task-list"
+              cdkDropList
+              [id]="'col-' + col.id"
+              [cdkDropListData]="col.tasks"
+              [cdkDropListEnterPredicate]="canEnterColumn(col)"
+              (cdkDropListDropped)="drop($event)"
+            >
+              @for (task of col.tasks; track task.id) {
+                <article
+                  class="task-card"
+                  cdkDrag
+                  (cdkDragStarted)="dragging.set(true)"
+                  (cdkDragEnded)="dragging.set(false)"
+                  (click)="onTaskCardClick(task, col.name)"
+                  tabindex="0"
+                  role="button"
+                >
+                  @if (task.attachmentPreviewUrl) {
+                    <div class="task-thumb">
+                      <img [src]="task.attachmentPreviewUrl" alt="Vista previa del adjunto" loading="lazy" />
+                    </div>
+                  }
+                  <div class="task-top">
+                    @if (subTaskCount(task) > 0) {
+                      <span class="task-check" title="Subtareas">
+                        {{ subTaskDone(task) === subTaskCount(task) ? '✓' : '○' }}
+                      </span>
+                    }
+                    <strong>{{ task.title }}</strong>
+                  </div>
+                  @if (task.description) {
+                    <p class="task-desc">{{ task.description }}</p>
+                  }
+                  @if (task.labels?.length) {
+                    <div class="task-labels">
+                      @for (label of task.labels; track label.id) {
+                        <span class="task-label" [style.--label-color]="label.color || '#0061d5'">
+                          {{ label.name }}
+                        </span>
+                      }
+                    </div>
+                  }
+                  <div class="task-footer">
+                    <div class="task-meta">
+                      @if (commentCount(task) > 0) {
+                        <span class="meta-pill" title="Comentarios">{{ commentCount(task) }} comentario(s)</span>
+                      }
+                      @if (subTaskCount(task) > 0) {
+                        <span class="meta-pill" title="Subtareas">
+                          Subtareas {{ subTaskDone(task) }}/{{ subTaskCount(task) }}
+                        </span>
+                      }
+                      @if (task.dueDate) {
+                        <span class="meta-pill due" [class.overdue]="isDueOverdue(task.dueDate)">
+                          {{ formatDue(task.dueDate) }}
+                        </span>
+                      }
+                    </div>
+                    <span class="badge-pill" [class]="taskPriorityClass(task)">
+                      {{ taskPriorityLabel(task) }}
+                    </span>
+                  </div>
+                  @if (task.responsibleUserName) {
+                    <span class="task-assignee" [title]="task.responsibleUserName">
+                      {{ assigneeInitials(task) }}
+                    </span>
+                  }
+                </article>
+              }
+            </div>
+
+            <div class="column-footer">
+              @if (canAddTask(col)) {
+                <button type="button" class="add-card-btn" (click)="openAddTask(col)">+ Agregar tarea</button>
+              }
+            </div>
+          </section>
         }
-      </ul>
+      </div>
+    }
+  } @else {
+    <div class="empty-board app-card">
+      <p>No se encontró el proyecto.</p>
+      <a routerLink="/app/projects" class="btn-primary-gss">Volver a proyectos</a>
     </div>
   }
 </div>

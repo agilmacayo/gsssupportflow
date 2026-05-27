@@ -15,14 +15,12 @@ import {
   LucideBarcode,
   LucideBuilding2,
   LucideChevronDown,
-  LucideChevronRight,
   LucideClipboardList,
   LucideFileBarChart,
   LucideHand,
   LucideKanban,
   LucideLayoutDashboard,
   LucideLogOut,
-  LucideMail,
   LucideMonitor,
   LucidePackage,
   LucideSettings,
@@ -34,7 +32,9 @@ import {
 } from '@lucide/angular';
 import { AuthService } from '../../core/auth/auth.service';
 import { SessionService } from '../../core/auth/session.service';
+import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
 import { PermissionService } from '../../core/services/permission.service';
+import { isNavRouteDisabled } from '../../core/config/feature-flags';
 
 export interface NavItem {
   label: string;
@@ -51,14 +51,10 @@ export interface NavItem {
   imports: [
     LucideLayoutDashboard,
     LucideTicket,
-    LucideHand,
     LucideMonitor,
-    LucideBarcode,
     LucideUserCheck,
-    LucidePackage,
     LucideWarehouse,
     LucideKanban,
-    LucideClipboardList,
     LucideFileBarChart,
     LucideUsers,
     LucideShield,
@@ -66,8 +62,6 @@ export interface NavItem {
     LucideSettings,
     LucideLogOut,
     LucideChevronDown,
-    LucideChevronRight,
-    LucideMail,
   ],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.scss',
@@ -75,6 +69,7 @@ export interface NavItem {
 })
 export class SidebarComponent {
   private readonly authService = inject(AuthService);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly permissionService = inject(PermissionService);
   private readonly router = inject(Router);
   readonly sessionService = inject(SessionService);
@@ -129,6 +124,7 @@ export class SidebarComponent {
 
   readonly visibleItems = computed(() =>
     this.navItems
+      .filter((item) => !this.isItemHidden(item))
       .filter((item) => this.canShow(item))
       .map((item) => ({
         ...item,
@@ -145,6 +141,16 @@ export class SidebarComponent {
         takeUntilDestroyed(),
       )
       .subscribe((e) => this.syncExpandedFromUrl(e.urlAfterRedirects));
+  }
+
+  private isItemHidden(item: NavItem): boolean {
+    if (item.route && isNavRouteDisabled(item.route)) {
+      return true;
+    }
+    if (item.children?.length) {
+      return item.children.every((c) => !c.route || isNavRouteDisabled(c.route));
+    }
+    return false;
   }
 
   private canShow(item: NavItem): boolean {
@@ -173,7 +179,7 @@ export class SidebarComponent {
   isRouteActive(route: string): boolean {
     const tree = this.router.parseUrl(route);
     return this.router.isActive(tree, {
-      paths: 'subset',
+      paths: 'exact',
       queryParams: 'ignored',
       fragment: 'ignored',
       matrixParams: 'ignored',
@@ -183,10 +189,16 @@ export class SidebarComponent {
   navigateTo(route: string, event: Event): void {
     event.preventDefault();
     event.stopPropagation();
-    if (!this.isRouteActive(route)) {
+    const current = this.normalizePath(this.router.url);
+    const target = this.normalizePath(route);
+    if (current !== target) {
       void this.router.navigateByUrl(route);
     }
     this.onNavClick();
+  }
+
+  private normalizePath(url: string): string {
+    return url.split('?')[0].split('#')[0].replace(/\/$/, '') || '/';
   }
 
   onNavClick(): void {
@@ -194,7 +206,13 @@ export class SidebarComponent {
   }
 
   logout(): void {
-    this.authService.logout().subscribe();
+    void this.confirmDialog
+      .confirm('Cerrar sesión', '¿Desea salir del sistema?')
+      .then((confirmed) => {
+        if (confirmed) {
+          this.authService.logout().subscribe();
+        }
+      });
   }
 
   private syncExpandedFromUrl(url: string): void {

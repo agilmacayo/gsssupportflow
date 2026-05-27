@@ -1,10 +1,36 @@
-<div class="page-content">
-  <app-page-header [title]="isEdit() ? 'Editar proyecto' : 'Nuevo proyecto'" />
-  <form class="app-card form-grid" [formGroup]="form" (ngSubmit)="submit()">
-    <mat-form-field appearance="outline"><mat-label>Nombre</mat-label><input matInput formControlName="name" /></mat-form-field>
-    <mat-form-field appearance="outline" class="full-width"><mat-label>Descripción</mat-label><textarea matInput rows="3" formControlName="description"></textarea></mat-form-field>
-    <mat-form-field appearance="outline"><mat-label>Fecha de inicio</mat-label><input matInput type="date" formControlName="startDate" /></mat-form-field>
-    <mat-form-field appearance="outline"><mat-label>Fecha de fin</mat-label><input matInput type="date" formControlName="endDate" /></mat-form-field>
-    <div class="actions"><a mat-button routerLink="/app/projects">Cancelar</a><button mat-flat-button color="primary" type="submit" [disabled]="loading()">Guardar</button></div>
+<div class="dialog-header">
+  <div class="header-text">
+    <h2>{{ isEdit() ? 'Editar proyecto' : 'Nuevo proyecto' }}</h2>
+    <p>{{ isEdit() ? 'Actualice la información del proyecto.' : 'Complete los datos para crear un nuevo proyecto.' }}</p>
+  </div>
+  <button type="button" class="close-btn" (click)="closeForm()" aria-label="Cerrar">
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+  </button>
+</div>
+<div style="overflow-y:auto;padding:1.25rem 1.5rem 1.5rem;max-height:calc(90vh - 85px);">
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    @if (validationAlert()) {
+      <div class="alert-error">{{ validationAlert() }}</div>
+    }
+    <div class="form-field">
+      <label for="projectName">Nombre <span class="req">*</span></label>
+      <input id="projectName" type="text" formControlName="name" autocomplete="off" />
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <span class="field-error">El nombre es obligatorio.</span>
+      }
+    </div>
+    <div class="form-field">
+      <label for="projectDescription">Descripción <span class="req">*</span></label>
+      <textarea id="projectDescription" rows="4" formControlName="description"></textarea>
+      @if (form.controls.description.touched && form.controls.description.invalid) {
+        <span class="field-error">La descripción es obligatoria.</span>
+      }
+    </div>
+    <div class="form-footer">
+      <button type="button" class="btn-cancel" (click)="closeForm()" [disabled]="loading()">Cancelar</button>
+      <button type="submit" class="btn-save" [disabled]="loading()">
+        {{ loading() ? 'Guardando...' : 'Guardar proyecto' }}
+      </button>
+    </div>
   </form>
 </div>

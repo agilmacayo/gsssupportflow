@@ -29,8 +29,8 @@
     <div class="user-profile">
       <span class="avatar">{{ sessionService.currentUser()?.fullName?.charAt(0) ?? 'U' }}</span>
       <div class="user-text">
-        <strong>{{ sessionService.currentUser()?.fullName }}</strong>
-        <span>{{ sessionService.currentUser()?.roleName }}</span>
+        <strong>{{ userDisplayName(sessionService.currentUser()?.fullName) }}</strong>
+        <span>{{ roleDisplayName(sessionService.currentUser()?.roleName) }}</span>
       </div>
     </div>
   </div>

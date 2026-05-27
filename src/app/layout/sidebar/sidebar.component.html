@@ -16,6 +16,7 @@
           <button
             type="button"
             class="nav-group-toggle"
+            [class.open]="isGroupExpanded(item.groupId)"
             (click)="toggleGroup(item.groupId, $event)"
             [attr.aria-expanded]="isGroupExpanded(item.groupId)"
           >
@@ -25,15 +26,11 @@
             }
             @if (!collapsed) {
               <span>{{ item.label }}</span>
-              @if (isGroupExpanded(item.groupId)) {
-                <svg lucideChevronDown [size]="16" class="chevron" />
-              } @else {
-                <svg lucideChevronRight [size]="16" class="chevron" />
-              }
+              <svg lucideChevronDown [size]="16" class="chevron" />
             }
           </button>
-          @if (isGroupExpanded(item.groupId) && !collapsed) {
-            <div class="nav-children">
+          @if (!collapsed) {
+            <div class="nav-children" [class.open]="isGroupExpanded(item.groupId)">
               @for (child of item.children; track child.route) {
                 <a
                   href="#"
@@ -73,22 +70,6 @@
       }
     }
   </nav>
-
-  @if (!collapsed) {
-    <div class="sidebar-user">
-      <div class="user-avatar">{{ sessionService.currentUser()?.fullName?.charAt(0) ?? 'U' }}</div>
-      <div class="user-info">
-        <strong>{{ sessionService.currentUser()?.fullName }}</strong>
-        <span>{{ sessionService.currentUser()?.roleName }}</span>
-        @if (sessionService.currentUser()?.email) {
-          <span class="user-meta">
-            <svg lucideMail [size]="12" />
-            {{ sessionService.currentUser()?.email }}
-          </span>
-        }
-      </div>
-    </div>
-  }
 
   <button type="button" class="logout-btn" (click)="logout()" title="Cerrar sesión">
     <svg lucideLogOut [size]="20" />

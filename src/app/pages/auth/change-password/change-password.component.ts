@@ -17,7 +17,6 @@ import { AuthLayoutComponent } from '../auth-layout/auth-layout.component';
     LucideEye,
     LucideEyeOff,
     LucideSave,
-    LucideArrowLeft,
   ],
   templateUrl: './change-password.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

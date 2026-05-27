@@ -1,7 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { FormsModule } from '@angular/forms';
-import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
@@ -9,15 +7,16 @@ import { TicketStatusCode } from '../../../core/models/enums';
 import { Ticket } from '../../../core/models/ticket.models';
 import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { TicketService } from '../../../core/services/ticket.service';
-import { formatDateEs } from '../../../shared/utils/display-labels';
+import { formatDateTimeEs, ticketPriorityBadgeClass } from '../../../shared/utils/display-labels';
 
 type TicketRow = Ticket & { createdAtDisplay: string };
 
 @Component({
   selector: 'app-ticket-take-cases',
   standalone: true,
-  imports: [PageHeaderComponent, FormsModule, TableModule, InputTextModule, ButtonModule],
+  imports: [PageHeaderComponent, TableModule, InputTextModule],
   templateUrl: './ticket-take-cases.component.html',
+  styleUrl: './ticket-take-cases.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TicketTakeCasesComponent implements OnInit {
@@ -28,37 +27,26 @@ export class TicketTakeCasesComponent implements OnInit {
   readonly tickets = signal<TicketRow[]>([]);
   readonly loading = signal(true);
   readonly takingId = signal<number | null>(null);
-  readonly statusFilter = signal('1');
-  readonly priorityFilter = signal('');
-  readonly searchFilter = signal('');
+  readonly searchQuery = signal('');
 
-  readonly filteredTickets = computed(() => {
-    let list = this.tickets();
-    const status = this.statusFilter();
-    const priority = this.priorityFilter();
-    const search = this.searchFilter().trim().toLowerCase();
-
-    if (status) {
-      list = list.filter((t) => String(t.status) === status);
+  readonly displayedTickets = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const list = this.tickets();
+    if (!q) {
+      return list;
     }
-    if (priority) {
-      list = list.filter((t) => t.ticketPriorityName === priority);
-    }
-    if (search) {
-      list = list.filter(
-        (t) =>
-          String(t.id).includes(search) ||
-          t.title.toLowerCase().includes(search) ||
-          t.createdByUserName?.toLowerCase().includes(search),
-      );
-    }
-    return list;
+    return list.filter(
+      (t) =>
+        String(t.id).includes(q) ||
+        `inc-${t.id}`.includes(q) ||
+        t.title.toLowerCase().includes(q) ||
+        (t.createdByUserName?.toLowerCase().includes(q) ?? false) ||
+        t.ticketPriorityName.toLowerCase().includes(q) ||
+        t.createdAtDisplay.toLowerCase().includes(q),
+    );
   });
 
-  readonly priorityOptions = computed(() => {
-    const names = new Set(this.tickets().map((t) => t.ticketPriorityName).filter(Boolean));
-    return [...names].sort();
-  });
+  readonly priorityClass = ticketPriorityBadgeClass;
 
   ngOnInit(): void {
     this.reload();
@@ -70,7 +58,7 @@ export class TicketTakeCasesComponent implements OnInit {
       next: (data) => {
         const open = data.filter((t) => t.status === TicketStatusCode.Open && !t.assignedUserId);
         this.tickets.set(
-          open.map((t) => ({ ...t, createdAtDisplay: formatDateEs(t.createdAt) })),
+          open.map((t) => ({ ...t, createdAtDisplay: formatDateTimeEs(t.createdAt) })),
         );
         this.loading.set(false);
       },
@@ -78,33 +66,27 @@ export class TicketTakeCasesComponent implements OnInit {
     });
   }
 
-  clearFilters(): void {
-    this.statusFilter.set('1');
-    this.priorityFilter.set('');
-    this.searchFilter.set('');
-  }
-
-  priorityClass(name: string): string {
-    const n = name?.toLowerCase() ?? '';
-    if (n.includes('alta') || n.includes('high')) return 'badge-high';
-    if (n.includes('baja') || n.includes('low')) return 'badge-low';
-    return 'badge-medium';
-  }
-
   takeCase(ticket: TicketRow, event: Event): void {
     event.stopPropagation();
-    this.takingId.set(ticket.id);
-    this.ticketService.takeCase(ticket.id).subscribe({
-      next: () => {
-        this.takingId.set(null);
-        this.confirmDialog.success('Caso tomado correctamente');
-        this.reload();
-      },
-      error: (err: Error) => {
-        this.takingId.set(null);
-        this.confirmDialog.error(err.message || 'No se pudo tomar el caso');
-      },
-    });
+    void this.confirmDialog
+      .confirm('Tomar caso', `¿Desea tomar el caso INC-${ticket.id}?`)
+      .then((confirmed) => {
+        if (!confirmed) {
+          return;
+        }
+        this.takingId.set(ticket.id);
+        this.ticketService.takeCase(ticket.id).subscribe({
+          next: () => {
+            this.takingId.set(null);
+            this.confirmDialog.success('Caso tomado correctamente');
+            this.reload();
+          },
+          error: (err: Error) => {
+            this.takingId.set(null);
+            this.confirmDialog.error(err.message || 'No se pudo tomar el caso');
+          },
+        });
+      });
   }
 
   openDetail(id: number): void {

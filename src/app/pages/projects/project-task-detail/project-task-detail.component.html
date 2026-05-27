@@ -1,0 +1,49 @@
+<div class="dialog-header">
+  <h2>{{ data.task.title }}</h2>
+  <p>{{ data.columnName }}</p>
+</div>
+<div class="dialog-body">
+  @if (data.task.attachmentPreviewUrl) {
+    <img class="preview-img" [src]="data.task.attachmentPreviewUrl" alt="Vista previa" />
+  }
+  <div class="meta-grid">
+    <div class="meta-item">
+      <strong>Responsable</strong>
+      {{ data.task.responsibleUserName ?? 'Sin asignar' }}
+    </div>
+    <div class="meta-item">
+      <strong>Fecha límite</strong>
+      {{ formatDate(data.task.dueDate) }}
+    </div>
+    <div class="meta-item">
+      <strong>Subtareas</strong>
+      {{ subTaskProgress() }}
+    </div>
+    <div class="meta-item">
+      <strong>Comentarios</strong>
+      {{ commentCount() }}
+    </div>
+  </div>
+  @if (data.task.description) {
+    <h3 class="section-title">Descripción</h3>
+    <div class="desc-box">{{ data.task.description }}</div>
+  }
+  @if (data.task.subTasks?.length) {
+    <h3 class="section-title">Subtareas</h3>
+    <ul class="list-plain">
+      @for (st of data.task.subTasks; track st.id) {
+        <li>{{ st.isCompleted ? '✓' : '○' }} {{ st.title }}</li>
+      }
+    </ul>
+  }
+  @if (data.task.comments?.length) {
+    <h3 class="section-title">Comentarios</h3>
+    @for (c of data.task.comments; track c.id) {
+      <div class="comment-item">
+        <div class="comment-meta">{{ c.userName }} · {{ formatDateTime(c.createdAt) }}</div>
+        <div>{{ c.content }}</div>
+      </div>
+    }
+  }
+</div>
+<button type="button" class="btn-close" mat-dialog-close>Cerrar</button>

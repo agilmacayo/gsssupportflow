@@ -1,18 +1,64 @@
 <div class="page-content">
   <app-page-header title="Organización" subtitle="Perfil de la empresa e identidad corporativa." />
 
-  @if (loading()) { <p>Loading...</p> } @else {
-    <form class="app-card form-grid" [formGroup]="form" (ngSubmit)="submit()">
-      <mat-form-field appearance="outline"><mat-label>Name</mat-label><input matInput formControlName="name" /></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Email</mat-label><input matInput formControlName="email" /></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Phone</mat-label><input matInput formControlName="phone" /></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Website</mat-label><input matInput formControlName="website" /></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Tax ID</mat-label><input matInput formControlName="taxId" /></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Logo URL</mat-label><input matInput formControlName="logo" /></mat-form-field>
-      <mat-form-field appearance="outline" class="full-width"><mat-label>Address</mat-label><input matInput formControlName="address" /></mat-form-field>
-      <mat-form-field appearance="outline" class="full-width"><mat-label>Description</mat-label><textarea matInput rows="3" formControlName="description"></textarea></mat-form-field>
+  @if (loading()) {
+    <p class="loading-text">Cargando...</p>
+  } @else {
+    <form class="app-card org-form" [formGroup]="form" (ngSubmit)="submit()">
+      @if (validationAlert()) {
+        <div class="alert-error">{{ validationAlert() }}</div>
+      }
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label>Nombre <span class="req">*</span></label>
+          <input type="text" formControlName="name" />
+          @if (form.controls.name.touched && form.controls.name.errors?.['required']) {
+            <small class="field-error">El nombre es obligatorio.</small>
+          }
+        </div>
+        <div class="form-field">
+          <label>Correo</label>
+          <input type="email" formControlName="email" />
+          @if (form.controls.email.touched && form.controls.email.errors?.['email']) {
+            <small class="field-error">Formato de correo inválido.</small>
+          }
+        </div>
+        <div class="form-field">
+          <label>Teléfono</label>
+          <input type="text" formControlName="phone" />
+        </div>
+        <div class="form-field">
+          <label>Sitio web</label>
+          <input type="text" formControlName="website" />
+        </div>
+        <div class="form-field">
+          <label>Identificación fiscal</label>
+          <input type="text" formControlName="taxId" />
+        </div>
+        <div class="form-field">
+          <label>URL del logo</label>
+          <input type="text" formControlName="logo" />
+        </div>
+        <div class="form-field full-width">
+          <label>Dirección</label>
+          <input type="text" formControlName="address" />
+        </div>
+        <div class="form-field full-width">
+          <label>Descripción</label>
+          <textarea rows="3" formControlName="description"></textarea>
+        </div>
+      </div>
+
       <ng-container *hasPermission="'Organization.Edit'">
-        <button mat-flat-button color="primary" type="submit" [disabled]="saving()">Save</button>
+        <div class="form-footer">
+          <button type="submit" class="btn-save" [disabled]="saving()">
+            @if (saving()) {
+              <span class="spinner" aria-hidden="true"></span>
+            }
+            {{ saving() ? 'Guardando...' : 'Guardar cambios' }}
+          </button>
+        </div>
       </ng-container>
     </form>
   }

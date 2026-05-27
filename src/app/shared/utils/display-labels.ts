@@ -164,6 +164,91 @@ export function formatDateEs(value: string | Date | undefined | null): string {
   return d.toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
+/** Formato: dd/mm/yyyy hh:mm:ss AM/PM */
+export function ticketPriorityBadgeClass(name: string | null | undefined): string {
+  const n = (name ?? '').toLowerCase();
+  if (n.includes('alta') || n.includes('high')) return 'badge-high';
+  if (n.includes('baja') || n.includes('low')) return 'badge-low';
+  return 'badge-medium';
+}
+
+export function formatDateTimeEs(value: string | Date | undefined | null): string {
+  if (!value) return '—';
+  const d = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(d.getTime())) return String(value);
+
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const day = pad(d.getDate());
+  const month = pad(d.getMonth() + 1);
+  const year = d.getFullYear();
+
+  const hours24 = d.getHours();
+  const period = hours24 >= 12 ? 'PM' : 'AM';
+  let hours12 = hours24 % 12;
+  if (hours12 === 0) {
+    hours12 = 12;
+  }
+
+  return `${day}/${month}/${year} ${pad(hours12)}:${pad(d.getMinutes())}:${pad(d.getSeconds())} ${period}`;
+}
+
 export function yesNoLabel(value: boolean | undefined | null): string {
   return value ? 'Sí' : 'No';
+}
+
+const ROLE_LABEL_ES: Record<string, string> = {
+  Admin: 'Administrador',
+  User: 'Usuario',
+  'Master Administrator': 'Administrador maestro',
+};
+
+/** Etiquetas de columnas Kanban (API suele devolver inglés). */
+export function boardColumnLabelEs(name: string): string {
+  const n = name.trim().toLowerCase();
+  const exact: Record<string, string> = {
+    pending: 'Pendiente',
+    development: 'En desarrollo',
+    'in development': 'En desarrollo',
+    review: 'Revisión',
+    completed: 'Completado',
+    done: 'Completado',
+    finished: 'Finalizado',
+    backlog: 'Pendientes',
+  };
+  if (exact[n]) {
+    return exact[n];
+  }
+  if (n.includes('pending') || n.includes('pendiente')) return 'Pendiente';
+  if (n.includes('develop') || n.includes('desarrollo')) return 'En desarrollo';
+  if (n.includes('review') || n.includes('revis')) return 'Revisión';
+  if (n.includes('complet') || n.includes('done') || n.includes('finish') || n.includes('final')) {
+    return 'Completado';
+  }
+  return name;
+}
+
+export function roleNameLabelEs(name: string | null | undefined): string {
+  if (!name?.trim()) return '';
+  const trimmed = name.trim();
+  return ROLE_LABEL_ES[trimmed] ?? ROLE_LABEL_ES[trimmed.replace(/\s+/g, ' ')] ?? trimmed;
+}
+
+/** Nombres de usuario predefinidos del sistema (semilla en inglés). */
+export function userDisplayNameEs(name: string | null | undefined): string {
+  if (!name?.trim()) return '';
+  const trimmed = name.trim();
+  return ROLE_LABEL_ES[trimmed] ?? trimmed;
+}
+
+export function ticketPriorityLabelEs(name: string | null | undefined): string {
+  if (!name?.trim()) return 'Media';
+  const key = name.trim();
+  const fromKey = ticketPriorityKeyLabelEs(key);
+  if (fromKey !== key) return fromKey;
+  const n = key.toLowerCase();
+  if (n.includes('alta') || n.includes('high')) return 'Alta';
+  if (n.includes('baja') || n.includes('low')) return 'Baja';
+  if (n.includes('crit')) return 'Crítica';
+  if (n.includes('media') || n.includes('medium')) return 'Media';
+  return key;
 }

@@ -10,13 +10,6 @@ export default [
     data: { permissions: ['Inventory.View'] },
   },
   {
-    path: 'new',
-    loadComponent: () =>
-      import('./consumable-form/consumable-form.component').then((m) => m.ConsumableFormComponent),
-    canActivate: [permissionGuard],
-    data: { permissions: ['Inventory.Create'] },
-  },
-  {
     path: 'purchase-requests',
     loadComponent: () =>
       import('./purchase-request-list/purchase-request-list.component').then((m) => m.PurchaseRequestListComponent),
@@ -35,12 +28,5 @@ export default [
     loadComponent: () => import('./kardex-view/kardex-view.component').then((m) => m.KardexViewComponent),
     canActivate: [permissionGuard],
     data: { permissions: ['Inventory.View'] },
-  },
-  {
-    path: ':id/edit',
-    loadComponent: () =>
-      import('./consumable-form/consumable-form.component').then((m) => m.ConsumableFormComponent),
-    canActivate: [permissionGuard],
-    data: { permissions: ['Inventory.Edit'] },
   },
 ] satisfies Routes;

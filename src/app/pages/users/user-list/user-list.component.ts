@@ -1,36 +1,36 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { DataTableComponent, TableColumn } from '../../../shared/components/data-table/data-table.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
-import { HasPermissionDirective } from '../../../shared/directives/has-permission.directive';
 import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { UserService } from '../../../core/services/user.service';
 import { User } from '../../../core/models/user.models';
+import { isProtectedUser } from '../../../shared/utils/protected-user';
+import { UserFormComponent } from '../user-form/user-form.component';
 
 type UserRow = User & Record<string, unknown>;
 
 @Component({
   selector: 'app-user-list',
   standalone: true,
-  imports: [PageHeaderComponent, DataTableComponent, MatButtonModule, RouterLink, HasPermissionDirective],
+  imports: [PageHeaderComponent, DataTableComponent, MatDialogModule],
   templateUrl: './user-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserListComponent implements OnInit {
   private readonly userService = inject(UserService);
-  private readonly router = inject(Router);
   private readonly confirmDialog = inject(ConfirmDialogService);
+  private readonly dialog = inject(MatDialog);
 
   readonly items = signal<UserRow[]>([]);
   readonly loading = signal(true);
 
   readonly columns: TableColumn<UserRow>[] = [
-    { field: 'id', header: 'ID', sortable: true },
     { field: 'username', header: 'Usuario', sortable: true, filter: true },
-    { field: 'email', header: 'Correo', sortable: true, filter: true },
+    { field: 'firstName', header: 'Nombre', sortable: true, filter: true },
+    { field: 'lastName', header: 'Apellido', sortable: true, filter: true },
     { field: 'roleName', header: 'Rol', sortable: true },
-    { field: 'isActive', header: 'Activo', sortable: true },
+    { field: 'isActive', header: 'Estado', sortable: true },
   ];
 
   ngOnInit(): void {
@@ -48,12 +48,46 @@ export class UserListComponent implements OnInit {
     });
   }
 
-  onRowSelect(row: UserRow): void {
-    void this.router.navigate(['/app/users', row.id, 'edit']);
+  openUserModal(id?: number): void {
+    const dialogRef = this.dialog.open(UserFormComponent, {
+      width: '600px',
+      maxWidth: '90vw',
+      data: { id },
+      panelClass: 'custom-dialog-container',
+      autoFocus: false,
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result) {
+        this.reload();
+      }
+    });
   }
 
-  deleteUser(row: UserRow, event: Event): void {
-    event.stopPropagation();
+  editUser(row: UserRow): void {
+    this.openUserModal(row.id);
+  }
+
+  viewUser(row: UserRow): void {
+    this.openUserModal(row.id);
+  }
+
+  canEditUser(row: UserRow): boolean {
+    return !isProtectedUser(row);
+  }
+
+  canViewUser(row: UserRow): boolean {
+    return isProtectedUser(row);
+  }
+
+  canDeleteUser(row: UserRow): boolean {
+    return !isProtectedUser(row);
+  }
+
+  deleteUser(row: UserRow): void {
+    if (!this.canDeleteUser(row)) {
+      return;
+    }
     void this.confirmDialog.confirm('Eliminar usuario', `¿Eliminar a ${row.username}?`).then((ok) => {
       if (!ok) return;
       this.userService.delete(row.id).subscribe({

@@ -9,18 +9,6 @@ export default [
     data: { permissions: ['Users.View'] },
   },
   {
-    path: 'new',
-    loadComponent: () => import('./role-form/role-form.component').then((m) => m.RoleFormComponent),
-    canActivate: [permissionGuard],
-    data: { permissions: ['Users.Create'] },
-  },
-  {
-    path: ':id/edit',
-    loadComponent: () => import('./role-form/role-form.component').then((m) => m.RoleFormComponent),
-    canActivate: [permissionGuard],
-    data: { permissions: ['Users.Edit'] },
-  },
-  {
     path: ':id/permissions',
     loadComponent: () =>
       import('./role-permissions/role-permissions.component').then((m) => m.RolePermissionsComponent),

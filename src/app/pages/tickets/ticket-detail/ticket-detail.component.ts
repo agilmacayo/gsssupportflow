@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,15 +8,11 @@ import {
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { Editor, NgxEditorComponent, NgxEditorMenuComponent, Toolbar } from 'ngx-editor';
-import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
 import { HasPermissionDirective } from '../../../shared/directives/has-permission.directive';
 import { TicketStatusCode } from '../../../core/models/enums';
-import { ticketStatusOptions } from '../../../shared/utils/display-labels';
+import { formatDateTimeEs, ticketPriorityBadgeClass } from '../../../shared/utils/display-labels';
 import { Ticket, TicketComment, TicketHistory } from '../../../core/models/ticket.models';
 import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { TicketService } from '../../../core/services/ticket.service';
@@ -27,16 +22,11 @@ import { TicketService } from '../../../core/services/ticket.service';
   standalone: true,
   imports: [
     ReactiveFormsModule,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatSelectModule,
     RouterLink,
-    PageHeaderComponent,
     StatusBadgeComponent,
     NgxEditorComponent,
     NgxEditorMenuComponent,
     HasPermissionDirective,
-    DatePipe,
   ],
   templateUrl: './ticket-detail.component.html',
   styleUrl: './ticket-detail.component.scss',
@@ -54,6 +44,7 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
   readonly savingComment = signal(false);
 
   readonly commentControl = new FormControl('');
+  readonly TicketStatusCode = TicketStatusCode;
   editor!: Editor;
   toolbar: Toolbar = [
     ['bold', 'italic'],
@@ -61,7 +52,8 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
     ['link'],
   ];
 
-  readonly statusOptions = ticketStatusOptions();
+  readonly formatDateTime = formatDateTimeEs;
+  readonly priorityClass = ticketPriorityBadgeClass;
 
   ngOnInit(): void {
     this.editor = new Editor();
@@ -71,6 +63,18 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.editor?.destroy();
+  }
+
+  historyActionLabel(action: string): string {
+    const map: Record<string, string> = {
+      Created: 'Creado',
+      Attachment: 'Adjunto',
+      StatusChanged: 'Cambio de estado',
+      Assigned: 'Asignado',
+      Closed: 'Cerrado',
+      Comment: 'Comentario',
+    };
+    return map[action] ?? action;
   }
 
   private load(id: number): void {
@@ -86,19 +90,6 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
     this.ticketService.getHistory(id).subscribe((h) => this.history.set(h));
   }
 
-  updateStatus(status: TicketStatusCode): void {
-    const id = this.ticket()?.id;
-    if (!id) return;
-    this.ticketService.updateStatus(id, { status }).subscribe({
-      next: (t) => {
-        this.ticket.set(t);
-        this.confirmDialog.success('Estado actualizado');
-        this.ticketService.getHistory(id).subscribe((h) => this.history.set(h));
-      },
-      error: (err: Error) => this.confirmDialog.error(err.message || 'No se pudo actualizar'),
-    });
-  }
-
   addComment(): void {
     const id = this.ticket()?.id;
     const content = this.commentControl.value?.trim();
@@ -109,16 +100,13 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
         this.comments.update((list) => [...list, c]);
         this.commentControl.reset();
         this.savingComment.set(false);
+        this.ticketService.getHistory(id).subscribe((h) => this.history.set(h));
       },
       error: (err: Error) => {
         this.savingComment.set(false);
         this.confirmDialog.error(err.message || 'No se pudo agregar el comentario');
       },
     });
-  }
-
-  onStatusChange(event: MatSelectChange): void {
-    this.updateStatus(event.value as TicketStatusCode);
   }
 
   closeTicket(): void {
@@ -128,6 +116,7 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
       next: (t) => {
         this.ticket.set(t);
         this.confirmDialog.success('Ticket cerrado');
+        this.ticketService.getHistory(id).subscribe((h) => this.history.set(h));
       },
       error: (err: Error) => this.confirmDialog.error(err.message || 'No se pudo cerrar el ticket'),
     });

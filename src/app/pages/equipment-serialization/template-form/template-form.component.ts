@@ -24,6 +24,7 @@ export class TemplateFormComponent implements OnInit {
 
   readonly loading = signal(false);
   readonly isEdit = signal(false);
+  readonly validationAlert = signal('');
   private templateId: number | null = null;
 
   readonly form = this.fb.nonNullable.group({
@@ -46,7 +47,12 @@ export class TemplateFormComponent implements OnInit {
   }
 
   submit(): void {
-    if (this.form.invalid) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.validationAlert.set('Complete los campos obligatorios.');
+      return;
+    }
+    this.validationAlert.set('');
     this.loading.set(true);
     const dto = this.form.getRawValue();
     const req =
@@ -56,6 +62,7 @@ export class TemplateFormComponent implements OnInit {
     req.subscribe({
       next: () => {
         this.loading.set(false);
+        this.validationAlert.set('');
         this.confirmDialog.success('Template saved');
         void this.router.navigate(['/app/equipment-serialization']);
       },

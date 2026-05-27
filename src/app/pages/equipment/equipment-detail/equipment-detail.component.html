@@ -1,61 +1,71 @@
-@if (loading()) {
-  <p class="loading-text">Cargando equipo...</p>
-} @else if (equipment(); as e) {
-  <app-page-header [title]="'Detalle del Equipo'" [subtitle]="e.internalCode + ' · ' + e.serial">
-    <span class="badge-pill" [class]="statusClass(e.status)">{{ statusLabel(e.status) }}</span>
-    <ng-container *hasPermission="'Equipment.Edit'">
-      <a class="btn-outline-gss" routerLink="/app/equipment/{{ e.id }}/edit">Editar</a>
-    </ng-container>
-  </app-page-header>
+<div class="page-content">
+  @if (loading()) {
+    <p class="loading-text">Cargando equipo...</p>
+  } @else if (equipment(); as e) {
+    <div class="form-shell">
+      <div class="dialog-header">
+        <div class="header-text">
+          <h2>Detalle de equipo</h2>
+          <p>{{ e.internalCode }} · {{ e.serial }}</p>
+        </div>
+        <div class="header-actions">
+          <span class="badge-pill" [class]="statusClass(e.status)">{{ statusLabel(e.status) }}</span>
+          <ng-container *hasPermission="'Equipment.Edit'">
+            <button type="button" class="btn-outline-gss" (click)="openEditModal()">Editar</button>
+          </ng-container>
+        </div>
+      </div>
 
-  <div class="detail-layout">
-    <section class="panel-card">
-      <h3 class="panel-title">Información General</h3>
-      <dl class="info-grid">
-        <div><dt>Código interno</dt><dd>{{ e.internalCode }}</dd></div>
-        <div><dt>Número de serie</dt><dd>{{ e.serial }}</dd></div>
-        <div><dt>Código de barras</dt><dd>{{ e.barcode ?? '—' }}</dd></div>
-        <div><dt>Estado</dt><dd><span class="badge-pill" [class]="statusClass(e.status)">{{ statusLabel(e.status) }}</span></dd></div>
-        <div><dt>Plantilla ID</dt><dd>{{ e.templateId }}</dd></div>
-        <div><dt>Ubicación ID</dt><dd>{{ e.locationId }}</dd></div>
-        <div><dt>Fecha de compra</dt><dd>{{ formatDate(e.purchaseDate) }}</dd></div>
-      </dl>
+      <div class="detail-layout">
+        <section class="panel-card">
+          <h3 class="panel-title">Información general</h3>
+          <dl class="info-grid">
+            <div><dt>Código interno</dt><dd>{{ e.internalCode }}</dd></div>
+            <div><dt>Número de serie</dt><dd>{{ e.serial }}</dd></div>
+            <div><dt>Código de barras</dt><dd>{{ e.barcode ?? '—' }}</dd></div>
+            <div><dt>Estado</dt><dd><span class="badge-pill" [class]="statusClass(e.status)">{{ statusLabel(e.status) }}</span></dd></div>
+            <div><dt>Plantilla ID</dt><dd>{{ e.templateId }}</dd></div>
+            <div><dt>Ubicación ID</dt><dd>{{ e.locationId }}</dd></div>
+            <div><dt>Fecha de compra</dt><dd>{{ formatDate(e.purchaseDate) }}</dd></div>
+          </dl>
 
-      <h3 class="panel-title section-gap">Componentes</h3>
-      @if (!components().length) {
-        <p class="muted">Sin componentes registrados.</p>
-      } @else {
-        <ul class="component-list">
-          @for (c of components(); track c.id) {
-            <li>
-              <span class="comp-type">{{ c.componentType }}</span>
-              <span>{{ c.serial ?? c.description ?? 'N/A' }}</span>
-            </li>
+          <h3 class="panel-title section-gap">Componentes</h3>
+          @if (!components().length) {
+            <p class="muted">Sin componentes registrados.</p>
+          } @else {
+            <ul class="component-list">
+              @for (c of components(); track c.id) {
+                <li>
+                  <span class="comp-type">{{ c.componentType }}</span>
+                  <span>{{ c.serial ?? c.description ?? 'N/A' }}</span>
+                </li>
+              }
+            </ul>
           }
-        </ul>
-      }
-    </section>
+        </section>
 
-    <aside class="panel-card">
-      <h3 class="panel-title">Actividad Reciente</h3>
-      @if (!history().length) {
-        <p class="muted">Sin asignaciones registradas.</p>
-      } @else {
-        <ul class="activity-timeline">
-          @for (h of history(); track h.id) {
-            <li>
-              <span class="timeline-dot"></span>
-              <div class="timeline-body">
-                <strong>Asignación {{ h.endedAt ? 'finalizada' : 'activa' }}</strong>
-                <span>Tipo {{ h.assignmentType }} · {{ formatDate(h.assignedAt) }}</span>
-                @if (h.endedAt) {
-                  <span class="ended">Fin: {{ formatDate(h.endedAt) }}</span>
-                }
-              </div>
-            </li>
+        <aside class="panel-card">
+          <h3 class="panel-title">Actividad reciente</h3>
+          @if (!history().length) {
+            <p class="muted">Sin asignaciones registradas.</p>
+          } @else {
+            <ul class="activity-timeline">
+              @for (h of history(); track h.id) {
+                <li>
+                  <span class="timeline-dot"></span>
+                  <div class="timeline-body">
+                    <strong>Asignación {{ h.endedAt ? 'finalizada' : 'activa' }}</strong>
+                    <span>Tipo {{ h.assignmentType }} · {{ formatDate(h.assignedAt) }}</span>
+                    @if (h.endedAt) {
+                      <span class="ended">Fin: {{ formatDate(h.endedAt) }}</span>
+                    }
+                  </div>
+                </li>
+              }
+            </ul>
           }
-        </ul>
-      }
-    </aside>
-  </div>
-}
+        </aside>
+      </div>
+    </div>
+  }
+</div>

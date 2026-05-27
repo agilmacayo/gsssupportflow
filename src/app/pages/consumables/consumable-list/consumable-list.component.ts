@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { DataTableComponent, TableColumn } from '../../../shared/components/data-table/data-table.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
-import { HasPermissionDirective } from '../../../shared/directives/has-permission.directive';
 import { Consumable } from '../../../core/models/inventory.models';
 import { InventoryService } from '../../../core/services/inventory.service';
 import { stockLevelLabel } from '../../../shared/utils/display-labels';
+import { ConsumableFormComponent } from '../consumable-form/consumable-form.component';
 
 type ConsumableRow = Consumable & {
   stockLabel: string;
@@ -16,13 +16,14 @@ type ConsumableRow = Consumable & {
 @Component({
   selector: 'app-consumable-list',
   standalone: true,
-  imports: [PageHeaderComponent, DataTableComponent, RouterLink, FormsModule, HasPermissionDirective],
+  imports: [PageHeaderComponent, DataTableComponent, MatDialogModule],
   templateUrl: './consumable-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConsumableListComponent implements OnInit {
   private readonly inventoryService = inject(InventoryService);
   private readonly router = inject(Router);
+  private readonly dialog = inject(MatDialog);
 
   readonly items = signal<ConsumableRow[]>([]);
   readonly loading = signal(true);
@@ -61,6 +62,11 @@ export class ConsumableListComponent implements OnInit {
   ];
 
   ngOnInit(): void {
+    this.reload();
+  }
+
+  reload(): void {
+    this.loading.set(true);
     this.inventoryService.getConsumables().subscribe({
       next: (data) => {
         this.items.set(
@@ -83,6 +89,23 @@ export class ConsumableListComponent implements OnInit {
   }
 
   onRowSelect(row: ConsumableRow): void {
-    void this.router.navigate(['/app/consumables', row.id, 'edit']);
+    this.openConsumableModal(row.id);
+  }
+
+  openConsumableModal(id?: number): void {
+    const dialogRef = this.dialog.open(ConsumableFormComponent, {
+      width: '600px',
+      maxWidth: '90vw',
+      panelClass: 'custom-dialog-container',
+      autoFocus: false,
+      data: { id },
+    });
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result) this.reload();
+    });
+  }
+
+  neverDelete(): boolean {
+    return false;
   }
 }

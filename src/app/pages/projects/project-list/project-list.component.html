@@ -1,10 +1,18 @@
 <div class="page-content">
-  <app-page-header title="Proyectos" subtitle="Gestiona y organiza todos los proyectos de la empresa.">
-    <ng-container *hasPermission="'Projects.Create'">
-      <a class="btn-primary-gss" routerLink="/app/projects/new">+ Nuevo Proyecto</a>
-    </ng-container>
-  </app-page-header>
+  <app-page-header title="Proyectos" subtitle="Gestiona y organiza todos los proyectos de la empresa." />
   @if (loading()) { <p class="loading-text">Cargando proyectos...</p> } @else {
-    <app-data-table [data]="items()" [columns]="columns" exportFileName="projects" (rowSelect)="onRowSelect($event)" />
+    <app-data-table
+      [data]="items()"
+      [columns]="columns"
+      exportFileName="projects"
+      createLabel="Nuevo proyecto"
+      [showActions]="true"
+      [canDelete]="neverDelete"
+      (createItem)="openProjectModal()"
+      (editItem)="openProjectModal($any($event).id)"
+      [canEdit]="canEditProject.bind(this)"
+      [canView]="canViewProject.bind(this)"
+      (viewItem)="openProjectBoard($event)"
+    />
   }
 </div>

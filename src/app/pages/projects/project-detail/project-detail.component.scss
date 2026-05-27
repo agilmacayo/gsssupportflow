@@ -1,0 +1,322 @@
+@use '../../../../styles/variables' as *;
+
+.loading-text {
+  margin: 0;
+  color: $text-muted;
+}
+
+.project-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .meta-label {
+    font-size: 0.75rem;
+    color: $text-muted;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .meta-value {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: $text-primary;
+  }
+
+  .meta-item--wide {
+    flex: 1 1 100%;
+    min-width: 200px;
+
+    .meta-value {
+      font-weight: 500;
+      line-height: 1.45;
+    }
+  }
+}
+
+.empty-board {
+  padding: 2rem 1.5rem;
+  text-align: center;
+
+  h3 {
+    margin: 0 0 0.5rem;
+    color: $text-primary;
+  }
+
+  p {
+    margin: 0;
+    color: $text-muted;
+    max-width: 36rem;
+    margin-inline: auto;
+    line-height: 1.5;
+  }
+}
+
+$kanban-column-min-height: 504px; // +20% sobre 420px
+
+.kanban-board {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  padding-bottom: 1rem;
+  align-items: stretch;
+  min-height: $kanban-column-min-height;
+}
+
+.kanban-column {
+  min-width: 300px;
+  max-width: 320px;
+  flex: 0 0 300px;
+  min-height: $kanban-column-min-height;
+  height: 100%;
+  border-radius: $radius-lg;
+  border: 1px solid $border-color;
+  background: $card-bg;
+  box-shadow: $shadow-card;
+  display: flex;
+  flex-direction: column;
+  max-height: calc((100vh - 280px) * 1.2);
+  transition: box-shadow 0.2s ease;
+
+  &:hover {
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+  }
+
+  &.tone-pending .column-header {
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+  &.tone-progress .column-header {
+    background: #dbeafe;
+    color: #1e40af;
+  }
+  &.tone-developed .column-header {
+    background: #e0e7ff;
+    color: #4338ca;
+  }
+  &.tone-review .column-header {
+    background: #fef3c7;
+    color: #b45309;
+  }
+  &.tone-done .column-header {
+    background: #d1fae5;
+    color: #047857;
+  }
+  &.tone-default .column-header {
+    background: #f1f5f9;
+    color: $text-primary;
+  }
+}
+
+.column-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.875rem 1rem;
+  border-radius: $radius-lg $radius-lg 0 0;
+  font-weight: 700;
+  flex-shrink: 0;
+
+  h3 {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .count {
+    font-size: 0.75rem;
+    background: rgba(255, 255, 255, 0.7);
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+}
+
+.task-list {
+  flex: 1 1 auto;
+  min-height: 168px;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  overflow-y: auto;
+}
+
+.column-footer {
+  flex-shrink: 0;
+  min-height: 3.1rem;
+  padding: 0 0.75rem 0.75rem;
+  display: flex;
+  align-items: flex-end;
+}
+
+.task-card {
+  position: relative;
+  padding: 0.875rem;
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: $radius;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: rgba(0, 97, 213, 0.35);
+    box-shadow: 0 4px 12px rgba(0, 97, 213, 0.1);
+  }
+
+  .task-thumb {
+    margin: -0.25rem -0.25rem 0.5rem;
+    border-radius: 8px;
+    overflow: hidden;
+    max-height: 120px;
+
+    img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      display: block;
+    }
+  }
+
+  .task-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.35rem;
+    padding-right: 2rem;
+
+    strong {
+      font-size: 0.875rem;
+      color: $text-primary;
+      line-height: 1.35;
+      font-weight: 600;
+    }
+  }
+
+  .task-check {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    color: $accent;
+    margin-top: 0.1rem;
+  }
+
+  .task-desc {
+    margin: 0.45rem 0 0;
+    font-size: 0.75rem;
+    color: $text-muted;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .task-labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+  }
+
+  .task-label {
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 0.1rem 0.45rem;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--label-color) 12%, white);
+    color: var(--label-color);
+  }
+
+  .task-footer {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.65rem;
+  }
+
+  .task-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    align-items: center;
+  }
+
+  .meta-pill {
+    font-size: 0.7rem;
+    color: $text-muted;
+    background: #f8fafc;
+    border-radius: 4px;
+    padding: 0.1rem 0.35rem;
+
+    &.due.overdue {
+      color: #b91c1c;
+      background: #fee2e2;
+      font-weight: 600;
+    }
+  }
+
+  .task-assignee {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: $accent;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.add-card-btn {
+  width: 100%;
+  margin: 0;
+  padding: 0.55rem;
+  border: 1px dashed $border-color;
+  border-radius: $radius;
+  background: transparent;
+  color: $text-muted;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+
+  &:hover {
+    color: $accent;
+    border-color: $accent;
+    background: rgba(0, 97, 213, 0.04);
+  }
+}
+
+.cdk-drag-preview {
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+  border-radius: $radius;
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.35;
+  border: 2px dashed $accent;
+  border-radius: $radius;
+  min-height: 80px;
+}
+
+.cdk-drag-animating {
+  transition: transform 0.22s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.task-list.cdk-drop-list-dragging .task-card:not(.cdk-drag-placeholder) {
+  transition: transform 0.22s cubic-bezier(0.2, 0, 0, 1);
+}

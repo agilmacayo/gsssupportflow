@@ -1,14 +1,53 @@
 <div class="page-content">
-  <app-page-header [title]="isEdit() ? 'Editar equipo' : 'Nuevo equipo'" />
-  <form class="app-card form-grid" [formGroup]="form" (ngSubmit)="submit()">
-    <mat-form-field appearance="outline"><mat-label>Código interno</mat-label><input matInput formControlName="internalCode" /></mat-form-field>
-    <mat-form-field appearance="outline"><mat-label>Serial</mat-label><input matInput formControlName="serial" /></mat-form-field>
-    <mat-form-field appearance="outline"><mat-label>Código de barras</mat-label><input matInput formControlName="barcode" /></mat-form-field>
-    <mat-form-field appearance="outline"><mat-label>ID de plantilla</mat-label><input matInput type="number" formControlName="templateId" /></mat-form-field>
-    <mat-form-field appearance="outline"><mat-label>Fecha de compra</mat-label><input matInput type="date" formControlName="purchaseDate" /></mat-form-field>
-    <mat-form-field appearance="outline"><mat-label>Estado</mat-label>
-      <mat-select formControlName="status">@for (s of statusOptions; track s.value) { <mat-option [value]="s.value">{{ s.label }}</mat-option> }</mat-select>
-    </mat-form-field>
-    <div class="actions"><a mat-button routerLink="/app/equipment">Cancelar</a><button mat-flat-button color="primary" type="submit" [disabled]="loading()">Guardar</button></div>
-  </form>
+  <div class="form-shell">
+    <div class="dialog-header">
+      <div class="header-text">
+        <h2>{{ isEdit() ? 'Editar equipo' : 'Nuevo equipo' }}</h2>
+        <p>{{ isEdit() ? 'Actualice la información del equipo en el inventario.' : 'Complete los datos para registrar un nuevo equipo.' }}</p>
+      </div>
+      <button type="button" class="close-btn" (click)="closeForm()" aria-label="Cerrar">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+
+    <form class="form-body form-grid" [formGroup]="form" (ngSubmit)="submit()">
+      @if (validationAlert()) {
+        <p class="full-width form-alert">{{ validationAlert() }}</p>
+      }
+
+      <div class="form-field">
+        <label>Código interno <span class="req">*</span></label>
+        <input type="text" formControlName="internalCode" />
+      </div>
+      <div class="form-field">
+        <label>Serial <span class="req">*</span></label>
+        <input type="text" formControlName="serial" />
+      </div>
+      <div class="form-field">
+        <label>Código de barras</label>
+        <input type="text" formControlName="barcode" />
+      </div>
+      <div class="form-field">
+        <label>ID de plantilla <span class="req">*</span></label>
+        <input type="number" formControlName="templateId" />
+      </div>
+      <div class="form-field">
+        <label>Fecha de compra</label>
+        <input type="date" formControlName="purchaseDate" />
+      </div>
+      <div class="form-field">
+        <label>Estado <span class="req">*</span></label>
+        <select formControlName="status">
+          @for (s of statusOptions; track s.value) {
+            <option [value]="s.value">{{ s.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="actions full-width">
+        <button class="btn-cancel" type="button" (click)="closeForm()">Cancelar</button>
+        <button class="btn-save" type="submit" [disabled]="loading()">{{ loading() ? 'Guardando...' : 'Guardar equipo' }}</button>
+      </div>
+    </form>
+  </div>
 </div>

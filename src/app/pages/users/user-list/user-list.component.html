@@ -1,10 +1,19 @@
 <div class="page-content">
-  <app-page-header title="Usuarios" subtitle="Cuentas de usuario y control de acceso.">
-    <ng-container *hasPermission="'Users.Create'">
-      <a mat-flat-button color="primary" routerLink="/app/users/new">Nuevo usuario</a>
-    </ng-container>
-  </app-page-header>
+  <app-page-header title="Usuarios" subtitle="Cuentas de usuario y control de acceso." />
   @if (loading()) { <p>Cargando...</p> } @else {
-    <app-data-table [data]="items()" [columns]="columns" exportFileName="usuarios" (rowSelect)="onRowSelect($event)" />
+    <app-data-table
+      [data]="items()"
+      [columns]="columns"
+      exportFileName="usuarios"
+      createLabel="Nuevo usuario"
+      [showActions]="true"
+      [canEdit]="canEditUser.bind(this)"
+      [canView]="canViewUser.bind(this)"
+      [canDelete]="canDeleteUser.bind(this)"
+      (createItem)="openUserModal()"
+      (editItem)="editUser($event)"
+      (viewItem)="viewUser($event)"
+      (deleteItem)="deleteUser($event)"
+    />
   }
 </div>

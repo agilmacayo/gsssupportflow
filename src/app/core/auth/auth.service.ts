@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, of, switchMap, tap } from 'rxjs';
+import { Observable, map, switchMap, tap } from 'rxjs';
 import {
   ChangePasswordRequest,
   ConfirmEmailRequest,
@@ -90,11 +90,10 @@ export class AuthService {
     this.autoRefreshService.schedule(response.expiresAt);
     const userId = response.user.id;
     return this.userService.getById(userId).pipe(
-      tap((user) => {
+      switchMap((user) => {
         this.tokenService.setRoleId(user.roleId);
-        this.permissionService.loadForRole(user.roleId);
+        return this.permissionService.loadForRole(user.roleId).pipe(map(() => response));
       }),
-      switchMap(() => of(response)),
     );
   }
 }

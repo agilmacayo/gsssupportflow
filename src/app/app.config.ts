@@ -115,7 +115,6 @@ export const appConfig: ApplicationConfig = {
         today: 'Hoy',
         weekHeader: 'Sem',
         firstDayOfWeek: 1,
-        showMonthAfterYear: false,
         dateFormat: 'dd/mm/yy',
         weak: 'Débil',
         medium: 'Medio',

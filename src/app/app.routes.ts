@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { featureDisabledGuard } from './core/guards/feature-disabled.guard';
 import authRoutes from './pages/auth/auth.routes';
 
 export const routes: Routes = [
@@ -21,22 +22,27 @@ export const routes: Routes = [
       },
       {
         path: 'equipment',
+        canActivate: [featureDisabledGuard],
         loadChildren: () => import('./pages/equipment/equipment.routes'),
       },
       {
         path: 'equipment-serialization',
+        canActivate: [featureDisabledGuard],
         loadChildren: () => import('./pages/equipment-serialization/equipment-serialization.routes'),
       },
       {
         path: 'assignments',
+        canActivate: [featureDisabledGuard],
         loadChildren: () => import('./pages/assignments/assignments.routes'),
       },
       {
         path: 'consumables',
+        canActivate: [featureDisabledGuard],
         loadChildren: () => import('./pages/consumables/consumables.routes'),
       },
       {
         path: 'inventory',
+        canActivate: [featureDisabledGuard],
         loadChildren: () => import('./pages/inventory/inventory.routes'),
       },
       {
@@ -61,6 +67,7 @@ export const routes: Routes = [
       },
       {
         path: 'settings',
+        canActivate: [featureDisabledGuard],
         loadChildren: () => import('./pages/settings/settings.routes'),
       },
     ],

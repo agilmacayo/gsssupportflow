@@ -1,6 +1,9 @@
 <div class="page-content">
   <app-page-header [title]="isEdit() ? 'Editar plantilla' : 'Nueva plantilla'" />
   <form class="app-card form-grid" [formGroup]="form" (ngSubmit)="submit()">
+    @if (validationAlert()) {
+      <p class="full-width" style="background:#fee2e2;border:1px solid #fecaca;color:#991b1b;border-radius:8px;padding:.65rem .9rem;margin:0 0 .4rem;">{{ validationAlert() }}</p>
+    }
     <mat-form-field appearance="outline"><mat-label>Nombre</mat-label><input matInput formControlName="name" /></mat-form-field>
     <mat-form-field appearance="outline"><mat-label>CPU</mat-label><input matInput formControlName="cpu" /></mat-form-field>
     <mat-form-field appearance="outline"><mat-label>RAM</mat-label><input matInput formControlName="ram" /></mat-form-field>
@@ -8,6 +11,6 @@
     <mat-form-field appearance="outline"><mat-label>Pantalla</mat-label><input matInput formControlName="screen" /></mat-form-field>
     <mat-form-field appearance="outline"><mat-label>Sistema operativo</mat-label><input matInput formControlName="operatingSystem" /></mat-form-field>
     <mat-form-field appearance="outline" class="full-width"><mat-label>Especificaciones</mat-label><textarea matInput rows="3" formControlName="specifications"></textarea></mat-form-field>
-    <div class="actions"><a mat-button routerLink="/app/equipment-serialization">Cancelar</a><button mat-flat-button color="primary" type="submit" [disabled]="loading()">Guardar</button></div>
+    <div class="actions"><a mat-button routerLink="/app/equipment-serialization">Cancelar</a><button mat-flat-button color="primary" type="submit" [disabled]="loading()">{{ loading() ? 'Guardando...' : 'Guardar' }}</button></div>
   </form>
 </div>

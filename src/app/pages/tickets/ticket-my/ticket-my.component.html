@@ -1,100 +1,43 @@
-<app-page-header
-  title="Mis Tickets"
-  subtitle="Consulta y gestiona los tickets asignados o creados por usted."
->
-  <ng-container *hasPermission="'Tickets.Create'">
-    <button type="button" class="btn-primary-gss" (click)="ticketModal.open()">+ Nuevo Ticket</button>
-  </ng-container>
-</app-page-header>
+<div class="ticket-my-page">
+  <app-page-header
+    title="Mis Tickets"
+    subtitle="Consulta y gestiona los tickets asignados o creados por usted."
+  >
+    <ng-container *hasPermission="'Tickets.Create'">
+      <button type="button" class="btn-primary-gss" (click)="ticketModal.open()">+ Nuevo Ticket</button>
+    </ng-container>
+  </app-page-header>
 
-@if (loading()) {
-  <p class="loading-text">Cargando tickets...</p>
-} @else {
-  <div class="kpi-grid">
-    @for (card of kpiCards(); track card.label) {
-      <div class="kpi-card" [style.--kpi-color]="card.color">
-        <div class="kpi-icon-wrap"><span class="kpi-icon-dot"></span></div>
-        <span class="kpi-value">{{ card.value }}</span>
-        <span class="kpi-label">{{ card.label }}</span>
-        <span class="kpi-link">Ver detalles →</span>
-      </div>
-    }
-  </div>
-
-  <div class="filter-bar">
-    <div class="filter-field">
-      <label for="statusFilter">Estado</label>
-      <select id="statusFilter" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
-        <option value="">Todos</option>
-        <option value="1">Abierto</option>
-        <option value="3">En Proceso</option>
-        <option value="4">En Espera</option>
-        <option value="5">Resuelto</option>
-        <option value="6">Cerrado</option>
-      </select>
-    </div>
-    <div class="filter-field">
-      <label for="priorityFilter">Prioridad</label>
-      <select id="priorityFilter" [ngModel]="priorityFilter()" (ngModelChange)="priorityFilter.set($event)">
-        <option value="">Todas</option>
-        @for (p of priorityOptions(); track p) {
-          <option [value]="p">{{ p }}</option>
-        }
-      </select>
-    </div>
-    <div class="filter-field filter-grow">
-      <label for="searchFilter">Buscar</label>
-      <input
-        id="searchFilter"
-        type="search"
-        placeholder="ID, título o categoría..."
-        [ngModel]="searchFilter()"
-        (ngModelChange)="searchFilter.set($event)"
-      />
-    </div>
-    <div class="filter-actions">
-      <button type="button" class="btn-outline-gss" (click)="clearFilters()">Limpiar filtros</button>
-    </div>
-  </div>
-
-  <div class="charts-row-my">
-    <div class="chart-panel">
-      <h3 class="panel-title">Mis Tickets por Estado</h3>
-      <div class="chart-with-legend">
-        <div class="chart-canvas-wrap doughnut">
-          <canvas #statusChart></canvas>
+  @if (loading()) {
+    <p class="loading-text">Cargando tickets...</p>
+  } @else {
+    <div class="kpi-grid kpi-grid--compact">
+      @for (card of kpiCards(); track card.label) {
+        <div class="kpi-card" [style.--kpi-color]="card.color">
+          <div class="kpi-icon-wrap"><span class="kpi-icon-dot"></span></div>
+          <span class="kpi-value">{{ card.value }}</span>
+          <span class="kpi-label">{{ card.label }}</span>
         </div>
-        <ul class="chart-legend">
-          @for (item of statusLegend(); track item.label) {
-            <li>
-              <span class="dot" [style.background]="item.color"></span>
-              <span>{{ item.label }}</span>
-              <strong>{{ item.count }} ({{ item.pct }}%)</strong>
-            </li>
-          }
-          <li class="total">Total: {{ tickets().length }}</li>
-        </ul>
-      </div>
+      }
     </div>
-    <div class="chart-panel">
-      <h3 class="panel-title">Mis Tickets por Mes (últimos 6 meses)</h3>
-      <div class="chart-canvas-wrap line">
-        <canvas #monthChart></canvas>
-      </div>
-    </div>
-  </div>
 
-  <div class="panel-card">
+    <div class="panel-card panel-card--compact">
     <h3 class="panel-title">Lista de mis tickets</h3>
-    @if (!filteredTickets().length) {
-      <p class="empty-msg">No hay tickets que coincidan con los filtros.</p>
+    @if (!tickets().length) {
+      <p class="empty-msg">No hay tickets registrados.</p>
     } @else {
       <app-data-table
-        [data]="filteredTickets()"
+        [data]="tickets()"
         [columns]="columns"
         exportFileName="mis-tickets"
+        [scrollable]="false"
+        [showViewDetail]="true"
+        viewDetailAdjacentField="createdAtDisplay"
+        [rowClickable]="true"
         (rowSelect)="onRowSelect($event)"
+        (viewDetail)="onRowSelect($event)"
       />
     }
-  </div>
-}
+    </div>
+  }
+</div>

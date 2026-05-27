@@ -1,8 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { HasPermissionDirective } from '../../../shared/directives/has-permission.directive';
 import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
@@ -11,15 +8,9 @@ import { OrganizationService } from '../../../core/services/organization.service
 @Component({
   selector: 'app-organization-page',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule,
-    PageHeaderComponent,
-    HasPermissionDirective,
-  ],
+  imports: [ReactiveFormsModule, PageHeaderComponent, HasPermissionDirective],
   templateUrl: './organization-page.component.html',
+  styleUrl: './organization-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrganizationPageComponent implements OnInit {
@@ -29,13 +20,14 @@ export class OrganizationPageComponent implements OnInit {
 
   readonly loading = signal(true);
   readonly saving = signal(false);
+  readonly validationAlert = signal('');
 
   readonly form = this.fb.nonNullable.group({
     name: ['', Validators.required],
     logo: [''],
     address: [''],
     phone: [''],
-    email: [''],
+    email: ['', Validators.email],
     website: [''],
     taxId: [''],
     description: [''],
@@ -52,17 +44,27 @@ export class OrganizationPageComponent implements OnInit {
   }
 
   submit(): void {
-    if (this.form.invalid) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      if (this.form.controls.email.errors?.['email']) {
+        this.validationAlert.set('Ingrese un correo electrónico válido.');
+      } else {
+        this.validationAlert.set('Complete los campos obligatorios.');
+      }
+      return;
+    }
+
+    this.validationAlert.set('');
     this.saving.set(true);
     this.organizationService.update(this.form.getRawValue()).subscribe({
       next: (org) => {
         this.form.patchValue(org);
         this.saving.set(false);
-        this.confirmDialog.success('Organization updated');
+        this.confirmDialog.success('Organización actualizada correctamente.');
       },
       error: (err: Error) => {
         this.saving.set(false);
-        this.confirmDialog.error(err.message || 'Update failed');
+        this.confirmDialog.error(err.message || 'No se pudo actualizar la organización.');
       },
     });
   }

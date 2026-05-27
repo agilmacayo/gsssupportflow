@@ -9,7 +9,7 @@ import { AuthLayoutComponent } from '../auth-layout/auth-layout.component';
 @Component({
   selector: 'app-confirm-email',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, AuthLayoutComponent, LucideMail, LucideSend, LucideArrowLeft],
+  imports: [ReactiveFormsModule, RouterLink, AuthLayoutComponent, LucideMail, LucideSend],
   templateUrl: './confirm-email.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
