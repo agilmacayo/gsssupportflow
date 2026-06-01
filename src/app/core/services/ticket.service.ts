@@ -1,16 +1,28 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, catchError, forkJoin, map, of } from 'rxjs';
 import {
   AssignTicket,
   CreateTicket,
   CreateTicketComment,
+  UpdateTicketComment,
   Ticket,
   TicketAttachment,
   TicketComment,
+  TicketCommentAttachment,
   TicketHistory,
   UpdateTicket,
   UpdateTicketStatus,
 } from '../models/ticket.models';
+import {
+  mapTicketComment,
+  mapTicketCommentAttachment,
+} from '../../shared/utils/ticket-comment-normalize.util';
+import { mapTicket, mapTickets } from '../../shared/utils/ticket-normalize.util';
+import {
+  isTicketInternalId,
+  isTicketPublicId,
+  ticketPublicIdFromApi,
+} from '../../shared/utils/ticket-route.util';
 import { ApiClientService } from './api-client.service';
 
 @Injectable({ providedIn: 'root' })
@@ -18,64 +30,223 @@ export class TicketService {
   private readonly api = inject(ApiClientService);
 
   getAll(): Observable<Ticket[]> {
-    return this.api.get<Ticket[]>('/tickets').pipe(this.api.unwrap$());
+    return this.api.get<Ticket[]>('/tickets').pipe(this.api.unwrap$(), map(mapTickets));
   }
 
-  getById(id: number): Observable<Ticket> {
-    return this.api.get<Ticket>(`/tickets/${id}`).pipe(this.api.unwrap$());
+  /** Casos abiertos sin asignar (filtrado en API). */
+  getTakeCases(): Observable<Ticket[]> {
+    return this.api.get<Ticket[]>('/tickets/take-cases').pipe(this.api.unwrap$(), map(mapTickets));
+  }
+
+  /** Tickets asignados al técnico autenticado que no están cerrados (filtrado en API). */
+  getMyTickets(): Observable<Ticket[]> {
+    return this.api.get<Ticket[]>('/tickets/my').pipe(this.api.unwrap$(), map(mapTickets));
+  }
+
+  /** Tickets asignados al técnico autenticado en estado cerrado (histórico). */
+  getMyTicketsHistory(): Observable<Ticket[]> {
+    return this.api.get<Ticket[]>('/tickets/my/history').pipe(this.api.unwrap$(), map(mapTickets));
+  }
+
+  /** Tickets creados por el usuario que no están cerrados (rol Usuario / solicitante). */
+  getByCreator(userId: number): Observable<Ticket[]> {
+    return this.api.get<Ticket[]>(`/tickets/by-creator/${userId}`).pipe(this.api.unwrap$(), map(mapTickets));
+  }
+
+  /** Tickets creados por el usuario en estado cerrado (histórico). */
+  getByCreatorHistory(userId: number): Observable<Ticket[]> {
+    return this.api
+      .get<Ticket[]>(`/tickets/by-creator/${userId}/history`)
+      .pipe(this.api.unwrap$(), map(mapTickets));
+  }
+
+  getByPublicId(publicId: string): Observable<Ticket> {
+    const normalized = ticketPublicIdFromApi(publicId);
+    return this.api.get<Ticket>(`/tickets/${normalized}`).pipe(this.api.unwrap$(), map(mapTicket));
+  }
+
+  /** Resuelve ticket por id interno (compatibilidad temporal en URL). */
+  getByInternalId(id: number): Observable<Ticket> {
+    return this.api.get<Ticket>(`/tickets/internal/${id}`).pipe(this.api.unwrap$(), map(mapTicket));
+  }
+
+  /** Carga ticket por PublicId (GUID) o id numérico en la ruta. */
+  getByRef(ref: string): Observable<Ticket> {
+    const trimmed = ref.trim();
+    if (isTicketPublicId(trimmed)) {
+      return this.getByPublicId(trimmed);
+    }
+    if (isTicketInternalId(trimmed)) {
+      return this.getByInternalId(Number(trimmed));
+    }
+    throw new Error('Referencia de ticket no válida');
   }
 
   create(dto: CreateTicket): Observable<Ticket> {
-    return this.api.post<Ticket>('/tickets', dto).pipe(this.api.unwrap$());
+    return this.api.post<Ticket>('/tickets', dto).pipe(this.api.unwrap$(), map(mapTicket));
   }
 
-  update(id: number, dto: UpdateTicket): Observable<Ticket> {
-    return this.api.put<Ticket>(`/tickets/${id}`, dto).pipe(this.api.unwrap$());
+  update(ref: string, dto: UpdateTicket): Observable<Ticket> {
+    const path = this.ticketMutationPath(ref, 'update');
+    if (!path) {
+      throw new Error('Referencia de ticket no válida para actualizar.');
+    }
+    return this.api.put<Ticket>(path, dto).pipe(this.api.unwrap$(), map(mapTicket));
   }
 
-  delete(id: number): Observable<boolean> {
-    return this.api.delete<boolean>(`/tickets/${id}`).pipe(this.api.unwrap$());
+  delete(ref: string): Observable<boolean> {
+    const path = this.ticketMutationPath(ref, 'delete');
+    if (!path) {
+      throw new Error('Referencia de ticket no válida para eliminar.');
+    }
+    return this.api.delete<boolean>(path).pipe(this.api.unwrap$());
   }
 
-  getHistory(id: number): Observable<TicketHistory[]> {
-    return this.api.get<TicketHistory[]>(`/tickets/${id}/history`).pipe(this.api.unwrap$());
+  /** Ruta PUT/DELETE: GUID público o id interno. */
+  private ticketMutationPath(ref: string, _action: 'update' | 'delete'): string | null {
+    const trimmed = ref?.trim() ?? '';
+    const publicId = ticketPublicIdFromApi(trimmed);
+    if (isTicketPublicId(publicId)) {
+      return `/tickets/${publicId}`;
+    }
+    if (isTicketInternalId(trimmed)) {
+      return `/tickets/internal/${trimmed}`;
+    }
+    return null;
   }
 
-  getComments(id: number): Observable<TicketComment[]> {
-    return this.api.get<TicketComment[]>(`/tickets/${id}/comments`).pipe(this.api.unwrap$());
+  getHistory(publicId: string): Observable<TicketHistory[]> {
+    return this.api.get<TicketHistory[]>(`/tickets/${publicId}/history`).pipe(this.api.unwrap$());
   }
 
-  addComment(id: number, dto: CreateTicketComment): Observable<TicketComment> {
-    return this.api.post<TicketComment>(`/tickets/${id}/comments`, dto).pipe(this.api.unwrap$());
+  getComments(publicId: string): Observable<TicketComment[]> {
+    return this.api.get<TicketComment[]>(`/tickets/${publicId}/comments`).pipe(
+      this.api.unwrap$(),
+      map((list) => (list ?? []).map((item) => mapTicketComment(item))),
+    );
   }
 
-  takeCase(id: number): Observable<Ticket> {
-    return this.api.post<Ticket>(`/tickets/${id}/take-case`, {}).pipe(this.api.unwrap$());
+  addComment(publicId: string, dto: CreateTicketComment): Observable<TicketComment> {
+    return this.api.post<TicketComment>(`/tickets/${publicId}/comments`, dto).pipe(
+      this.api.unwrap$(),
+      map((comment) => mapTicketComment(comment)),
+    );
   }
 
-  assign(id: number, dto: AssignTicket): Observable<Ticket> {
-    return this.api.post<Ticket>(`/tickets/${id}/assign`, dto).pipe(this.api.unwrap$());
+  updateComment(
+    publicId: string,
+    commentId: number,
+    dto: UpdateTicketComment,
+  ): Observable<TicketComment> {
+    return this.api
+      .put<TicketComment>(`/tickets/${publicId}/comments/${commentId}`, dto)
+      .pipe(
+        this.api.unwrap$(),
+        map((comment) => mapTicketComment(comment)),
+      );
   }
 
-  close(id: number): Observable<Ticket> {
-    return this.api.post<Ticket>(`/tickets/${id}/close`, {}).pipe(this.api.unwrap$());
-  }
-
-  updateStatus(id: number, dto: UpdateTicketStatus): Observable<Ticket> {
-    return this.api.patch<Ticket>(`/tickets/${id}/status`, dto).pipe(this.api.unwrap$());
-  }
-
-  getAttachments(id: number): Observable<TicketAttachment[]> {
-    return this.api.get<TicketAttachment[]>(`/tickets/${id}/attachments`).pipe(this.api.unwrap$());
-  }
-
-  uploadAttachment(id: number, file: File): Observable<TicketAttachment> {
+  uploadTicketCommentAttachment(
+    publicId: string,
+    commentId: number,
+    file: File,
+  ): Observable<TicketCommentAttachment> {
     const formData = new FormData();
     formData.append('file', file);
-    return this.api.postForm<TicketAttachment>(`/tickets/${id}/attachments`, formData).pipe(this.api.unwrap$());
+    return this.api
+      .postForm<TicketCommentAttachment>(
+        `/tickets/${publicId}/comments/${commentId}/attachments`,
+        formData,
+      )
+      .pipe(
+        this.api.unwrap$(),
+        map((item) => mapTicketCommentAttachment(item)),
+      );
   }
 
-  downloadAttachment(ticketId: number, attachmentId: number): Observable<Blob> {
-    return this.api.getBlob(`/tickets/${ticketId}/attachments/${attachmentId}/download`);
+  uploadTicketCommentAttachmentsBatch(
+    publicId: string,
+    commentId: number,
+    files: File[],
+  ): Observable<TicketCommentAttachment[]> {
+    const formData = new FormData();
+    for (const file of files) {
+      formData.append('files', file);
+    }
+    return this.api
+      .postForm<TicketCommentAttachment[]>(
+        `/tickets/${publicId}/comments/${commentId}/attachments/batch`,
+        formData,
+      )
+      .pipe(
+        this.api.unwrap$(),
+        map((list) => (list ?? []).map((item) => mapTicketCommentAttachment(item))),
+      );
+  }
+
+  uploadTicketCommentAttachments(
+    publicId: string,
+    commentId: number,
+    files: File[],
+  ): Observable<TicketCommentAttachment[]> {
+    if (!files.length) {
+      return of([]);
+    }
+    if (files.length === 1) {
+      return this.uploadTicketCommentAttachment(publicId, commentId, files[0]).pipe(
+        map((item) => [item]),
+      );
+    }
+    return this.uploadTicketCommentAttachmentsBatch(publicId, commentId, files).pipe(
+      catchError(() =>
+        forkJoin(files.map((file) => this.uploadTicketCommentAttachment(publicId, commentId, file))),
+      ),
+    );
+  }
+
+  deleteTicketCommentAttachment(
+    publicId: string,
+    commentId: number,
+    attachmentId: number,
+  ): Observable<boolean> {
+    return this.api
+      .delete<boolean>(`/tickets/${publicId}/comments/${commentId}/attachments/${attachmentId}`)
+      .pipe(this.api.unwrap$());
+  }
+
+  deleteComment(publicId: string, commentId: number): Observable<boolean> {
+    return this.api
+      .delete<boolean>(`/tickets/${publicId}/comments/${commentId}`)
+      .pipe(this.api.unwrap$());
+  }
+
+  takeCase(publicId: string): Observable<Ticket> {
+    return this.api.post<Ticket>(`/tickets/${publicId}/take-case`, {}).pipe(this.api.unwrap$(), map(mapTicket));
+  }
+
+  assign(publicId: string, dto: AssignTicket): Observable<Ticket> {
+    return this.api.post<Ticket>(`/tickets/${publicId}/assign`, dto).pipe(this.api.unwrap$(), map(mapTicket));
+  }
+
+  close(publicId: string): Observable<Ticket> {
+    return this.api.post<Ticket>(`/tickets/${publicId}/close`, {}).pipe(this.api.unwrap$(), map(mapTicket));
+  }
+
+  updateStatus(publicId: string, dto: UpdateTicketStatus): Observable<Ticket> {
+    return this.api.patch<Ticket>(`/tickets/${publicId}/status`, dto).pipe(this.api.unwrap$(), map(mapTicket));
+  }
+
+  getAttachments(publicId: string): Observable<TicketAttachment[]> {
+    return this.api.get<TicketAttachment[]>(`/tickets/${publicId}/attachments`).pipe(this.api.unwrap$());
+  }
+
+  uploadAttachment(publicId: string, file: File): Observable<TicketAttachment> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.api.postForm<TicketAttachment>(`/tickets/${publicId}/attachments`, formData).pipe(this.api.unwrap$());
+  }
+
+  downloadAttachment(publicId: string, attachmentId: number): Observable<Blob> {
+    return this.api.getBlob(`/tickets/${publicId}/attachments/${attachmentId}/download`);
   }
 }

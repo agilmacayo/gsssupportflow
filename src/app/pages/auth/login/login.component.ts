@@ -79,7 +79,7 @@ export class LoginComponent implements OnInit {
     this.authService.login({ username, password }).subscribe({
       next: () => {
         this.loading.set(false);
-        void this.router.navigateByUrl('/app/dashboard', { replaceUrl: true });
+        void this.router.navigateByUrl('/app', { replaceUrl: true });
       },
       error: (err: unknown) => {
         this.loading.set(false);

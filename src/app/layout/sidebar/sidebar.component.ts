@@ -20,7 +20,6 @@ import {
   LucideHand,
   LucideKanban,
   LucideLayoutDashboard,
-  LucideLogOut,
   LucideMonitor,
   LucidePackage,
   LucideSettings,
@@ -30,9 +29,7 @@ import {
   LucideUsers,
   LucideWarehouse,
 } from '@lucide/angular';
-import { AuthService } from '../../core/auth/auth.service';
 import { SessionService } from '../../core/auth/session.service';
-import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
 import { PermissionService } from '../../core/services/permission.service';
 import { isNavRouteDisabled } from '../../core/config/feature-flags';
 
@@ -41,6 +38,8 @@ export interface NavItem {
   route?: string;
   icon: string;
   permission?: string;
+  /** Oculta el ítem si el usuario tiene este permiso (p. ej. histórico vs vista global). */
+  hideIfPermission?: string;
   groupId?: string;
   children?: NavItem[];
 }
@@ -60,7 +59,6 @@ export interface NavItem {
     LucideShield,
     LucideBuilding2,
     LucideSettings,
-    LucideLogOut,
     LucideChevronDown,
   ],
   templateUrl: './sidebar.component.html',
@@ -68,8 +66,6 @@ export interface NavItem {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SidebarComponent {
-  private readonly authService = inject(AuthService);
-  private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly permissionService = inject(PermissionService);
   private readonly router = inject(Router);
   readonly sessionService = inject(SessionService);
@@ -92,8 +88,15 @@ export class SidebarComponent {
       permission: 'Tickets.View',
       children: [
         { label: 'Mis Tickets', route: '/app/tickets/my', icon: 'ticket', permission: 'Tickets.View' },
+        {
+          label: 'Todos los tickets',
+          route: '/app/tickets/history',
+          icon: 'ticket',
+          permission: 'Tickets.View',
+          hideIfPermission: 'Tickets.ViewAll',
+        },
         { label: 'Toma de Casos', route: '/app/tickets/take-cases', icon: 'hand', permission: 'Tickets.TakeCase' },
-        { label: 'Todos los Tickets', route: '/app/tickets', icon: 'ticket', permission: 'Tickets.View' },
+        { label: 'Todos los Tickets', route: '/app/tickets', icon: 'ticket', permission: 'Tickets.ViewAll' },
       ],
     },
     { label: 'Equipos', route: '/app/equipment', icon: 'monitor', permission: 'Equipment.View' },
@@ -122,16 +125,24 @@ export class SidebarComponent {
     { label: 'Configuración', route: '/app/settings', icon: 'settings' },
   ];
 
-  readonly visibleItems = computed(() =>
-    this.navItems
+  readonly visibleItems = computed(() => {
+    if (this.sessionService.isEndUser()) {
+      return this.endUserNavItems.filter((item) => this.canShow(item));
+    }
+    return this.navItems
       .filter((item) => !this.isItemHidden(item))
       .filter((item) => this.canShow(item))
       .map((item) => ({
         ...item,
-        children: item.children?.filter((c) => this.canShow(c)),
+        children: item.children?.filter((c) => this.canShow(c) && !this.isNavChildHidden(c)),
       }))
-      .filter((item) => !item.children || item.children.length > 0),
-  );
+      .filter((item) => !item.children || item.children.length > 0);
+  });
+
+  private readonly endUserNavItems: NavItem[] = [
+    { label: 'Mis Tickets', route: '/app/tickets/my', icon: 'ticket', permission: 'Tickets.View' },
+    { label: 'Todos los tickets', route: '/app/tickets/history', icon: 'ticket', permission: 'Tickets.View' },
+  ];
 
   constructor() {
     this.syncExpandedFromUrl(this.router.url);
@@ -158,9 +169,16 @@ export class SidebarComponent {
       return true;
     }
     if (item.children?.length) {
-      return item.children.some((c) => this.canShow(c));
+      return item.children.some((c) => this.canShow(c) && !this.isNavChildHidden(c));
     }
     return this.permissionService.hasPermission(item.permission);
+  }
+
+  private isNavChildHidden(item: NavItem): boolean {
+    if (!item.hideIfPermission) {
+      return false;
+    }
+    return this.permissionService.hasPermission(item.hideIfPermission);
   }
 
   toggleGroup(groupId: string, event: Event): void {
@@ -203,16 +221,6 @@ export class SidebarComponent {
 
   onNavClick(): void {
     this.navigate.emit();
-  }
-
-  logout(): void {
-    void this.confirmDialog
-      .confirm('Cerrar sesión', '¿Desea salir del sistema?')
-      .then((confirmed) => {
-        if (confirmed) {
-          this.authService.logout().subscribe();
-        }
-      });
   }
 
   private syncExpandedFromUrl(url: string): void {

@@ -1,41 +1,47 @@
-<div class="ticket-my-page">
-  <app-page-header
-    title="Mis Tickets"
-    subtitle="Consulta y gestiona los tickets asignados o creados por usted."
-  >
-    <ng-container *hasPermission="'Tickets.Create'">
-      <button type="button" class="btn-primary-gss" (click)="ticketModal.open()">+ Nuevo Ticket</button>
-    </ng-container>
+<div class="ticket-list-page ticket-my-page">
+  <app-page-header [title]="pageTitle()" [subtitle]="pageSubtitle()">
+    @if (!isHistoryView()) {
+      <ng-container *hasPermission="'Tickets.Create'">
+        <button type="button" class="btn-primary-gss" (click)="ticketModal.open()">+ Nuevo Ticket</button>
+      </ng-container>
+    }
   </app-page-header>
 
   @if (loading()) {
     <p class="loading-text">Cargando tickets...</p>
   } @else {
-    <div class="kpi-grid kpi-grid--compact">
-      @for (card of kpiCards(); track card.label) {
-        <div class="kpi-card" [style.--kpi-color]="card.color">
-          <div class="kpi-icon-wrap"><span class="kpi-icon-dot"></span></div>
-          <span class="kpi-value">{{ card.value }}</span>
-          <span class="kpi-label">{{ card.label }}</span>
-        </div>
-      }
-    </div>
+    @if (!isHistoryView()) {
+      <div class="kpi-grid kpi-grid--compact">
+        @for (card of kpiCards(); track card.label) {
+          <div class="kpi-card" [style.--kpi-color]="card.color">
+            <div class="kpi-icon-wrap"><span class="kpi-icon-dot"></span></div>
+            <span class="kpi-value">{{ card.value }}</span>
+            <span class="kpi-label">{{ card.label }}</span>
+          </div>
+        }
+      </div>
+    }
 
     <div class="panel-card panel-card--compact">
-    <h3 class="panel-title">Lista de mis tickets</h3>
+    <h3 class="panel-title">{{ panelTitle() }}</h3>
     @if (!tickets().length) {
-      <p class="empty-msg">No hay tickets registrados.</p>
+      <p class="empty-msg">{{ emptyMessage() }}</p>
     } @else {
       <app-data-table
         [data]="tickets()"
         [columns]="columns"
-        exportFileName="mis-tickets"
+        [exportFileName]="exportFileName()"
         [scrollable]="false"
-        [showViewDetail]="true"
-        viewDetailAdjacentField="createdAtDisplay"
-        [rowClickable]="true"
-        (rowSelect)="onRowSelect($event)"
-        (viewDetail)="onRowSelect($event)"
+        [showActions]="true"
+        [enableViewAction]="true"
+        [enableEditAction]="showEditInTable()"
+        [canEdit]="canEditRow"
+        [enableDeleteAction]="showDeleteInTable()"
+        [canDelete]="canDeleteRow"
+        [rowClickable]="false"
+        (viewItem)="onRowSelect($event)"
+        (editItem)="onEditRow($event)"
+        (deleteItem)="onDeleteRow($event)"
       />
     }
     </div>

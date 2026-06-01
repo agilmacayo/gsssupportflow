@@ -1,46 +1,119 @@
 <div class="dialog-header">
   <div class="header-text">
-    <h2>Nueva tarea</h2>
+    <h2>{{ isEdit() ? 'Editar tarea' : 'Nueva tarea' }}</h2>
     <p>Columna: {{ data.columnName }}</p>
   </div>
-  <button type="button" class="close-btn" mat-dialog-close aria-label="Cerrar">✕</button>
 </div>
-<div style="padding: 1.25rem 1.5rem 1.5rem">
-  <form [formGroup]="form" (ngSubmit)="submit()">
-    <div class="form-field">
-      <label>Título <span style="color: #dc2626">*</span></label>
-      <input type="text" formControlName="title" placeholder="Descripción breve de la tarea" />
-    </div>
-    <div class="form-field">
-      <label>Descripción</label>
-      <textarea formControlName="description" rows="3" placeholder="Detalles adicionales"></textarea>
-    </div>
-    <div class="form-field">
-      <label>Responsable</label>
-      <select formControlName="responsibleUserId">
-        <option [value]="0">Sin asignar</option>
-        @for (u of users(); track u.id) {
-          <option [value]="u.id">{{ u.firstName }} {{ u.lastName }}</option>
+
+<div class="dialog-body">
+  @if (loadingTask()) {
+    <p class="loading-text">Cargando tarea...</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      @if (validationAlert()) {
+        <div class="form-alert" role="alert">{{ validationAlert() }}</div>
+      }
+
+      <div class="form-field">
+        <label for="task-title">Título <span class="req">*</span></label>
+        <input
+          id="task-title"
+          type="text"
+          formControlName="title"
+          [attr.maxlength]="titleMax"
+          placeholder="Descripción breve de la tarea"
+        />
+        @if (form.controls.title.touched && form.controls.title.errors?.['required']) {
+          <small class="field-error">El título es obligatorio.</small>
         }
-      </select>
-    </div>
-    <div class="form-field">
-      <label>Prioridad</label>
-      <select formControlName="ticketPriorityId">
-        <option [value]="1">Alta</option>
-        <option [value]="2">Media</option>
-        <option [value]="3">Baja</option>
-      </select>
-    </div>
-    <div class="form-field">
-      <label>Fecha límite</label>
-      <input type="date" formControlName="dueDate" />
-    </div>
-    <div class="form-footer">
-      <button type="button" class="btn-cancel" mat-dialog-close [disabled]="saving()">Cancelar</button>
-      <button type="submit" class="btn-save" [disabled]="saving()">
-        {{ saving() ? 'Guardando...' : 'Crear tarea' }}
-      </button>
-    </div>
-  </form>
+      </div>
+
+      <div class="form-split">
+        <div class="form-field editor-field">
+          <label>Descripción</label>
+          <div class="editor-box">
+            <ngx-editor-menu [editor]="editor" [toolbar]="toolbar" />
+            <ngx-editor [editor]="editor" formControlName="description" placeholder="Detalles adicionales" />
+          </div>
+          <div class="editor-tools">
+            <app-emoji-picker [disabled]="saving()" (emojiPick)="onDescriptionEmoji($event)" />
+          </div>
+          @if (form.controls.description.touched && form.controls.description.errors?.['maxlength']) {
+            <small class="field-error">
+              La descripción no puede superar {{ descriptionMax }} caracteres.
+            </small>
+          }
+          <span class="char-count">{{ descriptionLength() }} / {{ descriptionMax }} caracteres</span>
+        </div>
+
+        <div class="form-field attachments-field">
+          <label>Adjuntos</label>
+          @if (existingAttachments().length) {
+            <ul class="existing-files">
+              @for (file of existingAttachments(); track file.id) {
+                <li>
+                  <div class="file-meta">
+                    <div>
+                      <a
+                        class="file-link"
+                        [href]="resolveApiUrl(file.downloadUrl)"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        (click)="$event.stopPropagation()"
+                      >
+                        {{ file.fileName }}
+                      </a>
+                      <small>{{ formatFileSize(file.fileSize) }}</small>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    class="remove-att-btn"
+                    aria-label="Eliminar adjunto"
+                    title="Eliminar adjunto"
+                    (click)="removeExistingAttachment(file)"
+                  >
+                    <i class="pi pi-trash" aria-hidden="true"></i>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+          <app-file-upload (filesChanged)="onFilesChanged($event)" />
+        </div>
+      </div>
+
+      <div class="form-row-triple">
+        <div class="form-field">
+          <label>Responsable</label>
+          <select formControlName="responsibleUserId">
+            <option [value]="0">Sin asignar</option>
+            @for (p of participants(); track p.userId) {
+              <option [value]="p.userId">{{ p.userName }}</option>
+            }
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Prioridad</label>
+          <select formControlName="ticketPriorityId">
+            <option [value]="0">Sin prioridad</option>
+            @for (p of priorities(); track p.id) {
+              <option [value]="p.id">{{ p.label }}</option>
+            }
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="task-due">Fecha límite</label>
+          <app-date-input inputId="task-due" formControlName="dueDate" ariaLabel="Fecha límite" />
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <button type="button" class="btn-cancel" mat-dialog-close [disabled]="saving()">Cancelar</button>
+        <button type="submit" class="btn-save" [disabled]="saving()">
+          {{ saving() ? 'Guardando...' : (isEdit() ? 'Guardar cambios' : 'Crear tarea') }}
+        </button>
+      </div>
+    </form>
+  }
 </div>

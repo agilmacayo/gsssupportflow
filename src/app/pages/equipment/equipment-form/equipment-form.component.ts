@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { DateInputComponent } from '../../../shared/components/date-input/date-input.component';
 import { EquipmentStatus } from '../../../core/models/enums';
 import { equipmentStatusOptions } from '../../../shared/utils/display-labels';
 import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
@@ -10,7 +11,7 @@ import { EquipmentService } from '../../../core/services/equipment.service';
 @Component({
   selector: 'app-equipment-form',
   standalone: true,
-  imports: [ReactiveFormsModule, MatDialogModule],
+  imports: [ReactiveFormsModule, MatDialogModule, DateInputComponent],
   templateUrl: './equipment-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
@@ -85,7 +86,7 @@ import { EquipmentService } from '../../../core/services/equipment.service';
     .form-field .req {
       color: #dc2626;
     }
-    .form-field input,
+    .form-field input:not(.date-input-field),
     .form-field select {
       padding: 0.75rem 1rem;
       border: 1px solid #cbd5e1;
@@ -94,7 +95,7 @@ import { EquipmentService } from '../../../core/services/equipment.service';
       font-family: inherit;
       background: #fff;
     }
-    .form-field input:focus,
+    .form-field input:not(.date-input-field):focus,
     .form-field select:focus {
       outline: none;
       border-color: #0061d5;

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { endUserGuard } from './core/guards/end-user.guard';
 import { featureDisabledGuard } from './core/guards/feature-disabled.guard';
 import authRoutes from './pages/auth/auth.routes';
 
@@ -9,9 +10,16 @@ export const routes: Routes = [
     path: 'app',
     loadComponent: () =>
       import('./layout/main-layout/main-layout.component').then((m) => m.MainLayoutComponent),
-    canActivate: [authGuard],
+    canActivate: [authGuard, endUserGuard],
     children: [
-      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () =>
+          import('./core/components/app-default-redirect.component').then(
+            (m) => m.AppDefaultRedirectComponent,
+          ),
+      },
       {
         path: 'dashboard',
         loadChildren: () => import('./pages/dashboard/dashboard.routes'),
@@ -51,6 +59,7 @@ export const routes: Routes = [
       },
       {
         path: 'reports',
+        canActivate: [featureDisabledGuard],
         loadChildren: () => import('./pages/reports/reports.routes'),
       },
       {
@@ -59,11 +68,16 @@ export const routes: Routes = [
       },
       {
         path: 'roles',
+        canActivate: [featureDisabledGuard],
         loadChildren: () => import('./pages/roles/roles.routes'),
       },
       {
         path: 'organization',
         loadChildren: () => import('./pages/organization/organization.routes'),
+      },
+      {
+        path: 'my-account',
+        loadChildren: () => import('./pages/my-account/my-account.routes'),
       },
       {
         path: 'settings',
@@ -72,6 +86,6 @@ export const routes: Routes = [
       },
     ],
   },
-  { path: '', redirectTo: 'app/dashboard', pathMatch: 'full' },
-  { path: '**', redirectTo: 'app/dashboard' },
+  { path: '', redirectTo: 'app', pathMatch: 'full' },
+  { path: '**', redirectTo: 'app' },
 ];

@@ -16,11 +16,21 @@
   box-shadow: none;
 }
 
+.loading-text {
+  margin: 1.5rem 0;
+  text-align: center;
+  color: $text-muted;
+}
+
 .form-row-double {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
   margin-bottom: 1rem;
+
+  &.form-row-double--single {
+    grid-template-columns: 1fr;
+  }
 
   @media (max-width: 640px) {
     grid-template-columns: 1fr;
@@ -100,16 +110,27 @@
   }
 }
 
+.editor-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
 .char-count {
   font-size: 0.75rem;
   color: $text-muted;
+}
+
+.title-uppercase {
+  text-transform: uppercase;
 }
 
 .form-footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 1rem;
   margin-top: 0.5rem;
   padding-top: 1.25rem;

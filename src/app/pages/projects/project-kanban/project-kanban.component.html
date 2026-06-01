@@ -13,7 +13,7 @@
     @for (col of columns(); track col.id) {
       <div class="kanban-column" [class]="columnTone(col.name)">
         <div class="column-header">
-          <h3>{{ col.name }}</h3>
+          <h3>{{ columnLabel(col.name) }}</h3>
           <span class="count">{{ col.tasks.length }}</span>
         </div>
         <div
@@ -21,6 +21,7 @@
           cdkDropList
           [id]="'col-' + col.id"
           [cdkDropListData]="col.tasks"
+          [cdkDropListEnterPredicate]="canEnterColumn(col)"
           (cdkDropListDropped)="drop($event)"
         >
           @for (task of col.tasks; track task.id) {

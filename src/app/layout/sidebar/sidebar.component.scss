@@ -30,8 +30,7 @@
 
     .brand-text,
     .nav-group-toggle span,
-    .nav-children,
-    .logout-btn span {
+    .nav-children {
       display: none;
     }
   }
@@ -84,7 +83,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0.75rem 0.35rem 0.75rem 0.5rem;
+  padding: 0.75rem 0.35rem 1.25rem 0.5rem;
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
@@ -183,40 +182,3 @@
   }
 }
 
-.logout-btn {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 0.75rem 0.75rem 0.95rem;
-  padding: 0.85rem 0.9rem;
-  border: none;
-  border-radius: 10px;
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.22), rgba(59, 130, 246, 0.16));
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #ffffff;
-  cursor: pointer;
-  font-size: 0.875rem;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
-  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease,
-    box-shadow 0.18s ease;
-
-  svg {
-    flex-shrink: 0;
-  }
-
-  &:hover {
-    transform: translateY(-1px);
-    border-color: rgba(255, 255, 255, 0.2);
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
-    background: linear-gradient(135deg, rgba(239, 68, 68, 0.3), rgba(59, 130, 246, 0.22));
-  }
-
-  &:active {
-    transform: translateY(0);
-  }
-
-  &:focus-visible {
-    outline: 2px solid rgba(59, 130, 246, 0.6);
-    outline-offset: 2px;
-  }
-}

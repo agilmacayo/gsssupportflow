@@ -1,19 +1,30 @@
-<app-page-header title="Tickets" subtitle="Gestión general de tickets de soporte." />
+<div class="ticket-list-page">
+  <app-page-header title="Tickets" subtitle="Gestión general de tickets de soporte." />
 
-@if (loading()) {
-  <p class="loading-text">Cargando tickets...</p>
-} @else {
-  <app-data-table
-    [data]="tickets()"
-    [columns]="columns"
-    exportFileName="tickets"
-    [scrollable]="false"
-    [createLabel]="canCreateTicket() ? 'Nuevo ticket' : ''"
-    [showViewDetail]="true"
-    viewDetailAdjacentField="createdAtDisplay"
-    (createItem)="ticketModal.open()"
-    [rowClickable]="true"
-    (rowSelect)="onRowSelect($event)"
-    (viewDetail)="onRowSelect($event)"
-  />
-}
+  @if (loading()) {
+    <p class="loading-text">Cargando tickets...</p>
+  } @else {
+    <div class="panel-card panel-card--compact">
+      <h3 class="panel-title">Lista de tickets</h3>
+      @if (!tickets().length) {
+        <p class="empty-msg">No hay tickets registrados.</p>
+      } @else {
+        <app-data-table
+          [data]="tickets()"
+          [columns]="columns"
+          exportFileName="tickets"
+          [scrollable]="false"
+          [showActions]="true"
+          [enableViewAction]="true"
+          [enableEditAction]="false"
+          [enableDeleteAction]="permissionService.hasPermission('Tickets.Delete')"
+          [canDelete]="showDeleteAction"
+          [rowClickable]="true"
+          (rowSelect)="onRowSelect($event)"
+          (viewItem)="onRowSelect($event)"
+          (deleteItem)="deleteTicket($event)"
+        />
+      }
+    </div>
+  }
+</div>

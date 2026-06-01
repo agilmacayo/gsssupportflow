@@ -3,15 +3,16 @@
 .kanban-board {
   display: flex;
   gap: 1rem;
+  width: 100%;
   overflow-x: auto;
   padding-bottom: 1rem;
   align-items: flex-start;
 }
 
 .kanban-column {
-  min-width: 280px;
-  max-width: 300px;
-  flex: 0 0 280px;
+  flex: 1 1 300px;
+  min-width: 300px;
+  max-width: none;
   border-radius: $radius-lg;
   border: 1px solid $border-color;
   background: $card-bg;
@@ -20,13 +21,21 @@
   flex-direction: column;
   max-height: calc(100vh - 220px);
 
-  &.tone-start .column-header {
-    background: #dbeafe;
+  &.tone-pending .column-header {
+    background: #eff6ff;
     color: #1d4ed8;
   }
+  &.tone-analysis .column-header {
+    background: #f3e8ff;
+    color: #7c3aed;
+  }
   &.tone-progress .column-header {
-    background: #bfdbfe;
+    background: #dbeafe;
     color: #1e40af;
+  }
+  &.tone-developed .column-header {
+    background: #e0e7ff;
+    color: #4338ca;
   }
   &.tone-review .column-header {
     background: #fef3c7;

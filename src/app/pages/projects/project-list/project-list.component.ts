@@ -4,7 +4,10 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { DataTableComponent, TableColumn } from '../../../shared/components/data-table/data-table.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { Project } from '../../../core/models/project.models';
+import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
+import { PermissionService } from '../../../core/services/permission.service';
 import { ProjectService } from '../../../core/services/project.service';
+import { SessionService } from '../../../core/auth/session.service';
 import { ProjectFormComponent } from '../project-form/project-form.component';
 
 type ProjectRow = Project & Record<string, unknown>;
@@ -18,11 +21,19 @@ type ProjectRow = Project & Record<string, unknown>;
 })
 export class ProjectListComponent implements OnInit {
   private readonly projectService = inject(ProjectService);
+  private readonly permissionService = inject(PermissionService);
+  private readonly sessionService = inject(SessionService);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
 
   readonly items = signal<ProjectRow[]>([]);
   readonly loading = signal(true);
+
+  readonly pageSubtitle = () =>
+    this.sessionService.isTechnician()
+      ? 'Consulta los proyectos y gestiona las tareas asignadas a usted.'
+      : 'Gestiona y organiza todos los proyectos de la empresa.';
 
   readonly columns: TableColumn<ProjectRow>[] = [
     { field: 'name', header: 'Proyecto', sortable: true, filter: true },
@@ -49,6 +60,12 @@ export class ProjectListComponent implements OnInit {
   }
 
   openProjectModal(id?: number): void {
+    if (!id && !this.canCreateProject()) {
+      return;
+    }
+    if (id && !this.canEditProject()) {
+      return;
+    }
     const dialogRef = this.dialog.open(ProjectFormComponent, {
       width: '600px',
       maxWidth: '90vw',
@@ -57,19 +74,47 @@ export class ProjectListComponent implements OnInit {
       data: { id },
     });
     dialogRef.afterClosed().subscribe((result) => {
-      if (result) this.reload();
+      if (result) {
+        this.reload();
+      }
     });
   }
 
-  neverDelete(): boolean {
-    return false;
+  canCreateProject(): boolean {
+    return this.permissionService.hasPermission('Projects.Create') || this.sessionService.isMasterAdmin();
   }
 
   canEditProject(): boolean {
-    return false;
+    return this.permissionService.hasPermission('Projects.Create') || this.sessionService.isMasterAdmin();
+  }
+
+  canDeleteProject(): boolean {
+    return (
+      this.permissionService.hasPermission('Projects.Delete') || this.sessionService.isMasterAdmin()
+    );
   }
 
   canViewProject(): boolean {
-    return true;
+    return this.permissionService.hasPermission('Projects.View') || this.sessionService.isMasterAdmin();
+  }
+
+  async deleteProject(row: ProjectRow): Promise<void> {
+    if (!this.canDeleteProject()) {
+      return;
+    }
+    const ok = await this.confirmDialog.confirm(
+      'Eliminar proyecto',
+      `¿Confirma que desea eliminar el proyecto "${row.name}"? Se eliminarán tareas y columnas asociadas.`,
+    );
+    if (!ok) {
+      return;
+    }
+    this.projectService.delete(row.id).subscribe({
+      next: () => {
+        this.confirmDialog.success('Proyecto eliminado');
+        this.reload();
+      },
+      error: (err: Error) => this.confirmDialog.error(err.message || 'No se pudo eliminar el proyecto'),
+    });
   }
 }

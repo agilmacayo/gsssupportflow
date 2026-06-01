@@ -21,8 +21,8 @@
       <div class="empty-board app-card">
         <h3>Sin columnas de flujo</h3>
         <p>
-          El tablero necesita columnas definidas en el backend (por ejemplo: Pendiente, En desarrollo, Revisión,
-          Completado).
+          El tablero necesita columnas definidas en el backend (por ejemplo: Pendiente, En Análisis, En desarrollo,
+          Revisión, Completado).
         </p>
       </div>
     } @else {
@@ -46,6 +46,7 @@
                 <article
                   class="task-card"
                   cdkDrag
+                  [cdkDragDisabled]="!canMoveTasks()"
                   (cdkDragStarted)="dragging.set(true)"
                   (cdkDragEnded)="dragging.set(false)"
                   (click)="onTaskCardClick(task, col.name)"
@@ -54,19 +55,18 @@
                 >
                   @if (task.attachmentPreviewUrl) {
                     <div class="task-thumb">
-                      <img [src]="task.attachmentPreviewUrl" alt="Vista previa del adjunto" loading="lazy" />
+                      <app-secure-api-image
+                        [src]="task.attachmentPreviewUrl"
+                        alt="Vista previa del adjunto"
+                        imgClass="task-thumb-img"
+                      />
                     </div>
                   }
                   <div class="task-top">
-                    @if (subTaskCount(task) > 0) {
-                      <span class="task-check" title="Subtareas">
-                        {{ subTaskDone(task) === subTaskCount(task) ? '✓' : '○' }}
-                      </span>
-                    }
                     <strong>{{ task.title }}</strong>
                   </div>
-                  @if (task.description) {
-                    <p class="task-desc">{{ task.description }}</p>
+                  @if (taskDescriptionPreview(task.description); as desc) {
+                    <p class="task-desc">{{ desc }}</p>
                   }
                   @if (task.labels?.length) {
                     <div class="task-labels">
@@ -79,23 +79,47 @@
                   }
                   <div class="task-footer">
                     <div class="task-meta">
-                      @if (commentCount(task) > 0) {
-                        <span class="meta-pill" title="Comentarios">{{ commentCount(task) }} comentario(s)</span>
-                      }
-                      @if (subTaskCount(task) > 0) {
-                        <span class="meta-pill" title="Subtareas">
-                          Subtareas {{ subTaskDone(task) }}/{{ subTaskCount(task) }}
-                        </span>
-                      }
                       @if (task.dueDate) {
                         <span class="meta-pill due" [class.overdue]="isDueOverdue(task.dueDate)">
                           {{ formatDue(task.dueDate) }}
                         </span>
                       }
+                      @if (subTaskCount(task) > 0) {
+                        <span class="meta-pill" title="Subtareas">
+                          {{ subTaskDone(task) }}/{{ subTaskCount(task) }} subtareas
+                        </span>
+                      }
+                      @if (commentCount(task) > 0) {
+                        <span class="meta-pill" title="Comentarios">{{ commentCount(task) }} comentario(s)</span>
+                      }
                     </div>
-                    <span class="badge-pill" [class]="taskPriorityClass(task)">
-                      {{ taskPriorityLabel(task) }}
-                    </span>
+                    <div class="task-footer-actions">
+                      <span class="badge-pill task-priority" [class]="taskPriorityClass(task)">
+                        {{ taskPriorityLabel(task) }}
+                      </span>
+                      @if (canModifyTaskInColumn(col)) {
+                        <div class="task-card-btns">
+                          <button
+                            type="button"
+                            class="task-edit-btn"
+                            aria-label="Editar tarea"
+                            title="Editar tarea"
+                            (click)="onEditTask($event, task, col)"
+                          >
+                            <i class="pi pi-pencil" aria-hidden="true"></i>
+                          </button>
+                          <button
+                            type="button"
+                            class="task-delete-btn"
+                            aria-label="Eliminar tarea"
+                            title="Eliminar tarea"
+                            (click)="onDeleteTask($event, task, col)"
+                          >
+                            <i class="pi pi-trash" aria-hidden="true"></i>
+                          </button>
+                        </div>
+                      }
+                    </div>
                   </div>
                   @if (task.responsibleUserName) {
                     <span class="task-assignee" [title]="task.responsibleUserName">
@@ -107,7 +131,7 @@
             </div>
 
             <div class="column-footer">
-              @if (canAddTask(col)) {
+              @if (canAddTask(col) && canManageTasks()) {
                 <button type="button" class="add-card-btn" (click)="openAddTask(col)">+ Agregar tarea</button>
               }
             </div>

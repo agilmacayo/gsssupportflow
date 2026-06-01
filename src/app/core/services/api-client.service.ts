@@ -42,8 +42,12 @@ export class ApiClientService {
   }
 
   unwrap<T>(answer: Answer<T>): T {
-    if (answer.status >= 200 && answer.status < 300 && answer.response !== undefined && answer.response !== null) {
-      return answer.response;
+    if (answer.status >= 200 && answer.status < 300) {
+      if (answer.response !== undefined && answer.response !== null) {
+        return answer.response;
+      }
+      // Éxito sin payload (p. ej. algunos DELETE)
+      return true as T;
     }
     throw new ApiError(answer.message ?? 'Request failed.', answer.status);
   }

@@ -11,6 +11,18 @@ export function plainTextFromHtml(html: string | null | undefined): string {
     .trim();
 }
 
+/** Texto plano para vistas previas (tarjetas, listas), con límite opcional y "..." */
+export function plainTextPreview(html: string | null | undefined, maxLength = 120): string {
+  const text = plainTextFromHtml(html);
+  if (!text) {
+    return '';
+  }
+  if (text.length <= maxLength) {
+    return text;
+  }
+  return `${text.slice(0, maxLength).trimEnd()}...`;
+}
+
 export const catalogIdValidators = [Validators.required, Validators.min(1)];
 
 export function descriptionRequiredValidator(maxLength = 4000): ValidatorFn {

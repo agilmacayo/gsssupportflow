@@ -1,0 +1,238 @@
+@use '../../../styles/variables' as *;
+
+.dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid #e2e8f0;
+  background: #fff;
+
+  .header-text h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #0a2d6e;
+  }
+
+  .header-text p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: #64748b;
+  }
+
+  .close-btn {
+    border: none;
+    background: #f1f5f9;
+    color: #64748b;
+    border-radius: 10px;
+    padding: 0.4rem 0.55rem;
+    cursor: pointer;
+    line-height: 1;
+  }
+}
+
+.dialog-body {
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+
+  label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #1e293b;
+  }
+}
+
+.req {
+  color: #dc2626;
+}
+
+.form-split {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1.25rem;
+  align-items: start;
+  margin-bottom: 0.5rem;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.editor-box {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  overflow: hidden;
+  min-height: 180px;
+  background: #fff;
+
+  :global(.NgxEditor) {
+    min-height: 140px;
+    border: none;
+  }
+
+  :global(.NgxEditor__MenuBar) {
+    border-bottom: 1px solid #e2e8f0;
+    background: #f8fafc;
+  }
+
+  &--readonly {
+    min-height: 120px;
+    background: #fff;
+  }
+}
+
+.rich-content {
+  padding: 0.75rem 1rem;
+  min-height: 100px;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: #1e293b;
+  word-break: break-word;
+
+  :global(p) {
+    margin: 0 0 0.5rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  :global(ul),
+  :global(ol) {
+    margin: 0.35rem 0 0.5rem 1.25rem;
+    padding: 0;
+  }
+
+  :global(a) {
+    color: $accent;
+  }
+
+  &--empty {
+    color: $text-muted;
+    font-style: italic;
+  }
+}
+
+.editor-tools,
+.composer-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+.existing-files {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+  }
+
+  .task-att-preview {
+    flex-shrink: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    line-height: 0;
+
+    ::ng-deep .task-att-img {
+      max-width: 120px;
+      max-height: 80px;
+      border-radius: 4px;
+      object-fit: cover;
+      border: 1px solid #e2e8f0;
+    }
+  }
+
+  .file-meta {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .file-meta small {
+    display: block;
+    font-size: 0.7rem;
+    color: $text-muted;
+  }
+
+  .file-link {
+    display: block;
+    padding: 0;
+    border: none;
+    background: none;
+    text-align: left;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: $accent;
+    text-decoration: none;
+    word-break: break-all;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  small {
+    display: block;
+    font-size: 0.7rem;
+    color: $text-muted;
+  }
+}
+
+.remove-att-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #ef4444;
+  cursor: pointer;
+
+  .pi {
+    font-size: 0.875rem;
+  }
+
+  &:hover {
+    background: #fee2e2;
+  }
+}
+
+.attachments-empty {
+  margin: 0 0 0.75rem;
+  font-size: 0.8125rem;
+  color: $text-muted;
+}
+
+.attachments-hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  color: $text-muted;
+  line-height: 1.4;
+}

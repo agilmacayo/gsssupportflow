@@ -5,6 +5,8 @@ export const TEMPORARILY_DISABLED_APP_ROUTES = [
   'consumables',
   'equipment-serialization',
   'inventory',
+  'reports',
+  'roles',
   'settings',
 ] as const;
 

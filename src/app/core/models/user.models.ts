@@ -32,6 +32,14 @@ export interface UpdateUser {
   isActive: boolean;
 }
 
+/** Actualización del perfil propio (PUT /users/me). */
+export interface UpdateMyProfile {
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone?: string;
+}
+
 export interface Role {
   id: number;
   name: string;

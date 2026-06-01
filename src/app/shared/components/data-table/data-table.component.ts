@@ -27,7 +27,7 @@ export class DataTableComponent<T extends object> implements OnChanges {
   @Input() data: T[] = [];
   @Input() columns: TableColumn<T>[] = [];
   @Input() exportFileName = 'export';
-  @Input() rows = 10;
+  @Input() rows = 6;
   @Input() scrollable = true;
   @Input() showActions = false;
   @Input() showViewDetail = false;
@@ -37,9 +37,21 @@ export class DataTableComponent<T extends object> implements OnChanges {
   @Input() viewDetailAdjacentField = '';
   @Input() viewDetailHeader = '';
   @Input() createLabel = '';
+  /** Encabezado de la columna del botón por fila; vacío = sin texto visible. */
+  @Input() rowActionHeader = '';
+  /** Botón de acción por fila (p. ej. Tomar Caso). */
+  @Input() rowActionLabel = '';
+  @Input() rowActionLabelFn: ((row: T) => string) | null = null;
+  @Input() isRowActionDisabled: ((row: T) => boolean) | null = null;
   @Input() canDelete: ((row: T) => boolean) | null = null;
   @Input() canEdit: ((row: T) => boolean) | null = null;
   @Input() canView: ((row: T) => boolean) | null = null;
+  /** Muestra icono ver en columna Acciones. */
+  @Input() enableViewAction = false;
+  /** Muestra icono editar en columna Acciones. */
+  @Input() enableEditAction = true;
+  /** Muestra icono eliminar en columna Acciones. */
+  @Input() enableDeleteAction = true;
   /** Si es true, al hacer clic en la fila se emite rowSelect. */
   @Input() rowClickable = false;
 
@@ -49,6 +61,7 @@ export class DataTableComponent<T extends object> implements OnChanges {
   editItem = output<T>();
   deleteItem = output<T>();
   createItem = output<void>();
+  rowAction = output<T>();
 
   visibleColumns: TableColumn<T>[] = [];
 
@@ -83,15 +96,24 @@ export class DataTableComponent<T extends object> implements OnChanges {
   }
 
   showDelete(row: T): boolean {
+    if (!this.enableDeleteAction) {
+      return false;
+    }
     return this.canDelete ? this.canDelete(row) : true;
   }
 
   showEdit(row: T): boolean {
+    if (!this.enableEditAction) {
+      return false;
+    }
     return this.canEdit ? this.canEdit(row) : true;
   }
 
   showView(row: T): boolean {
-    return this.canView ? this.canView(row) : false;
+    if (!this.enableViewAction) {
+      return false;
+    }
+    return this.canView ? this.canView(row) : true;
   }
 
   hasRowActions(row: T): boolean {
@@ -122,11 +144,26 @@ export class DataTableComponent<T extends object> implements OnChanges {
     return this.showViewDetail && !this.viewDetailInField;
   }
 
+  get hasRowActionColumn(): boolean {
+    return !!this.rowActionLabel || !!this.rowActionLabelFn;
+  }
+
   get tableColspan(): number {
     let cols = this.visibleColumns.length;
     if (this.hasSeparateViewDetailColumn) cols += 1;
-    if (this.showActions) cols += 1;
+    if (this.showActions || this.hasRowActionColumn) cols += 1;
     return cols;
+  }
+
+  rowActionText(row: T): string {
+    if (this.rowActionLabelFn) {
+      return this.rowActionLabelFn(row);
+    }
+    return this.rowActionLabel;
+  }
+
+  rowActionDisabled(row: T): boolean {
+    return this.isRowActionDisabled ? this.isRowActionDisabled(row) : false;
   }
 
   onRowClick(row: T): void {

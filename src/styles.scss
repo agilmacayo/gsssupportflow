@@ -108,6 +108,11 @@ body.modal-open {
   background: #fff !important;
 }
 
+// SweetAlert2: solo sin topLayer (popover); no forzar estilos en [popover] para evitar parpadeo
+.swal2-container:not([popover]) {
+  z-index: 10050 !important;
+}
+
 .custom-dialog-container .mdc-dialog__surface,
 .custom-dialog-container .mat-mdc-dialog-surface {
   border-radius: 16px !important;

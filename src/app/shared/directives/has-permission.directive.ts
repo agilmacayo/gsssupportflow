@@ -1,4 +1,12 @@
-import { Directive, Input, OnChanges, TemplateRef, ViewContainerRef, inject } from '@angular/core';
+import {
+  Directive,
+  Input,
+  OnChanges,
+  TemplateRef,
+  ViewContainerRef,
+  effect,
+  inject,
+} from '@angular/core';
 import { PermissionService } from '../../core/services/permission.service';
 
 @Directive({
@@ -12,9 +20,20 @@ export class HasPermissionDirective implements OnChanges {
 
   @Input() hasPermission = '';
 
+  constructor() {
+    effect(() => {
+      this.permissionService.permissions();
+      this.render();
+    });
+  }
+
   ngOnChanges(): void {
+    this.render();
+  }
+
+  private render(): void {
     this.viewContainer.clear();
-    if (this.permissionService.hasPermission(this.hasPermission)) {
+    if (this.hasPermission && this.permissionService.hasPermission(this.hasPermission)) {
       this.viewContainer.createEmbeddedView(this.templateRef);
     }
   }

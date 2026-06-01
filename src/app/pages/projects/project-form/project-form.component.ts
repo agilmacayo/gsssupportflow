@@ -2,13 +2,30 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { CreateProject, UpdateProject } from '../../../core/models/project.models';
+import {
+  CreateProject,
+  ProjectParticipant,
+  ProjectParticipantCandidate,
+  UpdateProject,
+} from '../../../core/models/project.models';
 import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { ProjectService } from '../../../core/services/project.service';
+import { getApiErrorMessage } from '../../../core/utils/api-error-message';
 
 function requiredNonBlank(control: AbstractControl): ValidationErrors | null {
   const value = typeof control.value === 'string' ? control.value.trim() : '';
   return value.length > 0 ? null : { required: true };
+}
+
+function participantRoleLabelEs(roleName: string): string {
+  const role = roleName.trim().toLowerCase();
+  if (role === 'admin' || role === 'administrador') {
+    return 'Administrador';
+  }
+  if (role === 'technician' || role === 'tecnico' || role === 'técnico') {
+    return 'Técnico';
+  }
+  return roleName;
 }
 
 @Component({
@@ -66,6 +83,12 @@ function requiredNonBlank(control: AbstractControl): ValidationErrors | null {
         font-weight: 600;
         color: #1e293b;
       }
+      .form-field .hint {
+        font-size: 0.8125rem;
+        font-weight: 400;
+        color: #64748b;
+        margin: 0;
+      }
       .form-field .req {
         color: #dc2626;
       }
@@ -90,6 +113,56 @@ function requiredNonBlank(control: AbstractControl): ValidationErrors | null {
       .field-error {
         font-size: 0.8125rem;
         color: #b91c1c;
+      }
+      .participants-panel {
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        max-height: 220px;
+        overflow-y: auto;
+        background: #f8fafc;
+      }
+      .participants-empty {
+        padding: 1rem;
+        font-size: 0.875rem;
+        color: #64748b;
+        text-align: center;
+      }
+      .participant-option {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.65rem 0.85rem;
+        cursor: pointer;
+        border-bottom: 1px solid #e2e8f0;
+        background: #fff;
+      }
+      .participant-option:last-child {
+        border-bottom: none;
+      }
+      .participant-option:hover {
+        background: #f1f5f9;
+      }
+      .participant-option input {
+        width: 1rem;
+        height: 1rem;
+        flex-shrink: 0;
+        accent-color: #0061d5;
+        cursor: pointer;
+      }
+      .participant-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        min-width: 0;
+      }
+      .participant-name {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #0f172a;
+      }
+      .participant-meta {
+        font-size: 0.75rem;
+        color: #64748b;
       }
       .form-footer {
         display: flex;
@@ -145,9 +218,14 @@ export class ProjectFormComponent implements OnInit {
   private readonly dialogData = inject<{ id?: number }>(MAT_DIALOG_DATA, { optional: true });
 
   readonly loading = signal(false);
+  readonly loadingCandidates = signal(true);
   readonly isEdit = signal(false);
   readonly validationAlert = signal('');
+  readonly candidates = signal<ProjectParticipantCandidate[]>([]);
+  readonly selectedParticipantIds = signal<number[]>([]);
+
   private projectId: number | null = null;
+  private existingParticipants: ProjectParticipant[] = [];
 
   readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, requiredNonBlank]],
@@ -155,18 +233,52 @@ export class ProjectFormComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.loadCandidates();
+
     const routeId = this.route.snapshot.paramMap.get('id');
     const id = this.dialogData?.id ? String(this.dialogData.id) : routeId;
     if (id) {
       this.isEdit.set(true);
       this.projectId = +id;
-      this.projectService.getById(this.projectId).subscribe((p) =>
-        this.form.patchValue({
-          name: p.name,
-          description: p.description ?? '',
-        }),
-      );
+      this.projectService.getById(this.projectId).subscribe({
+        next: (p) => {
+          this.form.patchValue({
+            name: p.name,
+            description: p.description ?? '',
+          });
+          this.existingParticipants = p.participants ?? [];
+          this.selectedParticipantIds.set(this.existingParticipants.map((x) => x.userId));
+          this.refreshCandidatesList();
+        },
+        error: (err: unknown) => {
+          void this.confirmDialog.error(getApiErrorMessage(err, 'No se pudo cargar el proyecto.'));
+        },
+      });
     }
+  }
+
+  candidateLabel(candidate: ProjectParticipantCandidate): string {
+    const fullName = `${candidate.firstName} ${candidate.lastName}`.trim();
+    return fullName || candidate.username;
+  }
+
+  roleLabel(roleName: string): string {
+    return participantRoleLabelEs(roleName);
+  }
+
+  isParticipantSelected(userId: number): boolean {
+    return this.selectedParticipantIds().includes(userId);
+  }
+
+  onParticipantToggle(userId: number, checked: boolean): void {
+    const current = this.selectedParticipantIds();
+    if (checked) {
+      if (!current.includes(userId)) {
+        this.selectedParticipantIds.set([...current, userId]);
+      }
+      return;
+    }
+    this.selectedParticipantIds.set(current.filter((id) => id !== userId));
   }
 
   submit(): void {
@@ -184,7 +296,8 @@ export class ProjectFormComponent implements OnInit {
       return;
     }
 
-    const dto: CreateProject | UpdateProject = { name, description };
+    const participantUserIds = this.selectedParticipantIds();
+    const dto: CreateProject | UpdateProject = { name, description, participantUserIds };
     this.validationAlert.set('');
     this.loading.set(true);
     const req =
@@ -202,9 +315,9 @@ export class ProjectFormComponent implements OnInit {
           void this.router.navigate(['/app/projects', p.id]);
         }
       },
-      error: (err: Error) => {
+      error: (err: unknown) => {
         this.loading.set(false);
-        this.confirmDialog.error(err.message || 'No se pudo guardar el proyecto.');
+        void this.confirmDialog.error(getApiErrorMessage(err, 'No se pudo guardar el proyecto.'));
       },
     });
   }
@@ -215,5 +328,51 @@ export class ProjectFormComponent implements OnInit {
     } else {
       void this.router.navigate(['/app/projects']);
     }
+  }
+
+  private loadCandidates(): void {
+    this.loadingCandidates.set(true);
+    this.projectService.getParticipantCandidates().subscribe({
+      next: (list) => {
+        this.candidates.set(this.sortCandidates(list));
+        this.refreshCandidatesList();
+        this.loadingCandidates.set(false);
+      },
+      error: () => {
+        this.candidates.set([]);
+        this.refreshCandidatesList();
+        this.loadingCandidates.set(false);
+      },
+    });
+  }
+
+  private refreshCandidatesList(): void {
+    const merged = this.mergeCandidatesWithExisting(this.candidates(), this.existingParticipants);
+    this.candidates.set(merged);
+  }
+
+  private mergeCandidatesWithExisting(
+    candidates: ProjectParticipantCandidate[],
+    existing: ProjectParticipant[],
+  ): ProjectParticipantCandidate[] {
+    const byId = new Map(candidates.map((c) => [c.id, c]));
+    for (const participant of existing) {
+      if (!byId.has(participant.userId)) {
+        byId.set(participant.userId, {
+          id: participant.userId,
+          firstName: '',
+          lastName: '',
+          username: participant.userName,
+          roleName: participant.roleName,
+        });
+      }
+    }
+    return this.sortCandidates([...byId.values()]);
+  }
+
+  private sortCandidates(list: ProjectParticipantCandidate[]): ProjectParticipantCandidate[] {
+    return [...list].sort((a, b) =>
+      this.candidateLabel(a).localeCompare(this.candidateLabel(b), 'es', { sensitivity: 'base' }),
+    );
   }
 }

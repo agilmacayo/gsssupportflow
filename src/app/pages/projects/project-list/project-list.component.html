@@ -1,18 +1,21 @@
 <div class="page-content">
-  <app-page-header title="Proyectos" subtitle="Gestiona y organiza todos los proyectos de la empresa." />
+  <app-page-header title="Proyectos" [subtitle]="pageSubtitle()" />
   @if (loading()) { <p class="loading-text">Cargando proyectos...</p> } @else {
     <app-data-table
       [data]="items()"
       [columns]="columns"
       exportFileName="projects"
-      createLabel="Nuevo proyecto"
+      [createLabel]="canCreateProject() ? 'Nuevo proyecto' : ''"
       [showActions]="true"
-      [canDelete]="neverDelete"
+      [rowClickable]="true"
+      [canDelete]="canDeleteProject.bind(this)"
       (createItem)="openProjectModal()"
       (editItem)="openProjectModal($any($event).id)"
+      (deleteItem)="deleteProject($any($event))"
       [canEdit]="canEditProject.bind(this)"
       [canView]="canViewProject.bind(this)"
       (viewItem)="openProjectBoard($event)"
+      (rowSelect)="openProjectBoard($event)"
     />
   }
 </div>

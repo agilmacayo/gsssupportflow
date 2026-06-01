@@ -75,11 +75,22 @@
 .actions-header {
   text-align: center;
   min-width: 120px;
+
+  &--no-label {
+    min-width: 7.5rem;
+    padding-inline: 0.35rem;
+  }
 }
 
 .actions-cell {
   text-align: center;
   vertical-align: middle;
+}
+
+.table-row-action-btn {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
 }
 
 .row-actions {

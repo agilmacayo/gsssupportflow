@@ -26,9 +26,36 @@
         <span class="field-error">La descripción es obligatoria.</span>
       }
     </div>
+    <div class="form-field">
+      <label>Participantes</label>
+      <p class="hint">Solo técnicos y administradores. Los técnicos solo verán los proyectos en los que participen.</p>
+      <div class="participants-panel" role="group" aria-label="Participantes del proyecto">
+        @if (loadingCandidates()) {
+          <div class="participants-empty">Cargando participantes...</div>
+        } @else if (!candidates().length) {
+          <div class="participants-empty">No hay usuarios disponibles para asignar.</div>
+        } @else {
+          @for (candidate of candidates(); track candidate.id) {
+            <label class="participant-option">
+              <input
+                type="checkbox"
+                [checked]="isParticipantSelected(candidate.id)"
+                (change)="onParticipantToggle(candidate.id, $any($event.target).checked)"
+              />
+              <span class="participant-info">
+                <span class="participant-name">{{ candidateLabel(candidate) }}</span>
+                <span class="participant-meta">
+                  {{ candidate.username }} · {{ roleLabel(candidate.roleName) }}
+                </span>
+              </span>
+            </label>
+          }
+        }
+      </div>
+    </div>
     <div class="form-footer">
       <button type="button" class="btn-cancel" (click)="closeForm()" [disabled]="loading()">Cancelar</button>
-      <button type="submit" class="btn-save" [disabled]="loading()">
+      <button type="submit" class="btn-save" [disabled]="loading() || loadingCandidates()">
         {{ loading() ? 'Guardando...' : 'Guardar proyecto' }}
       </button>
     </div>

@@ -1,0 +1,319 @@
+$field-row-height: 5.9rem;
+$field-label-height: 1.25rem;
+$field-control-height: 2.75rem;
+$field-hint-height: 1rem;
+$field-row-gap: 1.25rem;
+
+.loading-text {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.9375rem;
+}
+
+.my-account-page {
+  max-width: 1280px;
+}
+
+.account-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.5rem;
+  align-items: stretch;
+  justify-content: start;
+}
+
+@media (max-width: 991px) {
+  .account-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.account-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 520px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.panel-header {
+  flex-shrink: 0;
+  min-height: 4.75rem;
+  padding: 1.25rem 1.5rem 1rem;
+  border-bottom: 1px solid #e2e8f0;
+  background: linear-gradient(180deg, #f8fafc 0%, #fff 100%);
+  box-sizing: border-box;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: #0a2d6e;
+  line-height: 1.3;
+}
+
+.panel-subtitle {
+  margin: 0.35rem 0 0;
+  font-size: 0.8125rem;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.panel-form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 1.5rem;
+}
+
+.panel-form-body {
+  flex: 1;
+  padding: 1.25rem 0 0.75rem;
+  min-height: 0;
+}
+
+.panel-footer {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 1rem 0 1.35rem;
+  margin-top: auto;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* Rejillas sincronizadas: 3 filas con la misma altura en ambos paneles */
+.form-grid--profile,
+.form-grid--password {
+  display: grid;
+  grid-template-rows: repeat(3, $field-row-height);
+  row-gap: $field-row-gap;
+  column-gap: 1.25rem;
+  align-items: start;
+}
+
+.form-grid--profile {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.form-grid--password {
+  grid-template-columns: 1fr;
+}
+
+.account-panel--password {
+  width: max-content;
+  max-width: 100%;
+  min-width: min(100%, 20.5rem);
+}
+
+.password-fields-wrap {
+  width: 20.5rem;
+  max-width: 100%;
+}
+
+@media (max-width: 991px) {
+  .account-panel {
+    min-height: 0;
+  }
+
+  .account-panel--password {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .password-fields-wrap {
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .form-grid--profile {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    row-gap: 1rem;
+  }
+
+  .form-grid--password {
+    grid-template-rows: none;
+    row-gap: 1rem;
+  }
+
+  .form-field {
+    min-height: auto;
+  }
+}
+
+.form-field {
+  display: grid;
+  grid-template-rows: $field-label-height $field-control-height $field-hint-height;
+  gap: 0.45rem 0;
+  min-height: $field-row-height;
+  margin: 0;
+}
+
+.form-field label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1e293b;
+  line-height: $field-label-height;
+  min-height: $field-label-height;
+  align-self: end;
+}
+
+.form-field .req {
+  color: #dc2626;
+}
+
+.field-control {
+  min-height: $field-control-height;
+  display: flex;
+  align-items: center;
+}
+
+.form-field input {
+  width: 100%;
+  box-sizing: border-box;
+  height: $field-control-height;
+  padding: 0 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-family: inherit;
+  background: #fff;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.form-field input:read-only,
+.form-field input:disabled {
+  background: #f8fafc;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.form-field input:focus {
+  outline: none;
+  border-color: #0061d5;
+  box-shadow: 0 0 0 3px rgba(0, 97, 213, 0.1);
+}
+
+.field-error {
+  color: #b91c1c;
+  font-size: 0.8125rem;
+  line-height: $field-hint-height;
+  min-height: $field-hint-height;
+  align-self: start;
+}
+
+.field-hint {
+  color: #64748b;
+  font-size: 0.8125rem;
+  line-height: $field-hint-height;
+  min-height: $field-hint-height;
+  align-self: start;
+}
+
+.field-hint--empty {
+  visibility: hidden;
+  user-select: none;
+}
+
+.alert-error {
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.86rem;
+}
+
+.btn-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 11.5rem;
+  height: 2.5rem;
+  background: #0061d5;
+  border: none;
+  color: #fff;
+  padding: 0 1.35rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: #0052b4;
+  }
+}
+
+.btn-save:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: $field-control-height;
+}
+
+.password-wrap .field-icon {
+  position: absolute;
+  left: 0.85rem;
+  color: #94a3b8;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.password-wrap input {
+  width: 100%;
+  height: $field-control-height;
+  padding-left: 2.5rem;
+  padding-right: 2.5rem;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 0.55rem;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0.35rem;
+  border-radius: 8px;
+  z-index: 1;
+
+  &:hover {
+    color: #0061d5;
+    background: rgba(0, 97, 213, 0.06);
+  }
+}

@@ -11,9 +11,21 @@ export interface UserSummary {
   id: number;
   username: string;
   email: string;
+  firstName?: string;
+  lastName?: string;
+  phone?: string;
+  emailConfirmed?: boolean;
   fullName: string;
+  roleId?: number;
   roleName: string;
   isMasterAdmin: boolean;
+  permissions?: string[];
+}
+
+export interface ChangeMyPasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
 }
 
 export interface LoginResponse {

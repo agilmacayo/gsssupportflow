@@ -1,0 +1,39 @@
+<div class="emoji-picker-root" (click)="$event.stopPropagation()">
+  <button
+    type="button"
+    class="emoji-trigger"
+    [disabled]="disabled()"
+    [attr.aria-expanded]="open()"
+    aria-label="Insertar emoji"
+    title="Insertar emoji"
+    (click)="toggle($event)"
+  >
+    <span aria-hidden="true">😊</span>
+  </button>
+
+  @if (open()) {
+    <div class="emoji-panel" role="dialog" aria-label="Selector de emojis">
+      @if (recentEmojis().length) {
+        <div class="emoji-section">
+          <span class="emoji-section-label">Recientes</span>
+          <div class="emoji-grid">
+            @for (emoji of recentEmojis(); track emoji) {
+              <button type="button" class="emoji-btn" (click)="pick(emoji, $event)">{{ emoji }}</button>
+            }
+          </div>
+        </div>
+      }
+
+      @for (cat of categories; track cat.label) {
+        <div class="emoji-section">
+          <span class="emoji-section-label">{{ cat.label }}</span>
+          <div class="emoji-grid">
+            @for (emoji of cat.emojis; track emoji) {
+              <button type="button" class="emoji-btn" (click)="pick(emoji, $event)">{{ emoji }}</button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

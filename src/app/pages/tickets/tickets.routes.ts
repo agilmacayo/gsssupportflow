@@ -1,18 +1,26 @@
 import { Routes } from '@angular/router';
 import { permissionGuard } from '../../core/guards/permission.guard';
+import { ticketEditGuard } from '../../core/guards/ticket-edit.guard';
+import { ticketRefGuard } from '../../core/guards/ticket-ref.guard';
 
 export default [
   {
     path: '',
     loadComponent: () => import('./ticket-list/ticket-list.component').then((m) => m.TicketListComponent),
     canActivate: [permissionGuard],
-    data: { permissions: ['Tickets.View'] },
+    data: { permissions: ['Tickets.ViewAll'] },
   },
   {
     path: 'my',
     loadComponent: () => import('./ticket-my/ticket-my.component').then((m) => m.TicketMyComponent),
     canActivate: [permissionGuard],
-    data: { permissions: ['Tickets.View'] },
+    data: { permissions: ['Tickets.View'], listMode: 'active' },
+  },
+  {
+    path: 'history',
+    loadComponent: () => import('./ticket-my/ticket-my.component').then((m) => m.TicketMyComponent),
+    canActivate: [permissionGuard],
+    data: { permissions: ['Tickets.View'], listMode: 'history' },
   },
   {
     path: 'take-cases',
@@ -29,15 +37,17 @@ export default [
     data: { permissions: ['Tickets.Create'] },
   },
   {
-    path: ':id/edit',
-    loadComponent: () => import('./ticket-form/ticket-form.component').then((m) => m.TicketFormComponent),
-    canActivate: [permissionGuard],
-    data: { permissions: ['Tickets.Edit'] },
+    path: ':ticketRef/edit',
+    loadComponent: () =>
+      import('./ticket-edit-launcher/ticket-edit-launcher.component').then(
+        (m) => m.TicketEditLauncherComponent,
+      ),
+    canActivate: [ticketRefGuard, ticketEditGuard],
   },
   {
-    path: ':id',
+    path: ':ticketRef',
     loadComponent: () => import('./ticket-detail/ticket-detail.component').then((m) => m.TicketDetailComponent),
-    canActivate: [permissionGuard],
-    data: { permissions: ['Tickets.View'] },
+    canActivate: [ticketRefGuard, permissionGuard],
+    data: { permissions: ['Tickets.View', 'Tickets.Comment'] },
   },
 ] satisfies Routes;

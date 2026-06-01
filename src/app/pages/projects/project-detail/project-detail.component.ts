@@ -7,24 +7,39 @@ import {
   transferArrayItem,
 } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { forkJoin } from 'rxjs';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { SecureApiImageComponent } from '../../../shared/components/secure-api-image/secure-api-image.component';
 import { BoardColumn, ProjectDetail, TaskItem } from '../../../core/models/project.models';
 import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
+import { PermissionService } from '../../../core/services/permission.service';
 import { ProjectService } from '../../../core/services/project.service';
+import { SessionService } from '../../../core/auth/session.service';
 import {
   boardColumnLabelEs,
+  boardColumnToneClass,
   formatDateEs,
+  isCompletedBoardColumn,
+  ticketPriorityBadgeClass,
   ticketPriorityLabelEs,
 } from '../../../shared/utils/display-labels';
 import { ProjectTaskDetailComponent } from '../project-task-detail/project-task-detail.component';
 import { ProjectTaskFormComponent } from '../project-task-form/project-task-form.component';
+import { getApiErrorMessage } from '../../../core/utils/api-error-message';
+import { mergeTasksIntoColumns } from '../../../shared/utils/project-normalize.util';
+import {
+  canManageProjectTasks,
+  canMoveProjectTasks,
+  canParticipateInProjectTasks,
+} from '../../../shared/utils/project-task-access.util';
+import { plainTextPreview } from '../../../shared/validators/form.validators';
 
 @Component({
   selector: 'app-project-detail',
   standalone: true,
-  imports: [DragDropModule, PageHeaderComponent, RouterLink, MatDialogModule],
+  imports: [DragDropModule, PageHeaderComponent, RouterLink, MatDialogModule, SecureApiImageComponent],
   templateUrl: './project-detail.component.html',
   styleUrl: './project-detail.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,6 +47,8 @@ import { ProjectTaskFormComponent } from '../project-task-form/project-task-form
 export class ProjectDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly projectService = inject(ProjectService);
+  private readonly permissionService = inject(PermissionService);
+  private readonly sessionService = inject(SessionService);
   private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly dialog = inject(MatDialog);
 
@@ -44,38 +61,28 @@ export class ProjectDetailComponent implements OnInit {
 
   readonly columnLabel = boardColumnLabelEs;
 
+  readonly canManageTasks = () => canManageProjectTasks(this.permissionService, this.sessionService);
+
+  readonly canMoveTasks = () => canMoveProjectTasks(this.permissionService, this.sessionService);
+
+  readonly canParticipateInTasks = () =>
+    canParticipateInProjectTasks(this.permissionService, this.sessionService);
+
   ngOnInit(): void {
     this.projectId = +this.route.snapshot.paramMap.get('id')!;
     this.load();
   }
 
   columnTone(name: string): string {
-    const n = name.toLowerCase();
-    if (n.includes('pending') || n.includes('pendiente') || n.includes('iniciar') || n.includes('backlog')) {
-      return 'tone-pending';
-    }
-    if (n.includes('develop') || n.includes('desarrollo') || n.includes('progreso')) return 'tone-progress';
-    if (n.includes('desarrollad') || n.includes('hecho')) return 'tone-developed';
-    if (n.includes('review') || n.includes('revis')) return 'tone-review';
-    if (n.includes('complet') || n.includes('done') || n.includes('finish') || n.includes('final') || n.includes('cerrad')) {
-      return 'tone-done';
-    }
-    return 'tone-default';
+    return boardColumnToneClass(name);
   }
 
   taskPriorityClass(task: TaskItem): string {
-    if (!task.ticketPriorityId) return 'badge-medium';
-    if (task.ticketPriorityId <= 1) return 'badge-high';
-    if (task.ticketPriorityId >= 3) return 'badge-low';
-    return 'badge-medium';
+    return ticketPriorityBadgeClass(task.ticketPriorityName);
   }
 
   taskPriorityLabel(task: TaskItem): string {
-    if (task.ticketPriorityName) return ticketPriorityLabelEs(task.ticketPriorityName);
-    if (!task.ticketPriorityId) return 'Media';
-    if (task.ticketPriorityId <= 1) return 'Alta';
-    if (task.ticketPriorityId >= 3) return 'Baja';
-    return 'Media';
+    return ticketPriorityLabelEs(task.ticketPriorityName);
   }
 
   formatDue(date?: string): string {
@@ -116,6 +123,20 @@ export class ProjectDetailComponent implements OnInit {
 
   /** Solo la primera columna del flujo (Pendiente) permite crear tareas. */
   canAddTask(col: BoardColumn): boolean {
+    return this.isPendingColumn(col);
+  }
+
+  /** Editar/eliminar tareas solo en Pendiente. */
+  canModifyTaskInColumn(col: BoardColumn): boolean {
+    return this.canManageTasks() && this.isPendingColumn(col);
+  }
+
+  isTaskInPendingColumn(task: TaskItem): boolean {
+    const cols = this.columns();
+    return cols.length > 0 && task.boardColumnId === cols[0].id;
+  }
+
+  private isPendingColumn(col: BoardColumn): boolean {
     const cols = this.columns();
     return cols.length > 0 && cols[0].id === col.id;
   }
@@ -124,6 +145,17 @@ export class ProjectDetailComponent implements OnInit {
     return (drag, drop) => {
       const sourceId = drag.dropContainer.id;
       const targetId = drop.id;
+      if (this.isTechnicianMoveRestricted()) {
+        if (isCompletedBoardColumn(targetCol.name)) {
+          return false;
+        }
+        if (sourceId === targetId) {
+          const sourceCol = this.columns().find((c) => `col-${c.id}` === sourceId);
+          if (sourceCol && isCompletedBoardColumn(sourceCol.name)) {
+            return false;
+          }
+        }
+      }
       if (sourceId === targetId) {
         return true;
       }
@@ -131,16 +163,20 @@ export class ProjectDetailComponent implements OnInit {
     };
   }
 
+  private isTechnicianMoveRestricted(): boolean {
+    return this.sessionService.isTechnician() && !this.sessionService.isMasterAdmin();
+  }
+
   reload(): void {
     this.load();
   }
 
   openAddTask(col: BoardColumn): void {
-    if (!this.canAddTask(col)) {
+    if (!this.canAddTask(col) || !this.canManageTasks()) {
       return;
     }
     const dialogRef = this.dialog.open(ProjectTaskFormComponent, {
-      width: '520px',
+      width: '860px',
       maxWidth: '95vw',
       panelClass: 'custom-dialog-container',
       autoFocus: false,
@@ -148,6 +184,7 @@ export class ProjectDetailComponent implements OnInit {
         projectId: this.projectId,
         boardColumnId: col.id,
         columnName: boardColumnLabelEs(col.name),
+        participants: this.project()?.participants,
       },
     });
     dialogRef.afterClosed().subscribe((task) => {
@@ -155,21 +192,104 @@ export class ProjectDetailComponent implements OnInit {
     });
   }
 
+  onEditTask(event: Event, task: TaskItem, col: BoardColumn): void {
+    event.stopPropagation();
+    event.preventDefault();
+    if (!this.canModifyTaskInColumn(col)) {
+      return;
+    }
+    const dialogRef = this.dialog.open(ProjectTaskFormComponent, {
+      width: '860px',
+      maxWidth: '95vw',
+      panelClass: 'custom-dialog-container',
+      autoFocus: false,
+      data: {
+        projectId: this.projectId,
+        boardColumnId: task.boardColumnId,
+        columnName: boardColumnLabelEs(col.name),
+        taskId: task.id,
+        participants: this.project()?.participants,
+      },
+    });
+    dialogRef.afterClosed().subscribe((updated) => {
+      if (updated) {
+        this.reload();
+      }
+    });
+  }
+
+  taskDescriptionPreview(description?: string): string | null {
+    const preview = plainTextPreview(description, 120);
+    return preview || null;
+  }
+
   onTaskCardClick(task: TaskItem, columnName: string): void {
     if (this.dragging()) return;
     this.openTaskDetail(task, columnName);
   }
 
+  async onDeleteTask(event: Event, task: TaskItem, col: BoardColumn): Promise<void> {
+    event.stopPropagation();
+    event.preventDefault();
+    if (!this.canModifyTaskInColumn(col)) {
+      return;
+    }
+    const ok = await this.confirmDialog.confirm(
+      'Eliminar tarea',
+      `¿Confirma que desea eliminar la tarea "${task.title}"?`,
+    );
+    if (!ok) {
+      return;
+    }
+    this.projectService.deleteTask(task.id).subscribe({
+      next: () => {
+        void this.confirmDialog.success('Tarea eliminada');
+        this.reload();
+      },
+      error: (err: Error) =>
+        void this.confirmDialog.error(err.message || 'No se pudo eliminar la tarea'),
+    });
+  }
+
   openTaskDetail(task: TaskItem, columnName: string): void {
-    this.dialog.open(ProjectTaskDetailComponent, {
-      width: '640px',
-      maxWidth: '95vw',
+    const ref = this.dialog.open(ProjectTaskDetailComponent, {
+      width: '960px',
+      maxWidth: '96vw',
+      maxHeight: '92vh',
       panelClass: 'custom-dialog-container',
-      data: { task, columnName: boardColumnLabelEs(columnName) },
+      data: {
+        taskId: task.id,
+        projectId: this.projectId,
+        boardColumnId: task.boardColumnId,
+        columnName: boardColumnLabelEs(columnName),
+        canManageTask: this.canManageTasks() && this.isTaskInPendingColumn(task),
+        canComment: this.canParticipateInTasks(),
+        onTaskUpdated: (updated: TaskItem) => this.patchTaskOnBoard(updated),
+      },
+    });
+    ref.afterClosed().subscribe((changed) => {
+      if (changed) {
+        this.reload();
+      }
     });
   }
 
   drop(event: CdkDragDrop<TaskItem[]>): void {
+    if (!this.canMoveTasks()) {
+      return;
+    }
+    if (
+      event.previousContainer !== event.container &&
+      this.isTechnicianMoveRestricted()
+    ) {
+      const targetCol = this.columns().find((c) => `col-${c.id}` === event.container.id);
+      if (targetCol && isCompletedBoardColumn(targetCol.name)) {
+        void this.confirmDialog.error(
+          'Como técnico, solo puede mover la tarea hasta la columna Revisión.',
+        );
+        return;
+      }
+    }
     if (
       event.previousContainer !== event.container &&
       !this.isAdjacentColumnDrop(event.previousContainer.id, event.container.id)
@@ -186,7 +306,7 @@ export class ProjectDetailComponent implements OnInit {
       const col = cols.find((c) => `col-${c.id}` === event.container.id);
       if (col) {
         col.tasks = [...event.container.data];
-        col.tasks.forEach((t, i) => (t.sortOrder = i));
+        col.tasks.forEach((t, i) => (t.sortOrder = i + 1));
         const task = col.tasks[event.currentIndex];
         if (task) this.persistMove(task, col.id, event.currentIndex);
       }
@@ -209,39 +329,76 @@ export class ProjectDetailComponent implements OnInit {
     this.columns.set(cols);
   }
 
+  private patchTaskOnBoard(updated: TaskItem): void {
+    const cols = this.columns().map((col) => ({
+      ...col,
+      tasks: col.tasks.map((t) =>
+        t.id === updated.id
+          ? {
+              ...t,
+              subTasks: updated.subTasks.map((s) => ({ ...s })),
+              commentCount: updated.commentCount ?? t.commentCount,
+              ticketPriorityId: updated.ticketPriorityId ?? t.ticketPriorityId,
+              ticketPriorityName: updated.ticketPriorityName ?? t.ticketPriorityName,
+            }
+          : t,
+      ),
+    }));
+    this.columns.set(cols);
+  }
+
   private load(): void {
     this.loading.set(true);
-    this.projectService.getById(this.projectId).subscribe({
-      next: (p) => {
-        this.project.set(p);
-        this.columns.set([...p.columns].sort((a, b) => a.sortOrder - b.sortOrder));
+    forkJoin({
+      project: this.projectService.getById(this.projectId),
+      tasks: this.projectService.getTasksByProject(this.projectId),
+    }).subscribe({
+      next: ({ project, tasks }) => {
+        this.project.set(project);
+        this.columns.set(mergeTasksIntoColumns(project.columns, tasks));
         this.loading.set(false);
       },
-      error: () => this.loading.set(false),
+      error: (err: unknown) => {
+        this.loading.set(false);
+        this.project.set(null);
+        this.columns.set([]);
+        void this.confirmDialog.error(
+          getApiErrorMessage(err, 'No se pudo cargar el proyecto. Verifique permisos y conexión con el servidor.'),
+        );
+      },
     });
   }
 
-  private persistMove(task: TaskItem, boardColumnId: number, sortOrder: number): void {
-    this.projectService.moveTask(task.id, { boardColumnId, sortOrder }).subscribe({
-      error: (err: Error) => void this.confirmDialog.error(err.message || 'No se pudo mover la tarea'),
-    });
+  /** Índice de posición en columna (0-based); la API espera sortOrder desde 1. */
+  private persistMove(task: TaskItem, boardColumnId: number, positionIndex: number): void {
+    this.projectService
+      .moveTask(task.id, { boardColumnId, sortOrder: positionIndex + 1 })
+      .subscribe({
+        error: (err: unknown) => {
+          void this.confirmDialog.error(getApiErrorMessage(err, 'No se pudo mover la tarea'));
+          this.reload();
+        },
+      });
   }
 
   private isAdjacentColumnDrop(sourceListId: string, targetListId: string): boolean {
-    const sourceIndex = this.columnIndexByListId(sourceListId);
-    const targetIndex = this.columnIndexByListId(targetListId);
-    if (sourceIndex < 0 || targetIndex < 0) {
+    const sourceCol = this.columnByListId(sourceListId);
+    const targetCol = this.columnByListId(targetListId);
+    if (!sourceCol || !targetCol) {
       return false;
     }
-    return Math.abs(sourceIndex - targetIndex) === 1;
+    if (sourceCol.id === targetCol.id) {
+      return true;
+    }
+    return Math.abs(targetCol.sortOrder - sourceCol.sortOrder) <= 1;
   }
 
-  private columnIndexByListId(listId: string): number {
+  private columnByListId(listId: string): BoardColumn | undefined {
     const match = listId.match(/^col-(\d+)$/);
     if (!match) {
-      return -1;
+      return undefined;
     }
     const columnId = Number(match[1]);
-    return this.columns().findIndex((c) => c.id === columnId);
+    return this.columns().find((c) => c.id === columnId);
   }
 }

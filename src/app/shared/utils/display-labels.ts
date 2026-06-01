@@ -207,6 +207,7 @@ export function boardColumnLabelEs(name: string): string {
   const n = name.trim().toLowerCase();
   const exact: Record<string, string> = {
     pending: 'Pendiente',
+    analysis: 'En Análisis',
     development: 'En desarrollo',
     'in development': 'En desarrollo',
     review: 'Revisión',
@@ -219,12 +220,51 @@ export function boardColumnLabelEs(name: string): string {
     return exact[n];
   }
   if (n.includes('pending') || n.includes('pendiente')) return 'Pendiente';
+  if (n.includes('analysis') || n.includes('análisis') || n.includes('analisis')) return 'En Análisis';
   if (n.includes('develop') || n.includes('desarrollo')) return 'En desarrollo';
   if (n.includes('review') || n.includes('revis')) return 'Revisión';
   if (n.includes('complet') || n.includes('done') || n.includes('finish') || n.includes('final')) {
     return 'Completado';
   }
   return name;
+}
+
+/** Columna final del flujo (Completado); los técnicos no pueden mover tareas aquí. */
+export function isCompletedBoardColumn(name: string): boolean {
+  const n = name.trim().toLowerCase();
+  if (n === 'completed' || n === 'done' || n === 'finished') {
+    return true;
+  }
+  return (
+    (n.includes('complet') && !n.includes('incomplet')) ||
+    n.includes('done') ||
+    n.includes('finish') ||
+    n.includes('finaliz')
+  );
+}
+
+/** Clase CSS del encabezado Kanban según nombre de columna del API. */
+export function boardColumnToneClass(name: string): string {
+  const n = name.trim().toLowerCase();
+  if (n.includes('pending') || n.includes('pendiente') || n.includes('iniciar') || n.includes('backlog')) {
+    return 'tone-pending';
+  }
+  if (n.includes('analysis') || n.includes('análisis') || n.includes('analisis')) {
+    return 'tone-analysis';
+  }
+  if (n.includes('develop') || n.includes('desarrollo') || n.includes('progreso')) {
+    return 'tone-progress';
+  }
+  if (n.includes('desarrollad') || n.includes('hecho')) {
+    return 'tone-developed';
+  }
+  if (n.includes('review') || n.includes('revis')) {
+    return 'tone-review';
+  }
+  if (n.includes('complet') || n.includes('done') || n.includes('finish') || n.includes('final') || n.includes('cerrad')) {
+    return 'tone-done';
+  }
+  return 'tone-default';
 }
 
 export function roleNameLabelEs(name: string | null | undefined): string {

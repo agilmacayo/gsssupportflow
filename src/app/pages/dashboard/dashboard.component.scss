@@ -30,7 +30,14 @@
 
   .chart-body {
     min-height: 260px;
+    height: 260px;
     position: relative;
+
+    canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
   }
 
   .doughnut-wrap {

@@ -5,6 +5,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { saveAs } from 'file-saver';
+import { DateInputComponent } from '../../../shared/components/date-input/date-input.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { ReportType } from '../../../core/models/enums';
 import { reportTypeOptions } from '../../../shared/utils/display-labels';
@@ -21,8 +22,10 @@ import { ReportService } from '../../../core/services/report.service';
     MatSelectModule,
     MatButtonModule,
     PageHeaderComponent,
+    DateInputComponent,
   ],
   templateUrl: './reports-page.component.html',
+  styleUrl: './reports-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReportsPageComponent {

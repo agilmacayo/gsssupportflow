@@ -52,6 +52,17 @@
           }
         </th>
       }
+      @if (hasRowActionColumn) {
+        <th
+          class="table-header-cell actions-header"
+          [class.actions-header--no-label]="!rowActionHeader"
+          [attr.aria-label]="rowActionHeader || 'Acción de fila'"
+        >
+          @if (rowActionHeader) {
+            {{ rowActionHeader }}
+          }
+        </th>
+      }
       @if (showActions) {
         <th class="table-header-cell actions-header">Acciones</th>
       }
@@ -105,6 +116,18 @@
             aria-label="Ver detalle"
             (click)="viewDetail.emit(row)"
           ></button>
+        </td>
+      }
+      @if (hasRowActionColumn) {
+        <td class="actions-cell" (click)="$event.stopPropagation()">
+          <button
+            type="button"
+            class="btn-primary-gss table-row-action-btn"
+            [disabled]="rowActionDisabled(row)"
+            (click)="rowAction.emit(row)"
+          >
+            {{ rowActionText(row) }}
+          </button>
         </td>
       }
       @if (showActions) {

@@ -17,7 +17,17 @@ export class PermissionService {
     if (this.sessionService.isMasterAdmin()) {
       return true;
     }
-    return this.permissions().includes(key);
+    const target = this.normalizeKey(key);
+    return this.permissions().some((p) => this.normalizeKey(p) === target);
+  }
+
+  private normalizeKey(key: string): string {
+    return key.trim().toLowerCase();
+  }
+
+  setPermissions(keys: string[]): void {
+    this.permissions.set(keys);
+    this.ngxPermissions.loadPermissions(keys);
   }
 
   loadForRole(roleId: number): Observable<void> {
@@ -25,8 +35,7 @@ export class PermissionService {
       this.api.unwrap$(),
       tap((items) => {
         const keys = items.map((p) => `${p.moduleCode}.${p.actionCode}`);
-        this.permissions.set(keys);
-        this.ngxPermissions.loadPermissions(keys);
+        this.setPermissions(keys);
       }),
       map(() => void 0),
     );

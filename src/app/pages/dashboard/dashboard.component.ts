@@ -1,10 +1,10 @@
 import {
-  AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   ElementRef,
   OnDestroy,
   computed,
+  effect,
   inject,
   signal,
   viewChild,
@@ -37,10 +37,11 @@ interface KpiCard {
   styleUrl: './dashboard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DashboardComponent implements AfterViewInit, OnDestroy {
+export class DashboardComponent implements OnDestroy {
   private readonly dashboardService = inject(DashboardService);
 
   readonly tickets = signal<TicketDashboard | null>(null);
+  private readonly chartTickets = signal<TicketDashboard | null>(null);
   readonly inventory = signal<InventoryDashboard | null>(null);
   readonly projects = signal<ProjectDashboard | null>(null);
   readonly loading = signal(true);
@@ -86,7 +87,17 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
   private readonly priorityCanvas = viewChild<ElementRef<HTMLCanvasElement>>('priorityChart');
   private charts: Chart[] = [];
 
-  ngAfterViewInit(): void {
+  constructor() {
+    effect(() => {
+      const data = this.chartTickets();
+      const statusEl = this.statusCanvas();
+      const priorityEl = this.priorityCanvas();
+      if (!data || !statusEl || !priorityEl || this.loading()) {
+        return;
+      }
+      this.renderTicketCharts(data);
+    });
+
     this.load();
   }
 
@@ -108,7 +119,7 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
       next: (data) => {
         this.tickets.set(data);
         this.loading.set(false);
-        setTimeout(() => this.renderTicketCharts(data));
+        this.chartTickets.set(data);
       },
       error: () => this.loading.set(false),
     });

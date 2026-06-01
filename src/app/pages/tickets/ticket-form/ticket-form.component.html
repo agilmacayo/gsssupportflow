@@ -9,6 +9,9 @@
   />
 }
 
+@if (modalMode() && loadingTicket()) {
+  <p class="loading-text">Cargando ticket...</p>
+} @else {
 <form
   [class.ticket-form-card]="!modalMode()"
   [class.ticket-form-modal]="modalMode()"
@@ -19,7 +22,10 @@
     <div class="form-alert" role="alert">{{ validationAlert() }}</div>
   }
 
-  <div class="form-row-double">
+  <div
+    class="form-row-double"
+    [class.form-row-double--single]="sessionService.isEndUser() && !isEdit()"
+  >
     <div class="form-field">
       <label>Tipo de solicitud <span class="req">*</span></label>
       <app-catalog-select
@@ -32,18 +38,20 @@
         <small class="field-error">Seleccione un tipo de solicitud.</small>
       }
     </div>
-    <div class="form-field">
-      <label>Prioridad <span class="req">*</span></label>
-      <app-catalog-select
-        formControlName="ticketPriorityId"
-        resource="ticket-priorities"
-        placeholder="Seleccione prioridad"
-        [autoSelectFirst]="!isEdit()"
-      />
-      @if (form.controls.ticketPriorityId.touched && form.controls.ticketPriorityId.errors?.['catalogRequired']) {
-        <small class="field-error">Seleccione una prioridad.</small>
-      }
-    </div>
+    @if (!sessionService.isEndUser() || isEdit()) {
+      <div class="form-field">
+        <label>Prioridad <span class="req">*</span></label>
+        <app-catalog-select
+          formControlName="ticketPriorityId"
+          resource="ticket-priorities"
+          placeholder="Seleccione prioridad"
+          [autoSelectFirst]="!isEdit()"
+        />
+        @if (form.controls.ticketPriorityId.touched && form.controls.ticketPriorityId.errors?.['catalogRequired']) {
+          <small class="field-error">Seleccione una prioridad.</small>
+        }
+      </div>
+    }
   </div>
 
   <div class="form-field">
@@ -51,9 +59,12 @@
     <input
       id="title"
       type="text"
+      class="title-uppercase"
       formControlName="title"
       [attr.maxlength]="titleMax"
       placeholder="Describa brevemente el problema"
+      spellcheck="false"
+      autocomplete="off"
     />
     @if (form.controls.title.touched && form.controls.title.errors?.['required']) {
       <small class="field-error">El título es obligatorio.</small>
@@ -63,9 +74,16 @@
   <div class="form-split">
     <div class="form-field editor-field">
       <label>Descripción <span class="req">*</span></label>
-      <div class="editor-box">
+      <div class="editor-box" #editorHost lang="es">
         <ngx-editor-menu [editor]="editor" [toolbar]="toolbar" />
-        <ngx-editor [editor]="editor" formControlName="description" />
+        <ngx-editor
+          [editor]="editor"
+          formControlName="description"
+          (focusIn)="onDescriptionFocus()"
+        />
+      </div>
+      <div class="editor-tools">
+        <app-emoji-picker [disabled]="loading()" (emojiPick)="onDescriptionEmoji($event)" />
       </div>
       @if (form.controls.description.touched && form.controls.description.errors?.['required']) {
         <small class="field-error">La descripción es obligatoria.</small>
@@ -80,15 +98,20 @@
   </div>
 
   <div class="form-footer">
-    <label class="email-copy">
-      <input type="checkbox" formControlName="sendEmailCopy" />
-      <span>Enviar copia a mi correo electrónico</span>
-    </label>
     <div class="form-actions">
       <button type="button" class="btn-outline-gss" (click)="cancel()">Cancelar</button>
       <button type="submit" class="btn-primary-gss" [disabled]="loading()">
-        {{ loading() ? 'Enviando...' : isEdit() ? 'Guardar cambios' : 'Enviar Ticket' }}
+        {{
+          loading()
+            ? isEdit()
+              ? 'Guardando...'
+              : 'Creando...'
+            : isEdit()
+              ? 'Guardar cambios'
+              : 'Crear Ticket'
+        }}
       </button>
     </div>
   </div>
 </form>
+}

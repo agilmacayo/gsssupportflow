@@ -15,23 +15,58 @@
     </nav>
   </div>
 
-  <div class="search-wrap">
-    <svg lucideSearch [size]="18" />
-    <input type="search" placeholder="Buscar en el sistema..." [(ngModel)]="searchQuery" name="search" />
-  </div>
-
   <div class="header-actions">
-    <app-notification-panel />
-    <button type="button" class="icon-btn" aria-label="Mensajes">
-      <svg lucideMail [size]="20" />
-      <span class="badge">3</span>
-    </button>
-    <div class="user-profile">
-      <span class="avatar">{{ sessionService.currentUser()?.fullName?.charAt(0) ?? 'U' }}</span>
-      <div class="user-text">
-        <strong>{{ userDisplayName(sessionService.currentUser()?.fullName) }}</strong>
-        <span>{{ roleDisplayName(sessionService.currentUser()?.roleName) }}</span>
-      </div>
+    <div #userMenu class="user-menu" [class.open]="userMenuOpen()">
+      <button
+        type="button"
+        class="user-profile-trigger"
+        (click)="toggleUserMenu($event)"
+        [attr.aria-expanded]="userMenuOpen()"
+        aria-haspopup="menu"
+        aria-controls="user-profile-menu"
+      >
+        <span class="avatar">{{ sessionService.currentUser()?.fullName?.charAt(0) ?? 'U' }}</span>
+        <div class="user-text">
+          <strong>{{ userDisplayName(sessionService.currentUser()?.fullName) }}</strong>
+          <span>{{ roleDisplayName(sessionService.currentUser()?.roleName) }}</span>
+        </div>
+        <svg class="chevron" lucideChevronDown [size]="16" aria-hidden="true" />
+      </button>
+
+      @if (userMenuOpen()) {
+        <div id="user-profile-menu" class="user-dropdown" role="menu">
+          <div class="dropdown-user-head">
+            <span class="avatar avatar--md">{{ sessionService.currentUser()?.fullName?.charAt(0) ?? 'U' }}</span>
+            <div class="dropdown-user-meta">
+              <strong>{{ userDisplayName(sessionService.currentUser()?.fullName) }}</strong>
+              <span class="role-badge">{{ roleDisplayName(sessionService.currentUser()?.roleName) }}</span>
+            </div>
+          </div>
+
+          <div class="dropdown-body">
+            <button type="button" class="dropdown-item" role="menuitem" (click)="goToMyAccount()">
+              <span class="item-icon item-icon--primary">
+                <svg lucideUser [size]="18" aria-hidden="true" />
+              </span>
+              <span class="item-label">
+                <span class="item-title">Mi cuenta</span>
+                <span class="item-desc">Editar perfil y contraseña</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="dropdown-footer">
+            <button type="button" class="dropdown-item dropdown-item--danger" role="menuitem" (click)="logout()">
+              <span class="item-icon item-icon--danger">
+                <svg lucideLogOut [size]="18" aria-hidden="true" />
+              </span>
+              <span class="item-label">
+                <span class="item-title">Cerrar sesión</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      }
     </div>
   </div>
 </header>

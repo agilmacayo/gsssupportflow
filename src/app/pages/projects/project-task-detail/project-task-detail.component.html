@@ -1,49 +1,195 @@
-<div class="dialog-header">
-  <h2>{{ data.task.title }}</h2>
-  <p>{{ data.columnName }}</p>
-</div>
-<div class="dialog-body">
-  @if (data.task.attachmentPreviewUrl) {
-    <img class="preview-img" [src]="data.task.attachmentPreviewUrl" alt="Vista previa" />
-  }
-  <div class="meta-grid">
-    <div class="meta-item">
-      <strong>Responsable</strong>
-      {{ data.task.responsibleUserName ?? 'Sin asignar' }}
+@if (loading()) {
+  <p class="loading-text">Cargando tarea...</p>
+} @else if (task(); as t) {
+  <div class="dialog-header">
+    <div class="header-text">
+      <h2>{{ t.title }}</h2>
+      <p>{{ data.columnName }}</p>
     </div>
-    <div class="meta-item">
-      <strong>Fecha límite</strong>
-      {{ formatDate(data.task.dueDate) }}
-    </div>
-    <div class="meta-item">
-      <strong>Subtareas</strong>
-      {{ subTaskProgress() }}
-    </div>
-    <div class="meta-item">
-      <strong>Comentarios</strong>
-      {{ commentCount() }}
-    </div>
-  </div>
-  @if (data.task.description) {
-    <h3 class="section-title">Descripción</h3>
-    <div class="desc-box">{{ data.task.description }}</div>
-  }
-  @if (data.task.subTasks?.length) {
-    <h3 class="section-title">Subtareas</h3>
-    <ul class="list-plain">
-      @for (st of data.task.subTasks; track st.id) {
-        <li>{{ st.isCompleted ? '✓' : '○' }} {{ st.title }}</li>
-      }
-    </ul>
-  }
-  @if (data.task.comments?.length) {
-    <h3 class="section-title">Comentarios</h3>
-    @for (c of data.task.comments; track c.id) {
-      <div class="comment-item">
-        <div class="comment-meta">{{ c.userName }} · {{ formatDateTime(c.createdAt) }}</div>
-        <div>{{ c.content }}</div>
+    @if (canManageTask()) {
+      <div class="header-actions">
+        <button type="button" class="btn-danger" (click)="deleteTask()">Eliminar</button>
       </div>
     }
-  }
-</div>
-<button type="button" class="btn-close" mat-dialog-close>Cerrar</button>
+  </div>
+
+  <div class="dialog-body">
+    <div class="meta-grid">
+      <div class="meta-item">
+        <strong>Responsable</strong>
+        {{ t.responsibleUserName ?? 'Sin asignar' }}
+      </div>
+      <div class="meta-item">
+        <strong>Prioridad</strong>
+        {{ t.ticketPriorityName ?? '—' }}
+      </div>
+      <div class="meta-item">
+        <strong>Fecha límite</strong>
+        {{ formatDate(t.dueDate) || '—' }}
+      </div>
+      <div class="meta-item">
+        <strong>Subtareas</strong>
+        {{ subTaskProgress() }}
+      </div>
+    </div>
+
+    <div class="form-split">
+      <div class="form-field editor-field">
+        <label>Descripción</label>
+        <div class="editor-box editor-box--readonly">
+          @if (t.description && hasDescription()) {
+            <div class="rich-content" [innerHTML]="t.description"></div>
+          } @else {
+            <div class="rich-content rich-content--empty">Sin descripción.</div>
+          }
+        </div>
+      </div>
+
+      <div class="form-field attachments-field">
+        <label>Adjuntos</label>
+        @if (t.attachments?.length) {
+          <ul class="existing-files">
+            @for (file of t.attachments; track file.id; let i = $index) {
+              <li>
+                @if (isImageAttachment(file) && file.previewUrl) {
+                  <button type="button" class="task-att-preview" (click)="openTaskAttachments(i)">
+                    <app-secure-api-image
+                      [src]="file.previewUrl"
+                      [alt]="file.fileName"
+                      imgClass="task-att-img"
+                    />
+                  </button>
+                }
+                <div class="file-meta">
+                  <button type="button" class="file-link" (click)="openTaskAttachments(i)">
+                    {{ file.fileName }}
+                  </button>
+                  <small>{{ formatAttachmentSize(file.fileSize) }}</small>
+                </div>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="attachments-empty">Sin archivos adjuntos.</p>
+        }
+      </div>
+    </div>
+
+    @if (t.labels?.length) {
+      <div class="form-field">
+        <label>Etiquetas</label>
+        <div class="label-row">
+          @for (label of t.labels; track label.id) {
+            <span class="task-label" [style.--label-color]="label.color || '#0061d5'">{{ label.name }}</span>
+          }
+        </div>
+      </div>
+    }
+
+    <section class="panel-section">
+      <h3 class="section-title">Subtareas</h3>
+      @if (t.subTasks?.length) {
+        <ul class="list-plain">
+          @for (st of t.subTasks; track st.id) {
+            <li>
+              <div class="subtask-row">
+                <label
+                  class="toggle-switch"
+                  [class.toggle-switch--disabled]="!canManageTask()"
+                  [attr.aria-label]="st.isCompleted ? 'Marcar pendiente' : 'Marcar completada'"
+                >
+                  <input
+                    type="checkbox"
+                    class="toggle-switch__input"
+                    [checked]="st.isCompleted"
+                    [disabled]="!canManageTask()"
+                    (change)="toggleSubTask(st.id, st.title, $event)"
+                  />
+                  <span class="toggle-switch__track" aria-hidden="true">
+                    <span class="toggle-switch__thumb"></span>
+                  </span>
+                </label>
+                <span class="subtask-title" [class.done]="st.isCompleted">{{ st.title }}</span>
+              </div>
+              @if (canManageTask()) {
+                <button type="button" class="btn-link-danger" (click)="deleteSubTask(st)">Eliminar</button>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="muted">Sin subtareas.</p>
+      }
+      @if (canManageTask()) {
+        <div class="subtask-add">
+          <input type="text" [formControl]="newSubTaskTitle" placeholder="Nueva subtarea..." />
+          <button type="button" class="btn-primary-sm" (click)="addSubTask()">Agregar</button>
+        </div>
+      }
+    </section>
+
+    <section class="panel-section">
+      <h3 class="section-title">Comentarios ({{ commentCount() }})</h3>
+      @if (!commentCount()) {
+        <p class="muted">Sin comentarios.</p>
+      } @else {
+        <div class="comment-list">
+          @for (c of comments(); track c.id) {
+            <app-project-task-comment-item
+              [comment]="c"
+              [canReply]="canComment()"
+              [accessContext]="commentAccessContext()"
+              [activeReplyId]="replyingTo()?.id ?? null"
+              [activeEditId]="editingComment()?.id ?? null"
+              [savingReply]="savingComment()"
+              [savingEdit]="savingEdit()"
+              [deletingId]="deletingCommentId()"
+              [placeholderOnly]="isPlaceholderComment(c.content)"
+              (replyClick)="onReplyClick($event)"
+              (cancelReply)="cancelReply()"
+              (submitReply)="submitReply($event)"
+              (editClick)="onEditClick($event)"
+              (cancelEdit)="cancelEdit()"
+              (submitEdit)="submitEdit($event)"
+              (deleteClick)="deleteComment($event)"
+              (viewAttachments)="openCommentAttachments($event.attachments, $event.index)"
+            />
+          }
+        </div>
+      }
+
+      @if (canComment()) {
+        <div class="composer-block">
+          <h4 class="composer-heading">Nuevo comentario</h4>
+          <div class="composer editor-wrap">
+          <div class="editor-box editor-box--compact">
+            <ngx-editor-menu [editor]="editor" [toolbar]="toolbar" />
+            <ngx-editor [editor]="editor" [formControl]="commentControl" placeholder="Escriba un comentario..." />
+          </div>
+          <div class="composer-tools">
+            <app-emoji-picker [disabled]="savingComment()" (emojiPick)="onCommentEmoji($event)" />
+          </div>
+          <div class="composer-upload">
+            <label class="composer-upload-label">Adjuntos</label>
+            <app-file-upload (filesChanged)="onCommentFilesChanged($event)" />
+          </div>
+          <div class="composer-actions">
+            <button
+              type="button"
+              class="btn-primary-sm"
+              (click)="addComment()"
+              [disabled]="savingComment() || (!hasCommentBody(commentControl.value) && !pendingCommentFiles().length)"
+            >
+              {{ savingComment() ? 'Guardando...' : 'Agregar comentario' }}
+            </button>
+          </div>
+          </div>
+        </div>
+      }
+    </section>
+  </div>
+
+  <div class="dialog-footer">
+    <button type="button" class="btn-close" mat-dialog-close>Cerrar</button>
+  </div>
+}

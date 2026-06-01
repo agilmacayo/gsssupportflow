@@ -1,0 +1,170 @@
+<article
+  class="comment-item"
+  [class.comment-item--deleted]="isDeleted()"
+  [style.--comment-depth]="depth()"
+>
+  <div class="comment-head">
+    <strong>{{ comment().userName }}</strong>
+    <span class="comment-date">{{ formatDateTime(comment().createdAt) }}</span>
+    @if (isEdited() && comment().updatedAt) {
+      <span class="comment-edited">· editado {{ formatDateTime(comment().updatedAt) }}</span>
+    }
+  </div>
+
+  @if (isEditOpen()) {
+    <div class="edit-box">
+      <label [attr.for]="'edit-' + comment().id">Editar comentario</label>
+      <textarea
+        [id]="'edit-' + comment().id"
+        rows="4"
+        [formControl]="editControl"
+        placeholder="Escriba el comentario..."
+      ></textarea>
+      <div class="composer-tools">
+        <app-emoji-picker [disabled]="savingEdit()" (emojiPick)="onEditEmoji($event)" />
+      </div>
+      @if (editVisibleAttachments().length) {
+        <ul class="edit-existing-attachments">
+          @for (file of editVisibleAttachments(); track file.id) {
+            <li>
+              <span class="edit-att-name">{{ file.fileName }}</span>
+              <small>{{ formatSize(file.fileSize) }}</small>
+              <button
+                type="button"
+                class="btn-link-action btn-link-action--danger"
+                (click)="onRemoveExistingAttachment(file.id)"
+                [disabled]="savingEdit()"
+              >
+                Quitar
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      <div class="composer-upload">
+        <label class="composer-upload-label">Adjuntos nuevos</label>
+        <app-file-upload #editFileUpload (filesChanged)="onEditFilesChanged($event)" />
+      </div>
+      <div class="reply-actions">
+        <button type="button" class="btn-text" (click)="onCancelEdit()" [disabled]="savingEdit()">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="btn-primary-gss btn-sm"
+          (click)="onSubmitEdit()"
+          [disabled]="savingEdit() || !canSubmitEdit()"
+        >
+          {{ savingEdit() ? 'Guardando...' : 'Guardar cambios' }}
+        </button>
+      </div>
+    </div>
+  } @else {
+    @if (!placeholderOnly() && !isPlaceholderContent(comment())) {
+      <div class="comment-body" [class.comment-body--deleted]="isDeleted()" [innerHTML]="comment().content"></div>
+    }
+    @if (comment().attachments?.length) {
+      <ul class="comment-attachments">
+        @for (file of comment().attachments!; track file.id; let i = $index) {
+          <li>
+            @if (isImage(file) && file.previewUrl) {
+              <button type="button" class="comment-att-preview" (click)="onViewAttachments(i)">
+                <app-secure-api-image
+                  [src]="file.previewUrl"
+                  [alt]="file.fileName"
+                  imgClass="comment-att-img"
+                />
+              </button>
+            }
+            <div class="comment-att-meta">
+              <button type="button" class="file-link" (click)="onViewAttachments(i)">
+                {{ file.fileName }}
+              </button>
+              <small>{{ formatSize(file.fileSize) }}</small>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  }
+
+  @if (showModifyActions() && (canEditThis() || canDeleteThis() || showReplyAction())) {
+    <div class="comment-foot">
+      @if (showReplyAction() && !isReplyOpen()) {
+        <button type="button" class="btn-link-action" (click)="onReplyClick()">Responder</button>
+      }
+      @if (canEditThis()) {
+        <button type="button" class="btn-link-action" (click)="onEditClick()">Editar</button>
+      }
+      @if (canDeleteThis()) {
+        <button
+          type="button"
+          class="btn-link-action btn-link-action--danger"
+          (click)="onDeleteClick()"
+          [disabled]="isDeleting()"
+        >
+          {{ isDeleting() ? 'Eliminando...' : 'Eliminar' }}
+        </button>
+      }
+    </div>
+  }
+
+  @if (isReplyOpen()) {
+    <div class="reply-box">
+      <label [attr.for]="'reply-' + comment().id">Responder a {{ comment().userName }}</label>
+      <textarea
+        [id]="'reply-' + comment().id"
+        rows="3"
+        [formControl]="replyControl"
+        placeholder="Escriba su respuesta..."
+      ></textarea>
+      <div class="composer-tools">
+        <app-emoji-picker [disabled]="savingReply()" (emojiPick)="onReplyEmoji($event)" />
+      </div>
+      <div class="composer-upload">
+        <label class="composer-upload-label">Adjuntos</label>
+        <app-file-upload #replyFileUpload (filesChanged)="onReplyFilesChanged($event)" />
+      </div>
+      <div class="reply-actions">
+        <button type="button" class="btn-text" (click)="onCancelReply()" [disabled]="savingReply()">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="btn-primary-gss btn-sm"
+          (click)="onSubmitReply()"
+          [disabled]="savingReply() || !canSubmitReply()"
+        >
+          {{ savingReply() ? 'Guardando...' : 'Publicar respuesta' }}
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (comment().replies?.length) {
+    <div class="comment-replies">
+      @for (r of comment().replies; track r.id) {
+        <app-ticket-comment-item
+          [comment]="r"
+          [depth]="depth() + 1"
+          [canReply]="canReply()"
+          [accessContext]="accessContext()"
+          [activeReplyId]="activeReplyId()"
+          [activeEditId]="activeEditId()"
+          [savingReply]="savingReply()"
+          [savingEdit]="savingEdit()"
+          [deletingId]="deletingId()"
+          [placeholderOnly]="placeholderOnly() || isPlaceholderContent(r)"
+          (replyClick)="replyClick.emit($event)"
+          (cancelReply)="cancelReply.emit()"
+          (submitReply)="submitReply.emit($event)"
+          (editClick)="editClick.emit($event)"
+          (cancelEdit)="cancelEdit.emit()"
+          (submitEdit)="submitEdit.emit($event)"
+          (deleteClick)="deleteClick.emit($event)"
+          (viewAttachments)="viewAttachments.emit($event)"
+        />
+      }
+    </div>
+  }
+</article>

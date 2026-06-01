@@ -1,0 +1,47 @@
+@if (currentFile(); as file) {
+  <div class="viewer-header">
+    <div class="viewer-title">
+      <h2>{{ file.fileName }}</h2>
+      <p>{{ formatSize(file.fileSize) }}</p>
+    </div>
+    <div class="viewer-actions">
+      @if (hasMultiple()) {
+        <button type="button" class="btn-nav" (click)="prev()" [disabled]="index() === 0" aria-label="Anterior">
+          ‹
+        </button>
+        <span class="viewer-counter">{{ counterLabel() }}</span>
+        <button
+          type="button"
+          class="btn-nav"
+          (click)="next()"
+          [disabled]="index() === data.files.length - 1"
+          aria-label="Siguiente"
+        >
+          ›
+        </button>
+      }
+      <button type="button" class="btn-outline" (click)="download()">Descargar</button>
+      <button type="button" class="close-btn" mat-dialog-close aria-label="Cerrar">✕</button>
+    </div>
+  </div>
+
+  <div class="viewer-body">
+    @if (loading()) {
+      <p class="viewer-status">Cargando vista previa...</p>
+    } @else if (error()) {
+      <p class="viewer-status viewer-status--error">{{ error() }}</p>
+    } @else if (mode() === 'image' && objectUrl()) {
+      <div class="viewer-frame viewer-frame--image">
+        <img [src]="objectUrl()!" [alt]="file.fileName" />
+      </div>
+    } @else if (mode() === 'pdf' && pdfUrl()) {
+      <iframe class="viewer-frame viewer-frame--pdf" [src]="pdfUrl()!" [title]="file.fileName"></iframe>
+    } @else {
+      <div class="viewer-unsupported">
+        <p>No hay vista previa para este tipo de archivo.</p>
+        <p class="muted">Use <strong>Descargar</strong> para abrirlo en su equipo.</p>
+        <button type="button" class="btn-primary-sm" (click)="download()">Descargar archivo</button>
+      </div>
+    }
+  </div>
+}

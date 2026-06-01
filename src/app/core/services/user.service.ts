@@ -7,6 +7,7 @@ import {
   Role,
   RolePermission,
   SetRolePermissions,
+  UpdateMyProfile,
   UpdateUser,
   User,
 } from '../models/user.models';
@@ -30,6 +31,10 @@ export class UserService {
 
   update(id: number, dto: UpdateUser): Observable<User> {
     return this.api.put<User>(`/users/${id}`, dto).pipe(this.api.unwrap$());
+  }
+
+  updateMyProfile(dto: UpdateMyProfile): Observable<User> {
+    return this.api.put<User>('/users/me', dto).pipe(this.api.unwrap$());
   }
 
   delete(id: number): Observable<boolean> {

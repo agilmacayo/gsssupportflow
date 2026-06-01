@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { isTicketPublicId } from '../../shared/utils/ticket-route.util';
 
 export interface BreadcrumbItem {
   label: string;
@@ -13,6 +14,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   dashboard: 'Dashboard',
   tickets: 'Tickets',
   my: 'Mis Tickets',
+  history: 'Todos los tickets',
   'take-cases': 'Toma de Casos',
   new: 'Nuevo',
   edit: 'Editar',
@@ -32,6 +34,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   roles: 'Roles',
   organization: 'Organización',
   settings: 'Configuración',
+  'my-account': 'Mi cuenta',
 };
 
 @Injectable({ providedIn: 'root' })
@@ -60,8 +63,8 @@ export class BreadcrumbService {
       if (seg === 'dashboard') {
         return;
       }
-      if (/^\d+$/.test(seg)) {
-        crumbs.push({ label: `#${seg}` });
+      if (isTicketPublicId(seg)) {
+        crumbs.push({ label: 'Ticket' });
         return;
       }
       acc += `/${seg}`;

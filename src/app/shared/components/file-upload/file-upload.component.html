@@ -1,11 +1,13 @@
 <div
   class="upload-zone"
+  tabindex="0"
   (drop)="onDrop($event)"
   (dragover)="onDragOver($event)"
+  (paste)="onPaste($event)"
 >
   <svg lucideCloudUpload [size]="36" class="upload-icon" />
-  <p class="upload-title">Arrastre y suelte archivos aquí</p>
-  <p class="upload-hint">PDF, Word, Excel, PNG, JPG — máx. 10 MB por archivo</p>
+  <p class="upload-title">Arrastre, suelte o pegue archivos aquí</p>
+  <p class="upload-hint">PDF, Word, Excel, PNG, JPG — máx. 10 MB · también Ctrl+V</p>
   <label class="upload-btn">
     Seleccionar archivos
     <input type="file" [accept]="accept" multiple hidden (change)="onFileInput($event)" />

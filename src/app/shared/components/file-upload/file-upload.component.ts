@@ -42,10 +42,47 @@ export class FileUploadComponent {
     event.preventDefault();
   }
 
+  onPaste(event: ClipboardEvent): void {
+    const files = this.filesFromClipboard(event);
+    if (!files.length) {
+      return;
+    }
+    event.preventDefault();
+    this.addFiles(files);
+  }
+
+  private filesFromClipboard(event: ClipboardEvent): File[] {
+    const dt = event.clipboardData;
+    if (!dt) {
+      return [];
+    }
+    const fromList = dt.files?.length ? Array.from(dt.files) : [];
+    if (fromList.length) {
+      return fromList;
+    }
+    const files: File[] = [];
+    for (let i = 0; i < dt.items.length; i++) {
+      const item = dt.items[i];
+      if (item.kind === 'file') {
+        const file = item.getAsFile();
+        if (file) {
+          files.push(file);
+        }
+      }
+    }
+    return files;
+  }
+
   remove(index: number): void {
     const next = this.pending().filter((_, i) => i !== index);
     this.pending.set(next);
     this.filesChanged.emit(next);
+  }
+
+  clear(): void {
+    this.pending.set([]);
+    this.error = '';
+    this.filesChanged.emit([]);
   }
 
   private addFiles(files: File[]): void {

@@ -1,19 +1,36 @@
+export interface ProjectParticipant {
+  userId: number;
+  userName: string;
+  roleName: string;
+}
+
+export interface ProjectParticipantCandidate {
+  id: number;
+  firstName: string;
+  lastName: string;
+  username: string;
+  roleName: string;
+}
+
 export interface Project {
   id: number;
   name: string;
   description?: string;
   startDate?: string;
   endDate?: string;
+  participants?: ProjectParticipant[];
 }
 
 export interface CreateProject {
   name: string;
   description: string;
+  participantUserIds?: number[];
 }
 
 export interface UpdateProject {
   name: string;
   description: string;
+  participantUserIds?: number[];
 }
 
 export interface BoardColumn {
@@ -56,6 +73,7 @@ export interface TaskItem {
   comments: TaskComment[];
   /** Vista previa de adjunto (imagen) en la tarjeta */
   attachmentPreviewUrl?: string;
+  attachments?: TaskAttachment[];
   commentCount?: number;
   labels?: TaskLabel[];
 }
@@ -89,12 +107,52 @@ export interface SubTask {
   isCompleted: boolean;
 }
 
+export interface TaskCommentAttachment {
+  id: number;
+  taskCommentId: number;
+  fileName: string;
+  contentType: string;
+  fileSize: number;
+  createdAt: string;
+  previewUrl?: string;
+  downloadUrl?: string;
+}
+
 export interface TaskComment {
   id: number;
+  taskId?: number;
+  parentCommentId?: number | null;
   userId: number;
   userName: string;
   content: string;
   createdAt: string;
+  updatedAt?: string | null;
+  isDeleted?: boolean;
+  canEdit?: boolean;
+  canDelete?: boolean;
+  replyCount?: number;
+  attachments?: TaskCommentAttachment[];
+  replies?: TaskComment[];
+}
+
+export interface CreateTaskComment {
+  content: string;
+  parentCommentId?: number | null;
+}
+
+export interface UpdateTaskComment {
+  content: string;
+}
+
+export interface TaskAttachment {
+  id: number;
+  taskId: number;
+  fileName: string;
+  contentType: string;
+  fileSize: number;
+  createdAt: string;
+  previewUrl?: string;
+  downloadUrl?: string;
 }
 
 export interface ProjectDetail {
@@ -103,5 +161,6 @@ export interface ProjectDetail {
   description?: string;
   startDate?: string;
   endDate?: string;
+  participants?: ProjectParticipant[];
   columns: BoardColumn[];
 }

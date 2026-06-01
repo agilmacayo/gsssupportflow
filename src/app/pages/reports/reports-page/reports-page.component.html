@@ -4,8 +4,14 @@
     <mat-form-field appearance="outline"><mat-label>Tipo de reporte</mat-label>
       <mat-select formControlName="reportType">@for (t of typeOptions; track t.value) { <mat-option [value]="t.value">{{ t.label }}</mat-option> }</mat-select>
     </mat-form-field>
-    <mat-form-field appearance="outline"><mat-label>Desde</mat-label><input matInput type="date" formControlName="from" /></mat-form-field>
-    <mat-form-field appearance="outline"><mat-label>Hasta</mat-label><input matInput type="date" formControlName="to" /></mat-form-field>
+    <div class="date-field">
+      <label for="report-from">Desde</label>
+      <app-date-input inputId="report-from" formControlName="from" ariaLabel="Fecha desde" />
+    </div>
+    <div class="date-field">
+      <label for="report-to">Hasta</label>
+      <app-date-input inputId="report-to" formControlName="to" ariaLabel="Fecha hasta" />
+    </div>
     <button mat-flat-button color="primary" type="submit" [disabled]="loading()">{{ loading() ? 'Generando...' : 'Descargar reporte' }}</button>
   </form>
 </div>

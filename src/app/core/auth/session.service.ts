@@ -20,6 +20,28 @@ export class SessionService {
     () => this.currentUserSignal()?.isMasterAdmin === true || this.tokenService.isMasterAdminFromToken(),
   );
 
+  readonly isTechnician = computed(() => {
+    const role = this.normalizeRoleName(this.currentUserSignal()?.roleName);
+    return role === 'technician' || role === 'tecnico';
+  });
+
+  /** Rol solicitante (Usuario/User): solo Mis Tickets en el menú. */
+  readonly isEndUser = computed(() => {
+    if (this.isMasterAdmin() || this.isTechnician()) {
+      return false;
+    }
+    const role = this.normalizeRoleName(this.currentUserSignal()?.roleName);
+    return role === 'usuario' || role === 'user';
+  });
+
+  private normalizeRoleName(roleName: string | undefined): string {
+    return (roleName ?? '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .toLowerCase();
+  }
+
   setUser(user: UserSummary): void {
     sessionStorage.setItem(APP_CONSTANTS.userStorageKey, JSON.stringify(user));
     this.currentUserSignal.set(user);

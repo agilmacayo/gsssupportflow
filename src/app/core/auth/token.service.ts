@@ -2,8 +2,12 @@ import { Injectable } from '@angular/core';
 import { jwtDecode } from 'jwt-decode';
 import { APP_CONSTANTS } from '../constants/app.constants';
 
+const NAME_IDENTIFIER_CLAIM =
+  'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier';
+
 interface JwtPayload {
   sub?: string;
+  nameid?: string;
   [key: string]: unknown;
 }
 
@@ -59,8 +63,15 @@ export class TokenService {
     }
     try {
       const payload = jwtDecode<JwtPayload>(token);
-      const sub = payload.sub ?? (payload as { nameid?: string }).nameid;
-      return sub ? Number(sub) : null;
+      const raw =
+        payload.sub ??
+        payload.nameid ??
+        payload[NAME_IDENTIFIER_CLAIM];
+      if (raw == null || raw === '') {
+        return null;
+      }
+      const id = Number(raw);
+      return Number.isFinite(id) ? id : null;
     } catch {
       return null;
     }

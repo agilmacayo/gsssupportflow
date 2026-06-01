@@ -1,6 +1,15 @@
 <div class="page-content">
   @if (loading()) {
     <p class="loading-text">Cargando ticket...</p>
+  } @else if (loadError()) {
+    <div class="detail-error panel-card">
+      <p>{{ loadError() }}</p>
+      @if (sessionService.isTechnician()) {
+        <a class="btn-outline-gss" routerLink="/app/tickets/take-cases">Volver a Toma de Casos</a>
+      } @else {
+        <a class="btn-outline-gss" routerLink="/app/tickets/my">Volver a Mis Tickets</a>
+      }
+    </div>
   } @else if (ticket(); as t) {
     <div class="form-shell">
       <div class="dialog-header">
@@ -11,14 +20,15 @@
         <div class="header-actions">
           <app-status-badge [status]="t.status" />
           <span class="badge-pill" [class]="priorityClass(t.ticketPriorityName)">{{ t.ticketPriorityName }}</span>
-          <ng-container *hasPermission="'Tickets.Edit'">
-            <a class="btn-outline-gss" [routerLink]="['/app/tickets', t.id, 'edit']">Editar</a>
-          </ng-container>
-          <ng-container *hasPermission="'Tickets.Close'">
-            <button type="button" class="btn-danger-gss" (click)="closeTicket()" [disabled]="t.status === TicketStatusCode.Closed">
-              Cerrar
-            </button>
-          </ng-container>
+          @if (canEditTicket()) {
+            <button type="button" class="btn-outline-gss" (click)="openEditModal()">Editar</button>
+          }
+          @if (canDeleteTicket()) {
+            <button type="button" class="btn-danger-gss" (click)="deleteTicket()">Eliminar</button>
+          }
+          @if (canCloseTicketAction()) {
+            <button type="button" class="btn-danger-gss" (click)="closeTicket()">Cerrar</button>
+          }
         </div>
       </div>
 
@@ -47,72 +57,140 @@
               </div>
             </dl>
 
+            <div class="assign-box" *hasPermission="'Tickets.Assign'">
+              <label for="assigned-user">Asignar caso</label>
+              <div class="assign-controls">
+                <select id="assigned-user" [formControl]="assignedUserControl" [disabled]="assigning()">
+                  <option [ngValue]="null">Seleccione un usuario</option>
+                  @for (u of assignableUsers(); track u.id) {
+                    <option [ngValue]="u.id">{{ userDisplayName(u) }}</option>
+                  }
+                </select>
+                <button
+                  type="button"
+                  class="btn-primary-gss"
+                  (click)="assignTicket()"
+                  [disabled]="assigning() || t.status === TicketStatusCode.Closed || !assignedUserControl.value"
+                >
+                  {{ assigning() ? 'Asignando...' : 'Asignar' }}
+                </button>
+              </div>
+            </div>
+
             <h3 class="panel-title section-gap">Descripción</h3>
             <div class="description-box" [innerHTML]="t.description"></div>
           </section>
 
           <section class="panel-card">
             <h3 class="panel-title">Comentarios</h3>
-            @if (!comments().length) {
+            @if (!commentCount()) {
               <p class="muted">Aún no hay comentarios en este ticket.</p>
             } @else {
               <div class="comment-list">
                 @for (c of comments(); track c.id) {
-                  <article class="comment-item">
-                    <div class="comment-head">
-                      <strong>{{ c.userName }}</strong>
-                      <span class="comment-date">{{ formatDateTime(c.createdAt) }}</span>
-                    </div>
-                    <div class="comment-body" [innerHTML]="c.content"></div>
-                  </article>
+                  <app-ticket-comment-item
+                    [comment]="c"
+                    [canReply]="canAddComment()"
+                    [accessContext]="commentAccessContext()"
+                    [activeReplyId]="replyingTo()?.id ?? null"
+                    [activeEditId]="editingComment()?.id ?? null"
+                    [savingReply]="savingReply()"
+                    [savingEdit]="savingEdit()"
+                    [deletingId]="deletingCommentId()"
+                    [placeholderOnly]="isPlaceholderComment(c)"
+                    (replyClick)="onReplyClick($event)"
+                    (cancelReply)="cancelReply()"
+                    (submitReply)="submitReply($event)"
+                    (editClick)="onEditClick($event)"
+                    (cancelEdit)="cancelEdit()"
+                    (submitEdit)="submitEdit($event)"
+                    (deleteClick)="deleteComment($event)"
+                    (viewAttachments)="openCommentAttachments($event.attachments, $event.index)"
+                  />
                 }
               </div>
             }
 
-            <div class="editor-wrap" *hasPermission="'Tickets.Comment'">
+            @if (missingCommentPermission()) {
+              <p class="muted comment-permission-hint">
+                No puede agregar comentarios: falta el permiso <strong>Tickets.Comment</strong> en su rol.
+                Cierre sesión y vuelva a entrar después de que el administrador lo active.
+              </p>
+            }
+            @if (canAddComment()) {
+            <div class="editor-wrap">
               <label>Nuevo comentario</label>
               <div class="editor-box">
                 <ngx-editor-menu [editor]="editor" [toolbar]="toolbar" />
                 <ngx-editor [editor]="editor" [formControl]="commentControl" placeholder="Escriba su comentario..." />
+              </div>
+              <div class="composer-tools">
+                <app-emoji-picker
+                  [disabled]="savingComment()"
+                  (emojiPick)="onRootCommentEmoji($event)"
+                />
+              </div>
+              <div class="composer-upload">
+                <label class="composer-upload-label">Adjuntos</label>
+                <app-file-upload #commentFileUpload (filesChanged)="onCommentFilesChanged($event)" />
               </div>
               <div class="comment-actions">
                 <button
                   type="button"
                   class="btn-primary-gss"
                   (click)="addComment()"
-                  [disabled]="savingComment()"
+                  [disabled]="savingComment() || (!hasCommentBody(commentControl.value) && !pendingCommentFiles().length)"
                 >
                   {{ savingComment() ? 'Guardando...' : 'Agregar comentario' }}
                 </button>
               </div>
             </div>
+            }
           </section>
         </div>
 
         <aside class="panel-card history-panel">
           <h3 class="panel-title">Historial</h3>
-          @if (!history().length) {
+          @if (!historyViews().length) {
             <p class="muted">Sin actividad registrada.</p>
           } @else {
-            <ul class="activity-timeline">
-              @for (h of history(); track h.id) {
-                <li class="timeline-item">
-                  <div class="timeline-marker" aria-hidden="true">
-                    <span class="timeline-dot"></span>
-                  </div>
-                  <div class="timeline-body">
-                    <strong>{{ historyActionLabel(h.action) }}</strong>
-                    @if (h.description) {
-                      <span class="timeline-desc">{{ h.description }}</span>
-                    }
-                    <div class="timeline-meta">
-                      <span class="timeline-user">{{ h.userName }}</span>
-                      <time class="timeline-datetime">{{ formatDateTime(h.createdAt) }}</time>
+            <div class="history-panel__scroll">
+              <ul class="activity-timeline">
+                @for (item of historyViews(); track item.entry.id || $index) {
+                  <li class="timeline-item">
+                    <div class="timeline-marker" aria-hidden="true">
+                      <span class="timeline-dot"></span>
                     </div>
-                  </div>
-                </li>
-              }
-            </ul>
+                    <div class="timeline-body">
+                      <strong>{{ item.actionLabel }}</strong>
+                      @if (item.meta) {
+                        <span class="timeline-desc">{{ item.meta }}</span>
+                      }
+                      @if (item.replyToExcerpt) {
+                        <p class="timeline-reply-to">
+                          <span class="timeline-reply-to-label">
+                            En respuesta a{{ item.replyToAuthor ? ' ' + item.replyToAuthor : '' }}:
+                          </span>
+                          «{{ item.replyToExcerpt }}»
+                        </p>
+                      }
+                      @if (item.excerpt) {
+                        <p class="timeline-excerpt">
+                          @if (item.replyToExcerpt) {
+                            <span class="timeline-excerpt-label">Respuesta:</span>
+                          }
+                          «{{ item.excerpt }}»
+                        </p>
+                      }
+                      <div class="timeline-meta">
+                        <span class="timeline-user">{{ item.entry.userName }}</span>
+                        <time class="timeline-datetime">{{ formatDateTime(item.entry.createdAt) }}</time>
+                      </div>
+                    </div>
+                  </li>
+                }
+              </ul>
+            </div>
           }
         </aside>
       </div>

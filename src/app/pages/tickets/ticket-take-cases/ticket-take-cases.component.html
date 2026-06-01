@@ -1,75 +1,37 @@
-<app-page-header
-  title="Toma de Casos"
-  subtitle="Tickets abiertos sin asignar disponibles para tomar."
-/>
+<div class="ticket-list-page">
+  <app-page-header
+    title="Toma de Casos"
+    subtitle="Tickets abiertos sin asignar disponibles para tomar."
+  />
 
-@if (loading()) {
-  <p class="loading-text">Cargando casos...</p>
-} @else if (!tickets().length) {
-  <p class="empty-msg">No hay casos abiertos disponibles.</p>
-} @else {
-  <div class="take-cases-toolbar">
-    <span class="table-search">
-      <i class="pi pi-search" aria-hidden="true"></i>
-      <input
-        pInputText
-        type="search"
-        placeholder="Buscar"
-        [value]="searchQuery()"
-        (input)="searchQuery.set($any($event.target).value)"
-      />
-    </span>
-  </div>
-
-  <p-table
-    class="take-cases-table"
-    [value]="displayedTickets()"
-    [paginator]="true"
-    [rows]="10"
-    [showCurrentPageReport]="false"
-  >
-    <ng-template pTemplate="header">
-      <tr>
-        <th>ID Ticket</th>
-        <th>Título</th>
-        <th>Solicitante</th>
-        <th>Prioridad</th>
-        <th>Fecha Creación</th>
-        <th style="width: 140px">Acción</th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-row>
-      <tr>
-        <td>
-          <a class="ticket-id-link" href="#" (click)="openDetail(row.id); $event.preventDefault()">
-            INC-{{ row.id }}
-          </a>
-        </td>
-        <td>{{ row.title }}</td>
-        <td>{{ row.createdByUserName }}</td>
-        <td>
-          <span class="badge-pill" [class]="priorityClass(row.ticketPriorityName)">
-            {{ row.ticketPriorityName }}
-          </span>
-        </td>
-        <td>{{ row.createdAtDisplay }}</td>
-        <td>
-          <button
-            type="button"
-            class="btn-primary-gss"
-            style="padding: 0.4rem 0.75rem; font-size: 0.8125rem"
-            [disabled]="takingId() === row.id"
-            (click)="takeCase(row, $event)"
-          >
-            {{ takingId() === row.id ? 'Tomando...' : 'Tomar Caso' }}
-          </button>
-        </td>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="emptymessage">
-      <tr>
-        <td colspan="6" class="empty-table-cell">No se encontraron casos con ese criterio.</td>
-      </tr>
-    </ng-template>
-  </p-table>
-}
+  @if (loading()) {
+    <p class="loading-text">Cargando casos...</p>
+  } @else {
+    <div class="panel-card panel-card--compact">
+      <h3 class="panel-title">Lista de casos disponibles</h3>
+      @if (!tickets().length) {
+        <p class="empty-msg">No hay casos abiertos disponibles.</p>
+      } @else {
+        <app-data-table
+          [data]="tickets()"
+          [columns]="columns"
+          exportFileName="toma-de-casos"
+          [scrollable]="false"
+          [rowClickable]="canOpenDetail()"
+          rowActionLabel="Tomar Caso"
+          [rowActionLabelFn]="rowActionLabelFn"
+          [isRowActionDisabled]="isRowActionDisabled"
+          [showActions]="showActionsColumn()"
+          [enableViewAction]="canOpenDetail()"
+          [enableEditAction]="false"
+          [enableDeleteAction]="canAdminDeleteOnTakeCases()"
+          [canDelete]="canDeleteRow"
+          (rowAction)="takeCase($event)"
+          (rowSelect)="onRowSelect($event)"
+          (viewItem)="onRowSelect($event)"
+          (deleteItem)="deleteTicket($event)"
+        />
+      }
+    </div>
+  }
+</div>
