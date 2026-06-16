@@ -3,6 +3,7 @@ import { adminOnlyGuard } from './core/guards/admin-only.guard';
 import { authGuard } from './core/guards/auth.guard';
 import { endUserGuard } from './core/guards/end-user.guard';
 import { featureDisabledGuard } from './core/guards/feature-disabled.guard';
+import { technicianRouteGuard } from './core/guards/technician-route.guard';
 import authRoutes from './pages/auth/auth.routes';
 
 export const routes: Routes = [
@@ -11,7 +12,7 @@ export const routes: Routes = [
     path: 'app',
     loadComponent: () =>
       import('./layout/main-layout/main-layout.component').then((m) => m.MainLayoutComponent),
-    canActivate: [authGuard, endUserGuard],
+    canActivate: [authGuard, endUserGuard, technicianRouteGuard],
     children: [
       {
         path: '',

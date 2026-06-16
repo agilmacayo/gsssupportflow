@@ -96,7 +96,9 @@ export interface TicketAttachment {
   fileName: string;
   contentType: string;
   fileSize: number;
-  uploadedAt: string;
+  createdAt: string;
+  previewUrl?: string;
+  downloadUrl?: string;
 }
 
 export interface TicketManagementReportFilters {

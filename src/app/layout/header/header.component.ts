@@ -4,6 +4,7 @@ import {
   EventEmitter,
   HostListener,
   Output,
+  computed,
   inject,
   signal,
   viewChild,
@@ -13,13 +14,23 @@ import { LucideChevronDown, LucideLogOut, LucideMenu, LucideUser } from '@lucide
 import { AuthService } from '../../core/auth/auth.service';
 import { SessionService } from '../../core/auth/session.service';
 import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
+import { PermissionService } from '../../core/services/permission.service';
 import { BreadcrumbService } from '../../core/services/breadcrumb.service';
+import { NotificationPanelComponent } from '../../shared/components/notification-panel/notification-panel.component';
 import { roleNameLabelEs, userDisplayNameEs } from '../../shared/utils/display-labels';
+import { isTechnicianRole } from '../../shared/utils/user-role.util';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [RouterLink, LucideMenu, LucideChevronDown, LucideUser, LucideLogOut],
+  imports: [
+    RouterLink,
+    LucideMenu,
+    LucideChevronDown,
+    LucideUser,
+    LucideLogOut,
+    NotificationPanelComponent,
+  ],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
 })
@@ -27,6 +38,7 @@ export class HeaderComponent {
   private readonly authService = inject(AuthService);
   private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly router = inject(Router);
+  private readonly permissionService = inject(PermissionService);
 
   readonly sessionService = inject(SessionService);
   readonly breadcrumbService = inject(BreadcrumbService);
@@ -36,6 +48,20 @@ export class HeaderComponent {
   private readonly userMenuRef = viewChild<ElementRef<HTMLElement>>('userMenu');
 
   readonly userMenuOpen = signal(false);
+
+  readonly showNotifications = computed(() => {
+    const user = this.sessionService.currentUser();
+    if (!user) {
+      return false;
+    }
+    this.permissionService.permissions();
+    return (
+      isTechnicianRole(user.roleName) ||
+      this.sessionService.isTechnician() ||
+      this.permissionService.hasPermission('Notifications.View') ||
+      this.permissionService.hasPermission('Tickets.TakeCase')
+    );
+  });
 
   @Output() menuToggle = new EventEmitter<void>();
 

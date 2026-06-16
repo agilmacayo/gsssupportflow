@@ -53,6 +53,6 @@ export enum PurchaseRequestStatus {
 }
 
 export enum NotificationChannel {
-  InApp = 1,
+  System = 1,
   Email = 2,
 }

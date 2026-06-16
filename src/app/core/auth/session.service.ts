@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { APP_CONSTANTS } from '../constants/app.constants';
 import { UserSummary } from '../models/auth.models';
+import { isTechnicianRole } from '../../shared/utils/user-role.util';
 import { TokenService } from './token.service';
 
 @Injectable({ providedIn: 'root' })
@@ -20,10 +21,9 @@ export class SessionService {
     () => this.currentUserSignal()?.isMasterAdmin === true || this.tokenService.isMasterAdminFromToken(),
   );
 
-  readonly isTechnician = computed(() => {
-    const role = this.normalizeRoleName(this.currentUserSignal()?.roleName);
-    return role === 'technician' || role === 'tecnico';
-  });
+  readonly isTechnician = computed(() =>
+    isTechnicianRole(this.currentUserSignal()?.roleName),
+  );
 
   readonly isAdmin = computed(() => {
     if (this.isMasterAdmin()) {

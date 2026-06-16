@@ -16,6 +16,9 @@
   </div>
 
   <div class="header-actions">
+    @if (showNotifications()) {
+      <app-notification-panel />
+    }
     <div #userMenu class="user-menu" [class.open]="userMenuOpen()">
       <button
         type="button"

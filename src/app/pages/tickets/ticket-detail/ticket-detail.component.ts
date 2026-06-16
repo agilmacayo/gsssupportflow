@@ -21,10 +21,13 @@ import {
 } from '../../../shared/components/file-upload/file-upload.component';
 import { EmojiPickerComponent } from '../../../shared/components/emoji-picker/emoji-picker.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
+import { SecureApiImageComponent } from '../../../shared/components/secure-api-image/secure-api-image.component';
 import { AttachmentViewerService } from '../../../shared/services/attachment-viewer.service';
 import { insertEmojiInNgxEditor } from '../../../shared/utils/emoji-insert.util';
 import {
   AttachmentViewerFile,
+  formatAttachmentBytes,
+  isImageAttachmentType,
 } from '../../../shared/utils/attachment-preview.util';
 import { getApiErrorMessage } from '../../../core/utils/api-error-message';
 import {
@@ -36,6 +39,7 @@ import { TicketStatusCode } from '../../../core/models/enums';
 import { formatDateTimeEs, ticketPriorityBadgeClass } from '../../../shared/utils/display-labels';
 import {
   Ticket,
+  TicketAttachment,
   TicketComment,
   TicketCommentAttachment,
   TicketHistory,
@@ -91,6 +95,7 @@ import {
     TicketCommentItemComponent,
     EmojiPickerComponent,
     FileUploadComponent,
+    SecureApiImageComponent,
     MatDialogModule,
   ],
   templateUrl: './ticket-detail.component.html',
@@ -111,6 +116,7 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
   private readonly attachmentViewer = inject(AttachmentViewerService);
 
   readonly ticket = signal<Ticket | null>(null);
+  readonly attachments = signal<TicketAttachment[]>([]);
   readonly comments = signal<TicketComment[]>([]);
   readonly history = signal<TicketHistory[]>([]);
   readonly assignableUsers = signal<User[]>([]);
@@ -417,7 +423,15 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
       next: (c) => this.comments.set(normalizeTicketComments(c)),
       error: () => this.comments.set([]),
     });
+    this.reloadAttachments(publicId);
     this.reloadHistory(publicId);
+  }
+
+  private reloadAttachments(publicId: string): void {
+    this.ticketService.getAttachments(publicId).subscribe({
+      next: (list) => this.attachments.set(list),
+      error: () => this.attachments.set([]),
+    });
   }
 
   private applyHistory(raw: unknown): void {
@@ -633,6 +647,29 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
       return;
     }
     const viewerFiles: AttachmentViewerFile[] = attachments.map((f) => ({
+      fileName: f.fileName,
+      contentType: f.contentType,
+      fileSize: f.fileSize,
+      previewUrl: f.previewUrl,
+      downloadUrl: f.downloadUrl,
+    }));
+    this.attachmentViewer.open(viewerFiles, index);
+  }
+
+  isTicketAttachmentImage(file: TicketAttachment): boolean {
+    return isImageAttachmentType(file.contentType, file.fileName);
+  }
+
+  formatAttachmentSize(bytes: number): string {
+    return formatAttachmentBytes(bytes);
+  }
+
+  openTicketAttachments(index = 0): void {
+    const files = this.attachments();
+    if (!files.length) {
+      return;
+    }
+    const viewerFiles: AttachmentViewerFile[] = files.map((f) => ({
       fileName: f.fileName,
       contentType: f.contentType,
       fileSize: f.fileSize,

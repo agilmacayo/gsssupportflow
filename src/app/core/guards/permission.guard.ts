@@ -10,6 +10,15 @@ const END_USER_BLOCKED_PERMISSIONS = new Set([
   'Tickets.Assign',
 ]);
 
+const TECHNICIAN_BLOCKED_PERMISSIONS = new Set([
+  'Equipment.View',
+  'Equipment.Create',
+  'Equipment.Edit',
+  'Equipment.Assign',
+  'Equipment.Delete',
+  'Inventory.View',
+]);
+
 export const permissionGuard: CanActivateFn = (route) => {
   const permissionService = inject(PermissionService);
   const sessionService = inject(SessionService);
@@ -22,6 +31,13 @@ export const permissionGuard: CanActivateFn = (route) => {
 
   if (sessionService.isMasterAdmin()) {
     return true;
+  }
+
+  if (
+    sessionService.isTechnician() &&
+    required.some((p) => TECHNICIAN_BLOCKED_PERMISSIONS.has(p))
+  ) {
+    return router.createUrlTree(['/app/tickets/take-cases']);
   }
 
   if (

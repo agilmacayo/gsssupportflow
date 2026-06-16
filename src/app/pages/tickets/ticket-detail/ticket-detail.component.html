@@ -79,6 +79,33 @@
 
             <h3 class="panel-title section-gap">Descripción</h3>
             <div class="description-box" [innerHTML]="t.description"></div>
+
+            <h3 class="panel-title section-gap">Adjuntos</h3>
+            @if (attachments().length) {
+              <ul class="ticket-attachments">
+                @for (file of attachments(); track file.id; let i = $index) {
+                  <li>
+                    @if (isTicketAttachmentImage(file) && file.previewUrl) {
+                      <button type="button" class="ticket-att-preview" (click)="openTicketAttachments(i)">
+                        <app-secure-api-image
+                          [src]="file.previewUrl"
+                          [alt]="file.fileName"
+                          imgClass="ticket-att-img"
+                        />
+                      </button>
+                    }
+                    <div class="ticket-att-meta">
+                      <button type="button" class="file-link" (click)="openTicketAttachments(i)">
+                        {{ file.fileName }}
+                      </button>
+                      <small>{{ formatAttachmentSize(file.fileSize) }}</small>
+                    </div>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="muted">Sin archivos adjuntos.</p>
+            }
           </section>
 
           <section class="panel-card">

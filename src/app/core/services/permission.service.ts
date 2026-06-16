@@ -4,6 +4,7 @@ import { Observable, map, tap } from 'rxjs';
 import { RolePermission } from '../models/user.models';
 import { ApiClientService } from './api-client.service';
 import { SessionService } from '../auth/session.service';
+import { isTechnicianRole } from '../../shared/utils/user-role.util';
 
 @Injectable({ providedIn: 'root' })
 export class PermissionService {
@@ -18,6 +19,12 @@ export class PermissionService {
       return true;
     }
     const target = this.normalizeKey(key);
+    if (
+      (target === 'notifications.view' || target === 'notifications.edit') &&
+      isTechnicianRole(this.sessionService.currentUser()?.roleName)
+    ) {
+      return true;
+    }
     return this.permissions().some((p) => this.normalizeKey(p) === target);
   }
 

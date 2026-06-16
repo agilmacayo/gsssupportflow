@@ -41,6 +41,8 @@ export interface NavItem {
   adminOnly?: boolean;
   /** Oculta el ítem si el usuario tiene este permiso (p. ej. histórico vs vista global). */
   hideIfPermission?: string;
+  /** Oculta el ítem para usuarios con rol técnico. */
+  hideForTechnician?: boolean;
   groupId?: string;
   children?: NavItem[];
 }
@@ -101,20 +103,22 @@ export class SidebarComponent {
         { label: 'Todos los Tickets', route: '/app/tickets', icon: 'ticket', permission: 'Tickets.ViewAll' },
       ],
     },
-    { label: 'Asignaciones', route: '/app/assignments', icon: 'assignment', permission: 'Equipment.View' },
+    { label: 'Asignaciones', route: '/app/assignments', icon: 'assignment', permission: 'Equipment.View', hideForTechnician: true },
     {
       label: 'Inventario',
       icon: 'warehouse',
       groupId: 'inventario',
       permission: 'Inventory.View',
+      hideForTechnician: true,
       children: [
-        { label: 'Consumibles', route: '/app/consumables', icon: 'package', permission: 'Inventory.View' },
-        { label: 'Serialización', route: '/app/equipment-serialization', icon: 'barcode', permission: 'Equipment.View' },
+        { label: 'Consumibles', route: '/app/consumables', icon: 'package', permission: 'Inventory.View', hideForTechnician: true },
+        { label: 'Serialización', route: '/app/equipment-serialization', icon: 'barcode', permission: 'Equipment.View', hideForTechnician: true },
         {
           label: 'Solicitudes',
           route: '/app/consumables/purchase-requests',
           icon: 'clipboard',
           permission: 'Inventory.View',
+          hideForTechnician: true,
         },
       ],
     },
@@ -216,6 +220,9 @@ export class SidebarComponent {
   }
 
   private canShow(item: NavItem): boolean {
+    if (item.hideForTechnician && this.sessionService.isTechnician()) {
+      return false;
+    }
     if (item.adminOnly && !this.sessionService.isAdmin()) {
       return false;
     }

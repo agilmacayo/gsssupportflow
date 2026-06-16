@@ -1,169 +1,145 @@
-import { Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  HostListener,
+  OnInit,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { LucideBell } from '@lucide/angular';
+import { interval } from 'rxjs';
 import { Notification } from '../../../core/models/notification.models';
 import { NotificationService } from '../../../core/services/notification.service';
+import { formatDateTimeEs } from '../../utils/display-labels';
+import { isTakeCaseNotification } from '../../utils/notification-ticket-parse.util';
+import { isTicketPublicId, ticketPublicIdFromApi } from '../../utils/ticket-route.util';
+
+const POLL_INTERVAL_MS = 60_000;
 
 @Component({
   selector: 'app-notification-panel',
   standalone: true,
   imports: [LucideBell],
-  template: `
-    <div class="notification-wrap">
-      <button type="button" class="icon-btn" (click)="toggle()" aria-label="Notificaciones">
-        <svg lucideBell [size]="20" />
-        @if (unreadCount() > 0) {
-          <span class="badge">{{ unreadCount() > 9 ? '9+' : unreadCount() }}</span>
-        }
-      </button>
-      @if (open()) {
-        <div class="dropdown">
-          <div class="dropdown-head">
-            <span>Notificaciones</span>
-            <button type="button" (click)="markAll($event)">Marcar todas</button>
-          </div>
-          @for (n of notifications(); track n.id) {
-            <button type="button" class="item" [class.unread]="!n.isRead" (click)="markRead(n, $event)">
-              <strong>{{ n.title }}</strong>
-              <small>{{ n.message }}</small>
-            </button>
-          } @empty {
-            <p class="empty">Sin notificaciones</p>
-          }
-        </div>
-      }
-    </div>
-  `,
-  styles: [
-    `
-      .notification-wrap {
-        position: relative;
-      }
-      .icon-btn {
-        position: relative;
-        border: none;
-        background: transparent;
-        cursor: pointer;
-        color: #64748b;
-        padding: 0.5rem;
-        border-radius: 8px;
-        display: flex;
-      }
-      .icon-btn:hover {
-        background: #f1f5f9;
-        color: #0f172a;
-      }
-      .badge {
-        position: absolute;
-        top: 2px;
-        right: 2px;
-        min-width: 16px;
-        height: 16px;
-        padding: 0 4px;
-        border-radius: 999px;
-        background: #ef4444;
-        color: #fff;
-        font-size: 0.625rem;
-        font-weight: 700;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .dropdown {
-        position: absolute;
-        right: 0;
-        top: calc(100% + 8px);
-        width: 320px;
-        max-height: 400px;
-        overflow-y: auto;
-        background: #fff;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        box-shadow: 0 12px 40px rgba(15, 23, 42, 0.12);
-        z-index: 300;
-      }
-      .dropdown-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 0.75rem 1rem;
-        border-bottom: 1px solid #e2e8f0;
-        font-weight: 600;
-        font-size: 0.875rem;
-      }
-      .dropdown-head button {
-        border: none;
-        background: none;
-        color: #0061d5;
-        cursor: pointer;
-        font-size: 0.75rem;
-      }
-      .item {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.25rem;
-        width: 100%;
-        padding: 0.75rem 1rem;
-        border: none;
-        border-bottom: 1px solid #f1f5f9;
-        background: #fff;
-        cursor: pointer;
-        text-align: left;
-      }
-      .item.unread {
-        background: #eff6ff;
-      }
-      .item strong {
-        font-size: 0.8125rem;
-        color: #0f172a;
-      }
-      .item small {
-        font-size: 0.75rem;
-        color: #64748b;
-        line-height: 1.4;
-      }
-      .empty {
-        padding: 1rem;
-        text-align: center;
-        color: #94a3b8;
-        font-size: 0.875rem;
-        margin: 0;
-      }
-    `,
-  ],
+  templateUrl: './notification-panel.component.html',
+  styleUrl: './notification-panel.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class NotificationPanelComponent {
+export class NotificationPanelComponent implements OnInit {
   private readonly notificationService = inject(NotificationService);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
-  notifications = signal<Notification[]>([]);
-  unreadCount = signal(0);
-  open = signal(false);
+  private readonly panelRef = viewChild<ElementRef<HTMLElement>>('panel');
 
-  toggle(): void {
+  readonly notifications = signal<Notification[]>([]);
+  readonly unreadCount = signal(0);
+  readonly open = signal(false);
+  readonly loading = signal(false);
+  readonly loadError = signal(false);
+  readonly formatDateTime = formatDateTimeEs;
+
+  ngOnInit(): void {
+    this.load();
+    interval(POLL_INTERVAL_MS)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (!this.loadError()) {
+          this.load();
+        }
+      });
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.open()) {
+      return;
+    }
+    const panelEl = this.panelRef()?.nativeElement;
+    if (panelEl?.contains(event.target as Node)) {
+      return;
+    }
+    this.open.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.open.set(false);
+  }
+
+  toggle(event: Event): void {
+    event.stopPropagation();
     const next = !this.open();
     this.open.set(next);
     if (next) {
+      this.loadError.set(false);
       this.load();
     }
   }
 
   load(): void {
-    this.notificationService.getAll().subscribe((items) => {
-      this.notifications.set(items);
-      this.unreadCount.set(items.filter((n) => !n.isRead).length);
+    this.loading.set(true);
+    this.notificationService.getAll().subscribe({
+      next: (items) => {
+        this.notifications.set(items);
+        this.unreadCount.set(items.filter((n) => !n.isRead).length);
+        this.loadError.set(false);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.notifications.set([]);
+        this.unreadCount.set(0);
+        this.loadError.set(true);
+        this.loading.set(false);
+      },
     });
   }
 
-  markRead(n: Notification, event: Event): void {
+  onNotificationClick(n: Notification, event: Event): void {
     event.stopPropagation();
+    const navigate = () => this.navigateFromNotification(n);
     if (n.isRead) {
+      navigate();
       return;
     }
-    this.notificationService.markRead(n.id).subscribe(() => this.load());
+    this.notificationService.markRead(n.id).subscribe({
+      next: () => {
+        this.load();
+        navigate();
+      },
+      error: () => navigate(),
+    });
   }
 
   markAll(event: Event): void {
     event.stopPropagation();
+    if (!this.unreadCount()) {
+      return;
+    }
     this.notificationService.markAllRead().subscribe(() => this.load());
+  }
+
+  private navigateFromNotification(n: Notification): void {
+    this.open.set(false);
+
+    if (isTakeCaseNotification(n.relatedEntityType, n.ticketEvent)) {
+      void this.router.navigate(['/app/tickets/take-cases']);
+      return;
+    }
+
+    const entityType = (n.relatedEntityType ?? '').trim().toLowerCase();
+    const navigableTypes = new Set(['ticketdetail', 'ticket']);
+    if (!navigableTypes.has(entityType) || !n.relatedEntityId) {
+      return;
+    }
+
+    const publicId = ticketPublicIdFromApi(n.relatedEntityId);
+    if (isTicketPublicId(publicId)) {
+      void this.router.navigate(['/app/tickets', publicId]);
+    }
   }
 }

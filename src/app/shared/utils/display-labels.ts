@@ -199,6 +199,8 @@ export function yesNoLabel(value: boolean | undefined | null): string {
 const ROLE_LABEL_ES: Record<string, string> = {
   Admin: 'Administrador',
   User: 'Usuario',
+  Technician: 'Técnico',
+  Tecnico: 'Técnico',
   'Master Administrator': 'Administrador maestro',
 };
 

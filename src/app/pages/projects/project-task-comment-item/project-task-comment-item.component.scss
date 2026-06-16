@@ -277,7 +277,7 @@
   flex-direction: column;
   gap: 0.5rem;
   margin-top: 0.5rem;
-  margin-left: calc(0.5rem + min(var(--comment-depth, 0), 3) * 0.5rem);
+  margin-left: calc(0.5rem + var(--comment-depth, 0) * 0.5rem);
   padding-left: 0.75rem;
   border-left: 2px solid rgba($accent, 0.2);
 }
