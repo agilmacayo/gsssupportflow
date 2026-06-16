@@ -1,0 +1,22 @@
+<div class="page-content">
+  <app-page-header
+    title="Departamentos"
+    subtitle="Mantenedor de departamentos del sistema (solo administradores)."
+  />
+  @if (loading()) {
+    <p>Cargando...</p>
+  } @else {
+    <app-data-table
+      [data]="items()"
+      [columns]="columns"
+      exportFileName="departamentos"
+      createLabel="Nuevo departamento"
+      [showActions]="true"
+      [canEdit]="canEditDepartment"
+      [canDelete]="canDeleteDepartment"
+      (createItem)="openCreateModal()"
+      (editItem)="openEditModal($event)"
+      (deleteItem)="delete($event)"
+    />
+  }
+</div>

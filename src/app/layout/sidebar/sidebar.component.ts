@@ -38,6 +38,7 @@ export interface NavItem {
   route?: string;
   icon: string;
   permission?: string;
+  adminOnly?: boolean;
   /** Oculta el ítem si el usuario tiene este permiso (p. ej. histórico vs vista global). */
   hideIfPermission?: string;
   groupId?: string;
@@ -77,6 +78,7 @@ export class SidebarComponent {
   readonly expandedGroups = signal<Record<string, boolean>>({
     tickets: true,
     inventario: true,
+    maestros: true,
   });
 
   readonly navItems: NavItem[] = [
@@ -99,7 +101,6 @@ export class SidebarComponent {
         { label: 'Todos los Tickets', route: '/app/tickets', icon: 'ticket', permission: 'Tickets.ViewAll' },
       ],
     },
-    { label: 'Equipos', route: '/app/equipment', icon: 'monitor', permission: 'Equipment.View' },
     { label: 'Asignaciones', route: '/app/assignments', icon: 'assignment', permission: 'Equipment.View' },
     {
       label: 'Inventario',
@@ -118,7 +119,57 @@ export class SidebarComponent {
       ],
     },
     { label: 'Proyectos', route: '/app/projects', icon: 'kanban', permission: 'Projects.View' },
-    { label: 'Reportes', route: '/app/reports', icon: 'reports', permission: 'Reports.Export' },
+    {
+      label: 'Maestros',
+      icon: 'settings',
+      groupId: 'maestros',
+      permission: 'Users.View',
+      adminOnly: true,
+      children: [
+        {
+          label: 'Equipos',
+          route: '/app/equipment',
+          icon: 'monitor',
+          permission: 'Equipment.View',
+          adminOnly: true,
+        },
+        {
+          label: 'Departamentos',
+          route: '/app/masters/departments',
+          icon: 'settings',
+          permission: 'Users.View',
+          adminOnly: true,
+        },
+        {
+          label: 'Marcas',
+          route: '/app/masters/brands',
+          icon: 'settings',
+          permission: 'Equipment.View',
+          adminOnly: true,
+        },
+        {
+          label: 'Modelos',
+          route: '/app/masters/models',
+          icon: 'settings',
+          permission: 'Equipment.View',
+          adminOnly: true,
+        },
+        {
+          label: 'Colores',
+          route: '/app/masters/colors',
+          icon: 'settings',
+          permission: 'Equipment.View',
+          adminOnly: true,
+        },
+      ],
+    },
+    {
+      label: 'Reportes',
+      route: '/app/reports',
+      icon: 'reports',
+      permission: 'Tickets.ViewAll',
+      adminOnly: true,
+    },
     { label: 'Usuarios', route: '/app/users', icon: 'users', permission: 'Users.View' },
     { label: 'Roles', route: '/app/roles', icon: 'shield', permission: 'Users.View' },
     { label: 'Organización', route: '/app/organization', icon: 'organization', permission: 'Organization.View' },
@@ -165,6 +216,9 @@ export class SidebarComponent {
   }
 
   private canShow(item: NavItem): boolean {
+    if (item.adminOnly && !this.sessionService.isAdmin()) {
+      return false;
+    }
     if (!item.permission) {
       return true;
     }
@@ -223,6 +277,11 @@ export class SidebarComponent {
     this.navigate.emit();
   }
 
+  private isEquipmentRoute(url: string): boolean {
+    const path = url.split('?')[0];
+    return /\/app\/equipment(\/|$)/.test(path);
+  }
+
   private syncExpandedFromUrl(url: string): void {
     const patch: Record<string, boolean> = {};
     if (url.includes('/tickets')) {
@@ -234,6 +293,9 @@ export class SidebarComponent {
       url.includes('/equipment-serialization')
     ) {
       patch['inventario'] = true;
+    }
+    if (url.includes('/masters') || this.isEquipmentRoute(url)) {
+      patch['maestros'] = true;
     }
     if (Object.keys(patch).length) {
       this.expandedGroups.update((state) => ({ ...state, ...patch }));

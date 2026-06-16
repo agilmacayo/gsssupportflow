@@ -10,6 +10,8 @@ export interface User {
   emailConfirmed: boolean;
   roleId: number;
   roleName: string;
+  departmentId?: number;
+  departmentName?: string;
 }
 
 export interface CreateUser {
@@ -20,6 +22,7 @@ export interface CreateUser {
   phone?: string;
   password: string;
   roleId: number;
+  departmentId: number;
   isActive?: boolean;
 }
 
@@ -29,6 +32,7 @@ export interface UpdateUser {
   lastName: string;
   phone?: string;
   roleId: number;
+  departmentId: number;
   isActive: boolean;
 }
 
@@ -42,6 +46,18 @@ export interface UpdateMyProfile {
 
 export interface Role {
   id: number;
+  name: string;
+  description?: string;
+}
+
+export interface DepartmentOption {
+  id: number;
+  name: string;
+  description?: string;
+  usersCount?: number;
+}
+
+export interface DepartmentPayload {
   name: string;
   description?: string;
 }

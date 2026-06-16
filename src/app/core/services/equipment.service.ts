@@ -1,5 +1,9 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
+import {
+  mapEquipmentAssignmentHistories,
+  mapEquipmentAssignments,
+} from '../../shared/utils/equipment-normalize.util';
 import {
   CreateEquipment,
   CreateEquipmentAssignment,
@@ -74,7 +78,9 @@ export class EquipmentService {
   }
 
   getAssignments(): Observable<EquipmentAssignment[]> {
-    return this.api.get<EquipmentAssignment[]>('/equipment/assignments').pipe(this.api.unwrap$());
+    return this.api
+      .get<EquipmentAssignment[]>('/equipment/assignments')
+      .pipe(this.api.unwrap$(), map(mapEquipmentAssignments));
   }
 
   createAssignment(dto: CreateEquipmentAssignment): Observable<EquipmentAssignment> {
@@ -88,6 +94,6 @@ export class EquipmentService {
   getAssignmentHistory(equipmentId: number): Observable<EquipmentAssignmentHistory[]> {
     return this.api
       .get<EquipmentAssignmentHistory[]>(`/equipment/${equipmentId}/assignment-history`)
-      .pipe(this.api.unwrap$());
+      .pipe(this.api.unwrap$(), map(mapEquipmentAssignmentHistories));
   }
 }

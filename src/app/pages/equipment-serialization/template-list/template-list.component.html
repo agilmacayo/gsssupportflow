@@ -1,14 +1,15 @@
 <div class="page-content">
   <app-page-header title="Serialización de Equipos" subtitle="Plantillas, especificaciones y registro de equipos serializados.">
     <ng-container *hasPermission="'Equipment.Create'">
-      <a mat-flat-button color="primary" routerLink="/app/equipment-serialization/new">New template</a>
+      <a class="btn-outline-gss" routerLink="/app/equipment-serialization/serialize/new">+ Serializar equipo</a>
+      <a class="btn-primary-gss" routerLink="/app/equipment-serialization/new">+ Nueva plantilla</a>
     </ng-container>
   </app-page-header>
-  @if (loading()) { <p>Loading...</p> } @else {
+  @if (loading()) { <p class="loading-text">Cargando plantillas...</p> } @else {
     <app-data-table
       [data]="items()"
       [columns]="columns"
-      exportFileName="templates"
+      exportFileName="plantillas-equipo"
       [rowClickable]="true"
       (rowSelect)="onRowSelect($event)"
     />

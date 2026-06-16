@@ -9,6 +9,7 @@ import { EquipmentService } from '../../../core/services/equipment.service';
 import { CatalogSelectComponent } from '../../../shared/components/catalog-select/catalog-select.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
+import { getApiErrorMessage } from '../../../core/utils/api-error-message';
 
 @Component({
   selector: 'app-serialize-form',
@@ -53,10 +54,11 @@ export class SerializeFormComponent implements OnInit {
     const dto = this.form.getRawValue() as CreateEquipment;
     this.equipmentService.create(dto).subscribe({
       next: () => {
-        this.confirm.success('Equipment serialized successfully.');
+        this.confirm.success('Equipo serializado correctamente');
         void this.router.navigate(['/app/equipment']);
       },
-      error: (err) => this.confirm.error(err.message ?? 'Failed to create equipment.'),
+      error: (err: unknown) =>
+        this.confirm.error(getApiErrorMessage(err, 'No se pudo crear el equipo')),
     });
   }
 }

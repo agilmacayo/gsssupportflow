@@ -1,9 +1,40 @@
-<div class="page-content">
-  <app-page-header title="Reportes" subtitle="Exporte reportes operativos del sistema." />
-  <form class="app-card form-grid" [formGroup]="form" (ngSubmit)="download()">
-    <mat-form-field appearance="outline"><mat-label>Tipo de reporte</mat-label>
-      <mat-select formControlName="reportType">@for (t of typeOptions; track t.value) { <mat-option [value]="t.value">{{ t.label }}</mat-option> }</mat-select>
-    </mat-form-field>
+<div class="page-content ticket-list-page reports-page">
+  <app-page-header
+    title="Reportes"
+    subtitle="Reporte de gestión de tickets para administración."
+  />
+
+  <form class="panel-card panel-card--compact form-grid report-filters" [formGroup]="form" (ngSubmit)="search()">
+    <div class="select-field">
+      <label for="report-technician">Técnico</label>
+      <select id="report-technician" formControlName="assignedUserId">
+        <option value="">Todos</option>
+        @for (tech of technicians(); track tech.id) {
+          <option [value]="tech.id">{{ tech.firstName }} {{ tech.lastName }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="select-field">
+      <label for="report-department">Departamento</label>
+      <select id="report-department" formControlName="departmentId">
+        <option value="">Todos</option>
+        @for (department of departments(); track department.id) {
+          <option [value]="department.id">{{ department.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="select-field">
+      <label for="report-status">Estado</label>
+      <select id="report-status" formControlName="status">
+        <option value="">Todos</option>
+        @for (status of statusOptions; track status.value) {
+          <option [value]="status.value">{{ status.label }}</option>
+        }
+      </select>
+    </div>
+
     <div class="date-field">
       <label for="report-from">Desde</label>
       <app-date-input inputId="report-from" formControlName="from" ariaLabel="Fecha desde" />
@@ -12,6 +43,34 @@
       <label for="report-to">Hasta</label>
       <app-date-input inputId="report-to" formControlName="to" ariaLabel="Fecha hasta" />
     </div>
-    <button mat-flat-button color="primary" type="submit" [disabled]="loading()">{{ loading() ? 'Generando...' : 'Descargar reporte' }}</button>
+
+    <div class="actions">
+      <button class="btn-primary-gss" type="submit" [disabled]="loading()">
+        {{ loading() ? 'Consultando...' : 'Consultar' }}
+      </button>
+      <button class="btn-outline-gss" type="button" (click)="clearFilters()" [disabled]="loading()">
+        Limpiar
+      </button>
+    </div>
   </form>
+
+  <section class="kpi-grid kpi-grid--compact">
+    @for (card of kpiCards(); track card.label) {
+      <article class="kpi-card" [style.--kpi-color]="card.color">
+        <div class="kpi-icon-wrap"><span class="kpi-icon-dot"></span></div>
+        <span class="kpi-value">{{ card.value }}</span>
+        <span class="kpi-label">{{ card.label }}</span>
+      </article>
+    }
+  </section>
+
+  <section class="panel-card panel-card--compact">
+    <h3 class="panel-title">Detalle de gestión</h3>
+    <app-data-table
+      [data]="rows()"
+      [columns]="columns"
+      [exportFileName]="exportName()"
+      [showActions]="false"
+    />
+  </section>
 </div>

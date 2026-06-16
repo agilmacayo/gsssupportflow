@@ -1,10 +1,18 @@
 <div class="page-content">
   <app-page-header title="Asignación de Equipos" subtitle="Asigna equipos a usuarios y gestiona sus responsables.">
-    <ng-container *hasPermission="'Equipment.Create'">
-      <a class="btn-primary-gss" routerLink="/app/assignments/new">+ Nueva Asignación</a>
+    <ng-container *hasPermission="'Equipment.Assign'">
+      <a class="btn-primary-gss" routerLink="/app/assignments/new">+ Nueva asignación</a>
     </ng-container>
   </app-page-header>
   @if (loading()) { <p class="loading-text">Cargando asignaciones...</p> } @else {
-    <app-data-table [data]="items()" [columns]="columns" exportFileName="assignments" />
+    <app-data-table
+      [data]="items()"
+      [columns]="columns"
+      exportFileName="asignaciones"
+      rowActionLabel="Finalizar"
+      [rowActionLabelFn]="endActionLabel"
+      [isRowActionDisabled]="isEndActionDisabled"
+      (rowAction)="endAssignment($event)"
+    />
   }
 </div>

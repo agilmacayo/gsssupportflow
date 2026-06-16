@@ -1,11 +1,7 @@
 /** Segmentos de ruta bajo /app deshabilitados temporalmente (menú y URL). */
 export const TEMPORARILY_DISABLED_APP_ROUTES = [
-  'equipment',
-  'assignments',
   'consumables',
-  'equipment-serialization',
   'inventory',
-  'reports',
   'roles',
   'settings',
 ] as const;

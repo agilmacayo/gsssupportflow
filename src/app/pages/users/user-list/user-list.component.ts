@@ -29,6 +29,7 @@ export class UserListComponent implements OnInit {
     { field: 'username', header: 'Usuario', sortable: true, filter: true },
     { field: 'firstName', header: 'Nombre', sortable: true, filter: true },
     { field: 'lastName', header: 'Apellido', sortable: true, filter: true },
+    { field: 'departmentName', header: 'Departamento', sortable: true, filter: true },
     { field: 'roleName', header: 'Rol', sortable: true },
     { field: 'isActive', header: 'Estado', sortable: true },
   ];

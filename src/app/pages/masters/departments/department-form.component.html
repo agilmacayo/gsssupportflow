@@ -1,0 +1,31 @@
+<div class="dialog-header">
+  <div class="header-text">
+    <h2>{{ isEdit ? 'Editar departamento' : 'Nuevo departamento' }}</h2>
+    <p>Complete los datos del departamento.</p>
+  </div>
+  <button type="button" class="close-btn" mat-dialog-close aria-label="Cerrar">
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+  </button>
+</div>
+
+<div class="body">
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="form-field">
+      <label>Nombre <span class="req">*</span></label>
+      <input type="text" formControlName="name" maxlength="100" />
+      @if (form.controls.name.touched && form.controls.name.errors?.['required']) {
+        <small class="field-error">El nombre es obligatorio.</small>
+      }
+    </div>
+    <div class="form-field">
+      <label>Descripción</label>
+      <textarea rows="3" formControlName="description"></textarea>
+    </div>
+    <div class="form-footer">
+      <button type="button" class="btn-cancel" mat-dialog-close [disabled]="saving()">Cancelar</button>
+      <button type="submit" class="btn-save" [disabled]="saving()">
+        {{ saving() ? 'Guardando...' : 'Guardar' }}
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal, Inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -8,7 +8,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { LucideEye, LucideEyeOff } from '@lucide/angular';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
-import { Role } from '../../../core/models/user.models';
+import { DepartmentOption, Role } from '../../../core/models/user.models';
 import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { UserService } from '../../../core/services/user.service';
 import { isProtectedUser } from '../../../shared/utils/protected-user';
@@ -204,6 +204,7 @@ export class UserFormComponent implements OnInit {
   readonly isEdit = signal(false);
   readonly isProtected = signal(false);
   readonly roles = signal<Role[]>([]);
+  readonly departments = signal<DepartmentOption[]>([]);
   readonly validationAlert = signal('');
   readonly showPassword = signal(false);
   private userId: number | null = null;
@@ -216,12 +217,14 @@ export class UserFormComponent implements OnInit {
     phone: [''],
     password: ['', [Validators.minLength(8)]],
     roleId: [0, [Validators.required, Validators.min(1)]],
+    departmentId: [0, [Validators.required, Validators.min(1)]],
     isActive: [true],
   });
 
   ngOnInit(): void {
     this.setupFieldTransforms();
     this.userService.getRoles().subscribe((r) => this.roles.set(r));
+    this.userService.getDepartments().subscribe((d) => this.departments.set(d));
     if (this.data?.id) {
       this.isEdit.set(true);
       this.userId = this.data.id;
@@ -234,6 +237,7 @@ export class UserFormComponent implements OnInit {
           lastName: u.lastName,
           phone: u.phone ?? '',
           roleId: u.roleId,
+          departmentId: u.departmentId ?? 0,
           isActive: u.isActive,
         });
         this.form.controls.username.disable();
@@ -254,6 +258,8 @@ export class UserFormComponent implements OnInit {
         this.validationAlert.set('La contraseña debe tener al menos 8 caracteres.');
       } else if (this.form.controls.roleId.errors?.['min']) {
         this.validationAlert.set('Debe seleccionar un rol válido.');
+      } else if (this.form.controls.departmentId.errors?.['min']) {
+        this.validationAlert.set('Debe seleccionar un departamento válido.');
       } else if (this.form.controls.email.errors?.['email']) {
         this.validationAlert.set('Ingrese un correo electrónico válido.');
       } else {
@@ -265,7 +271,8 @@ export class UserFormComponent implements OnInit {
     this.validationAlert.set('');
     this.loading.set(true);
     if (this.isEdit() && this.userId) {
-      const { email, firstName, lastName, phone, roleId, isActive } = this.form.getRawValue();
+      const { email, firstName, lastName, phone, roleId, departmentId, isActive } = this.form.getRawValue();
+      const selectedDepartmentId = Number(departmentId);
       this.userService
         .update(this.userId, {
           email: email.toLowerCase(),
@@ -273,10 +280,20 @@ export class UserFormComponent implements OnInit {
           lastName: lastName.toUpperCase(),
           phone,
           roleId: Number(roleId),
+          departmentId: selectedDepartmentId,
           isActive,
         })
         .subscribe({
-        next: () => this.onSaved(),
+        next: (updated) => {
+          if ((updated.departmentId ?? 0) !== selectedDepartmentId) {
+            this.loading.set(false);
+            this.confirmDialog.error(
+              'El departamento no se guardó. Debe publicar la API más reciente para habilitar este campo.',
+            );
+            return;
+          }
+          this.onSaved();
+        },
         error: (err: any) => this.onError(err),
       });
     } else {
@@ -295,13 +312,21 @@ export class UserFormComponent implements OnInit {
         lastName: raw.lastName.toUpperCase(),
         phone: raw.phone || undefined,
         roleId: Number(raw.roleId),
+        departmentId: Number(raw.departmentId),
         isActive: raw.isActive,
       };
 
-      console.log('Enviando DTO:', dto);
-
       this.userService.create(dto).subscribe({
-        next: () => this.onSaved(),
+        next: (created) => {
+          if ((created.departmentId ?? 0) !== dto.departmentId) {
+            this.loading.set(false);
+            this.confirmDialog.error(
+              'El usuario se creó, pero la API no guardó el departamento. Debe publicar la API más reciente.',
+            );
+            return;
+          }
+          this.onSaved();
+        },
         error: (err: any) => this.onError(err),
       });
     }
@@ -372,6 +397,7 @@ export class UserFormComponent implements OnInit {
     });
 
     this.form.controls.roleId.valueChanges.subscribe(() => this.validationAlert.set(''));
+    this.form.controls.departmentId.valueChanges.subscribe(() => this.validationAlert.set(''));
     this.form.controls.password.valueChanges.subscribe(() => this.validationAlert.set(''));
   }
 

@@ -6,7 +6,12 @@
       [columns]="columns"
       exportFileName="equipos"
       createLabel="Nuevo equipo"
+      [showActions]="true"
+      [canEdit]="canEditEquipment"
+      [canDelete]="canDeleteEquipment"
       (createItem)="openCreateEquipment()"
+      (editItem)="editEquipment($event)"
+      (deleteItem)="deleteEquipment($event)"
       [rowClickable]="true"
       (rowSelect)="onRowSelect($event)"
     />

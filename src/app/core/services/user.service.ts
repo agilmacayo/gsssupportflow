@@ -1,9 +1,12 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import {
   AppModule,
   CreateRole,
   CreateUser,
+  DepartmentPayload,
+  DepartmentOption,
   Role,
   RolePermission,
   SetRolePermissions,
@@ -43,6 +46,31 @@ export class UserService {
 
   getRoles(): Observable<Role[]> {
     return this.api.get<Role[]>('/users/roles').pipe(this.api.unwrap$());
+  }
+
+  getDepartments(): Observable<DepartmentOption[]> {
+    return this.api.get<DepartmentOption[]>('/catalogs/departments').pipe(
+      this.api.unwrap$(),
+      catchError((err: { status?: number }) => {
+        // Compatibilidad con API nueva que expone /users/departments.
+        if (err?.status === 404) {
+          return this.api.get<DepartmentOption[]>('/users/departments').pipe(this.api.unwrap$());
+        }
+        return throwError(() => err);
+      }),
+    );
+  }
+
+  createDepartment(dto: DepartmentPayload): Observable<DepartmentOption> {
+    return this.api.post<DepartmentOption>('/users/departments', dto).pipe(this.api.unwrap$());
+  }
+
+  updateDepartment(id: number, dto: DepartmentPayload): Observable<DepartmentOption> {
+    return this.api.put<DepartmentOption>(`/users/departments/${id}`, dto).pipe(this.api.unwrap$());
+  }
+
+  deleteDepartment(id: number): Observable<boolean> {
+    return this.api.delete<boolean>(`/users/departments/${id}`).pipe(this.api.unwrap$());
   }
 
   createRole(dto: CreateRole): Observable<Role> {

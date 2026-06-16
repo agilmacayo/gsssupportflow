@@ -1,0 +1,19 @@
+<div class="page-content">
+  <app-page-header [title]="config.title" [subtitle]="config.subtitle" />
+  @if (loading()) {
+    <p class="loading-text">Cargando...</p>
+  } @else {
+    <app-data-table
+      [data]="items()"
+      [columns]="columns()"
+      [exportFileName]="config.exportFileName"
+      [createLabel]="config.createLabel"
+      [showActions]="true"
+      [canEdit]="canEdit"
+      [canDelete]="canDelete"
+      (createItem)="openCreateModal()"
+      (editItem)="openEditModal($event)"
+      (deleteItem)="delete($event)"
+    />
+  }
+</div>

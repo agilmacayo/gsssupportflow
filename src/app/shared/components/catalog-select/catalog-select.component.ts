@@ -26,9 +26,45 @@ import { CatalogService } from '../../../core/services/catalog.service';
       (onBlur)="onTouchedFn()"
       [disabled]="disabled"
       [loading]="loading()"
-      class="w-full"
+      class="catalog-select-field w-full"
     />
   `,
+  styles: [`
+    :host {
+      display: block;
+      width: 100%;
+    }
+
+    :host ::ng-deep .catalog-select-field.p-select {
+      width: 100%;
+      min-height: 2.75rem;
+      align-items: center;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      box-shadow: none;
+    }
+
+    :host ::ng-deep .catalog-select-field .p-select-label {
+      min-height: 2.75rem;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      font-size: 0.9375rem;
+      line-height: 1.25;
+      color: #0f172a;
+    }
+
+    :host ::ng-deep .catalog-select-field .p-select-dropdown {
+      width: 2.75rem;
+      color: #64748b;
+    }
+
+    :host ::ng-deep .catalog-select-field.p-focus {
+      border-color: #0061d5;
+      box-shadow: 0 0 0 3px rgba(0, 97, 213, 0.1);
+    }
+  `],
 })
 export class CatalogSelectComponent implements ControlValueAccessor, OnInit {
   private readonly catalogService = inject(CatalogService);

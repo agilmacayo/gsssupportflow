@@ -1,22 +1,38 @@
-<app-page-header title="Nueva Serialización de Equipo" subtitle="Registre un nuevo equipo en el inventario serializado." />
-<form class="app-card form-grid" [formGroup]="form" (ngSubmit)="submit()">
-  <label>Internal Code<input formControlName="internalCode" /></label>
-  <label>Serial<input formControlName="serial" (blur)="updateQr()" /></label>
-  <label>Barcode<input formControlName="barcode" /></label>
-  <label>Template
-    <select formControlName="templateId">
-      <option [ngValue]="null">Select</option>
-      @for (t of templates(); track t.id) {
-        <option [ngValue]="t.id">{{ t.name }}</option>
-      }
-    </select>
-  </label>
-  <app-catalog-select formControlName="brandId" resource="brands" placeholder="Brand" />
-  <app-catalog-select formControlName="modelId" resource="models" placeholder="Model" />
-  <app-catalog-select formControlName="colorId" resource="colors" placeholder="Color" />
-  <app-catalog-select formControlName="locationId" resource="locations" placeholder="Location" />
-  @if (qrDataUrl()) {
-    <div class="qr-preview"><img [src]="qrDataUrl()" alt="QR label" /></div>
-  }
-  <button mat-flat-button color="primary" type="submit">Create Equipment</button>
-</form>
+<div class="page-content">
+  <app-page-header title="Nueva serialización" subtitle="Registre un equipo en el inventario serializado." />
+  <form class="panel-card panel-card--compact form-grid" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="form-field">
+      <label>Código interno</label>
+      <input formControlName="internalCode" />
+    </div>
+    <div class="form-field">
+      <label>Serial</label>
+      <input formControlName="serial" (blur)="updateQr()" />
+    </div>
+    <div class="form-field">
+      <label>Código de barras</label>
+      <input formControlName="barcode" />
+    </div>
+    <div class="form-field">
+      <label>Plantilla</label>
+      <select formControlName="templateId">
+        <option [ngValue]="null">Seleccione una plantilla</option>
+        @for (t of templates(); track t.id) {
+          <option [ngValue]="t.id">{{ t.name }}</option>
+        }
+      </select>
+    </div>
+    <app-catalog-select formControlName="brandId" resource="brands" placeholder="Marca" />
+    <app-catalog-select formControlName="modelId" resource="models" placeholder="Modelo" />
+    <app-catalog-select formControlName="colorId" resource="colors" placeholder="Color" />
+    <app-catalog-select formControlName="locationId" resource="locations" placeholder="Ubicación" />
+    @if (qrDataUrl()) {
+      <div class="qr-preview full-width">
+        <img [src]="qrDataUrl()" alt="Código QR del serial" />
+      </div>
+    }
+    <div class="actions full-width">
+      <button class="btn-primary-gss" type="submit">Crear equipo</button>
+    </div>
+  </form>
+</div>

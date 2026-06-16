@@ -1,17 +1,18 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { DateInputComponent } from '../../../shared/components/date-input/date-input.component';
+import { CatalogSelectComponent } from '../../../shared/components/catalog-select/catalog-select.component';
 import { EquipmentStatus } from '../../../core/models/enums';
 import { equipmentStatusOptions } from '../../../shared/utils/display-labels';
 import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { EquipmentService } from '../../../core/services/equipment.service';
+import { getApiErrorMessage } from '../../../core/utils/api-error-message';
 
 @Component({
   selector: 'app-equipment-form',
   standalone: true,
-  imports: [ReactiveFormsModule, MatDialogModule, DateInputComponent],
+  imports: [ReactiveFormsModule, FormsModule, MatDialogModule, CatalogSelectComponent],
   templateUrl: './equipment-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
@@ -87,13 +88,23 @@ import { EquipmentService } from '../../../core/services/equipment.service';
       color: #dc2626;
     }
     .form-field input:not(.date-input-field),
+    .form-field select,
+    .form-field app-catalog-select {
+      display: block;
+      width: 100%;
+    }
+
+    .form-field input:not(.date-input-field),
     .form-field select {
+      min-height: 2.75rem;
       padding: 0.75rem 1rem;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
       font-size: 0.9375rem;
+      line-height: 1.25;
       font-family: inherit;
       background: #fff;
+      box-sizing: border-box;
     }
     .form-field input:not(.date-input-field):focus,
     .form-field select:focus {
@@ -164,13 +175,10 @@ export class EquipmentFormComponent implements OnInit {
     internalCode: ['', Validators.required],
     serial: ['', Validators.required],
     barcode: [''],
-    templateId: [0, Validators.required],
-    brandId: [0, Validators.required],
-    modelId: [0, Validators.required],
-    colorId: [0, Validators.required],
+    brandId: [null as number | null, Validators.required],
+    modelId: [null as number | null, Validators.required],
+    colorId: [null as number | null, Validators.required],
     status: [EquipmentStatus.Available, Validators.required],
-    locationId: [0, Validators.required],
-    purchaseDate: [''],
   });
 
   ngOnInit(): void {
@@ -179,7 +187,17 @@ export class EquipmentFormComponent implements OnInit {
     if (id) {
       this.isEdit.set(true);
       this.equipmentId = +id;
-      this.equipmentService.getById(this.equipmentId).subscribe((e) => this.form.patchValue(e));
+      this.equipmentService.getById(this.equipmentId).subscribe((e) => {
+        this.form.patchValue({
+          internalCode: e.internalCode,
+          serial: e.serial,
+          barcode: e.barcode ?? '',
+          brandId: e.brandId,
+          modelId: e.modelId,
+          colorId: e.colorId,
+          status: e.status,
+        });
+      });
     }
   }
 
@@ -191,7 +209,16 @@ export class EquipmentFormComponent implements OnInit {
     }
     this.validationAlert.set('');
     this.loading.set(true);
-    const dto = this.form.getRawValue();
+    const raw = this.form.getRawValue();
+    const dto = {
+      internalCode: raw.internalCode.trim(),
+      serial: raw.serial.trim(),
+      barcode: raw.barcode?.trim() || undefined,
+      brandId: Number(raw.brandId),
+      modelId: Number(raw.modelId),
+      colorId: Number(raw.colorId),
+      status: raw.status,
+    };
     const req =
       this.isEdit() && this.equipmentId
         ? this.equipmentService.update(this.equipmentId, dto)
@@ -207,9 +234,9 @@ export class EquipmentFormComponent implements OnInit {
           void this.router.navigate(['/app/equipment', e.id]);
         }
       },
-      error: (err: Error) => {
+      error: (err: unknown) => {
         this.loading.set(false);
-        this.confirmDialog.error(err.message || 'No se pudo guardar el equipo');
+        this.confirmDialog.error(getApiErrorMessage(err, 'No se pudo guardar el equipo'));
       },
     });
   }

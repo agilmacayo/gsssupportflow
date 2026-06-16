@@ -14,6 +14,6 @@ export default [
     loadComponent: () =>
       import('./assignment-form/assignment-form.component').then((m) => m.AssignmentFormComponent),
     canActivate: [permissionGuard],
-    data: { permissions: ['Equipment.Create'] },
+    data: { permissions: ['Equipment.Assign'] },
   },
 ] satisfies Routes;

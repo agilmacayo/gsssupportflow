@@ -3,7 +3,9 @@ export interface CatalogItem {
   name: string;
   description?: string;
   brandId?: number;
+  brandName?: string;
   categoryId?: number;
+  hexCode?: string;
 }
 
 export interface CreateCatalogItem {
@@ -11,6 +13,17 @@ export interface CreateCatalogItem {
   description?: string;
   brandId?: number;
   categoryId?: number;
+  hexCode?: string;
+}
+
+export type EquipmentCatalogResource = 'brands' | 'models' | 'colors';
+
+export interface CatalogMasterConfig {
+  resource: EquipmentCatalogResource;
+  title: string;
+  subtitle: string;
+  exportFileName: string;
+  createLabel: string;
 }
 
 export type CatalogResource =

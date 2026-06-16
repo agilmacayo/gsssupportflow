@@ -28,12 +28,16 @@
         <input type="text" formControlName="barcode" />
       </div>
       <div class="form-field">
-        <label>ID de plantilla <span class="req">*</span></label>
-        <input type="number" formControlName="templateId" />
+        <label>Marca <span class="req">*</span></label>
+        <app-catalog-select formControlName="brandId" resource="brands" placeholder="Seleccione marca" />
       </div>
       <div class="form-field">
-        <label>Fecha de compra</label>
-        <app-date-input formControlName="purchaseDate" ariaLabel="Fecha de compra" />
+        <label>Modelo <span class="req">*</span></label>
+        <app-catalog-select formControlName="modelId" resource="models" placeholder="Seleccione modelo" />
+      </div>
+      <div class="form-field">
+        <label>Color <span class="req">*</span></label>
+        <app-catalog-select formControlName="colorId" resource="colors" placeholder="Seleccione color" />
       </div>
       <div class="form-field">
         <label>Estado <span class="req">*</span></label>

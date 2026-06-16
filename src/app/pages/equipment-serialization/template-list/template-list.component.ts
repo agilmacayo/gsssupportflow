@@ -24,11 +24,10 @@ export class TemplateListComponent implements OnInit {
   readonly loading = signal(true);
 
   readonly columns: TableColumn<TemplateRow>[] = [
-    { field: 'id', header: 'ID', sortable: true },
-    { field: 'name', header: 'Name', sortable: true, filter: true },
+    { field: 'name', header: 'Nombre', sortable: true, filter: true },
     { field: 'cpu', header: 'CPU', sortable: true },
     { field: 'ram', header: 'RAM', sortable: true },
-    { field: 'storage', header: 'Storage', sortable: true },
+    { field: 'storage', header: 'Almacenamiento', sortable: true },
   ];
 
   ngOnInit(): void {

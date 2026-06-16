@@ -26,25 +26,30 @@ export interface Equipment {
   internalCode: string;
   serial: string;
   barcode?: string;
-  templateId: number;
+  templateId?: number;
   brandId: number;
   modelId: number;
   colorId: number;
   status: EquipmentStatus;
-  locationId: number;
+  locationId?: number;
   purchaseDate?: string;
+  templateName?: string;
+  brandName?: string;
+  modelName?: string;
+  colorName?: string;
+  locationName?: string;
 }
 
 export interface CreateEquipment {
   internalCode: string;
   serial: string;
   barcode?: string;
-  templateId: number;
+  templateId?: number;
   brandId: number;
   modelId: number;
   colorId: number;
   status: EquipmentStatus;
-  locationId: number;
+  locationId?: number;
   purchaseDate?: string;
 }
 
@@ -66,12 +71,15 @@ export interface CreateEquipmentComponent {
 export interface EquipmentAssignment {
   id: number;
   equipmentId: number;
+  equipmentCode?: string;
   assignmentType: AssignmentType;
   userId?: number;
   departmentId?: number;
-  locationId?: number;
-  assignedAt: string;
-  endedAt?: string;
+  userName?: string;
+  departmentName?: string;
+  startDate: string;
+  endDate?: string;
+  observation?: string;
 }
 
 export interface CreateEquipmentAssignment {
@@ -79,13 +87,21 @@ export interface CreateEquipmentAssignment {
   assignmentType: AssignmentType;
   userId?: number;
   departmentId?: number;
-  locationId?: number;
+  startDate: string;
+  observation?: string;
 }
 
 export interface EquipmentAssignmentHistory {
   id: number;
   equipmentId: number;
   assignmentType: AssignmentType;
-  assignedAt: string;
-  endedAt?: string;
+  userId?: number;
+  departmentId?: number;
+  userName?: string;
+  departmentName?: string;
+  startDate: string;
+  endDate?: string;
+  observation?: string;
+  recordedAt?: string;
+  recordedByUserName?: string;
 }

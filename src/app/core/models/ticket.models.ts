@@ -98,3 +98,37 @@ export interface TicketAttachment {
   fileSize: number;
   uploadedAt: string;
 }
+
+export interface TicketManagementReportFilters {
+  assignedUserId?: number;
+  departmentId?: number;
+  status?: TicketStatusCode;
+  from?: string;
+  to?: string;
+}
+
+export interface TicketManagementReportRow {
+  id: number;
+  publicId: string;
+  title: string;
+  ticketTypeName: string;
+  ticketPriorityName: string;
+  status: TicketStatusCode;
+  createdAt: string;
+  closedAt?: string;
+  assignedUserId?: number;
+  assignedUserName: string;
+  departmentId?: number;
+  departmentName: string;
+  resolutionHours?: number;
+}
+
+export interface TicketManagementReport {
+  items: TicketManagementReportRow[];
+  totalTickets: number;
+  closedTickets: number;
+  openTickets: number;
+  inProgressTickets: number;
+  pendingTickets: number;
+  avgResolutionHours: number;
+}

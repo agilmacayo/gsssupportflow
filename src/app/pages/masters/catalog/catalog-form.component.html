@@ -1,0 +1,53 @@
+<div class="dialog-header">
+  <div class="header-text">
+    <h2>{{ isEdit ? 'Editar' : 'Nueva' }} {{ titleMap[data.resource] }}</h2>
+    <p>Complete los datos del catálogo.</p>
+  </div>
+  <button type="button" class="close-btn" mat-dialog-close aria-label="Cerrar">
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+  </button>
+</div>
+
+<div class="body">
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    @if (showBrandField()) {
+      <div class="form-field">
+        <label>Marca <span class="req">*</span></label>
+        <select formControlName="brandId">
+          <option [ngValue]="null">Seleccione una marca</option>
+          @for (brand of brands(); track brand.id) {
+            <option [ngValue]="brand.id">{{ brand.name }}</option>
+          }
+        </select>
+        @if (form.controls.brandId.touched && form.controls.brandId.errors?.['required']) {
+          <small class="field-error">La marca es obligatoria.</small>
+        }
+      </div>
+    }
+
+    <div class="form-field">
+      <label>Nombre <span class="req">*</span></label>
+      <input type="text" formControlName="name" maxlength="100" />
+      @if (form.controls.name.touched && form.controls.name.errors?.['required']) {
+        <small class="field-error">El nombre es obligatorio.</small>
+      }
+    </div>
+
+    @if (showHexField()) {
+      <div class="form-field">
+        <label>Código hexadecimal</label>
+        <div class="hex-row">
+          <input type="color" [value]="form.controls.hexCode.value || '#000000'" (input)="form.controls.hexCode.setValue($any($event.target).value)" />
+          <input type="text" formControlName="hexCode" placeholder="#RRGGBB" maxlength="7" />
+        </div>
+      </div>
+    }
+
+    <div class="form-footer">
+      <button type="button" class="btn-cancel" mat-dialog-close [disabled]="saving()">Cancelar</button>
+      <button type="submit" class="btn-save" [disabled]="saving()">
+        {{ saving() ? 'Guardando...' : 'Guardar' }}
+      </button>
+    </div>
+  </form>
+</div>

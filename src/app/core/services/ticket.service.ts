@@ -10,9 +10,12 @@ import {
   TicketComment,
   TicketCommentAttachment,
   TicketHistory,
+  TicketManagementReport,
+  TicketManagementReportFilters,
   UpdateTicket,
   UpdateTicketStatus,
 } from '../models/ticket.models';
+import { TicketStatusCode } from '../models/enums';
 import {
   mapTicketComment,
   mapTicketCommentAttachment,
@@ -36,6 +39,28 @@ export class TicketService {
   /** Casos abiertos sin asignar (filtrado en API). */
   getTakeCases(): Observable<Ticket[]> {
     return this.api.get<Ticket[]>('/tickets/take-cases').pipe(this.api.unwrap$(), map(mapTickets));
+  }
+
+  getManagementReport(filters: TicketManagementReportFilters): Observable<TicketManagementReport> {
+    const params: Record<string, string | number | boolean> = {};
+    if (filters.assignedUserId != null) {
+      params['assignedUserId'] = filters.assignedUserId;
+    }
+    if (filters.departmentId != null) {
+      params['departmentId'] = filters.departmentId;
+    }
+    if (filters.status != null && Number(filters.status) > 0) {
+      params['status'] = Number(filters.status as TicketStatusCode);
+    }
+    if (filters.from) {
+      params['from'] = filters.from;
+    }
+    if (filters.to) {
+      params['to'] = filters.to;
+    }
+    return this.api
+      .get<TicketManagementReport>('/tickets/management-report', params)
+      .pipe(this.api.unwrap$());
   }
 
   /** Tickets asignados al técnico autenticado que no están cerrados (filtrado en API). */

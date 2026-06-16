@@ -24,9 +24,9 @@
             <div><dt>Número de serie</dt><dd>{{ e.serial }}</dd></div>
             <div><dt>Código de barras</dt><dd>{{ e.barcode ?? '—' }}</dd></div>
             <div><dt>Estado</dt><dd><span class="badge-pill" [class]="statusClass(e.status)">{{ statusLabel(e.status) }}</span></dd></div>
-            <div><dt>Plantilla ID</dt><dd>{{ e.templateId }}</dd></div>
-            <div><dt>Ubicación ID</dt><dd>{{ e.locationId }}</dd></div>
-            <div><dt>Fecha de compra</dt><dd>{{ formatDate(e.purchaseDate) }}</dd></div>
+            <div><dt>Marca</dt><dd>{{ e.brandName ?? e.brandId }}</dd></div>
+            <div><dt>Modelo</dt><dd>{{ e.modelName ?? e.modelId }}</dd></div>
+            <div><dt>Color</dt><dd>{{ e.colorName ?? e.colorId }}</dd></div>
           </dl>
 
           <h3 class="panel-title section-gap">Componentes</h3>
@@ -54,10 +54,13 @@
                 <li>
                   <span class="timeline-dot"></span>
                   <div class="timeline-body">
-                    <strong>Asignación {{ h.endedAt ? 'finalizada' : 'activa' }}</strong>
-                    <span>Tipo {{ h.assignmentType }} · {{ formatDate(h.assignedAt) }}</span>
-                    @if (h.endedAt) {
-                      <span class="ended">Fin: {{ formatDate(h.endedAt) }}</span>
+                    <strong>Asignación {{ h.endDate ? 'finalizada' : 'activa' }}</strong>
+                    <span>
+                      {{ h.userName ?? h.departmentName ?? 'Sin responsable' }}
+                      · {{ formatDate(h.startDate) }}
+                    </span>
+                    @if (h.endDate) {
+                      <span class="ended">Fin: {{ formatDate(h.endDate) }}</span>
                     }
                   </div>
                 </li>

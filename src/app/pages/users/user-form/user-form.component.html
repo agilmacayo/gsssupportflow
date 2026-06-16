@@ -103,6 +103,16 @@
         }
       </div>
       <div class="form-field full-width">
+        <label>Departamento <span class="req">*</span></label>
+        <select formControlName="departmentId">
+          <option value="0" disabled>Seleccione un departamento</option>
+          @for (d of departments(); track d.id) { <option [value]="d.id">{{ d.name }}</option> }
+        </select>
+        @if (form.controls.departmentId.touched && form.controls.departmentId.errors?.['min']) {
+          <small style="color:#b91c1c;">Seleccione un departamento válido.</small>
+        }
+      </div>
+      <div class="form-field full-width">
         <label style="display:flex;align-items:center;gap:.5rem;font-weight:500;">
           <input type="checkbox" formControlName="isActive" />
           Usuario activo

@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { adminOnlyGuard } from './core/guards/admin-only.guard';
 import { authGuard } from './core/guards/auth.guard';
 import { endUserGuard } from './core/guards/end-user.guard';
 import { featureDisabledGuard } from './core/guards/feature-disabled.guard';
@@ -30,17 +31,14 @@ export const routes: Routes = [
       },
       {
         path: 'equipment',
-        canActivate: [featureDisabledGuard],
         loadChildren: () => import('./pages/equipment/equipment.routes'),
       },
       {
         path: 'equipment-serialization',
-        canActivate: [featureDisabledGuard],
         loadChildren: () => import('./pages/equipment-serialization/equipment-serialization.routes'),
       },
       {
         path: 'assignments',
-        canActivate: [featureDisabledGuard],
         loadChildren: () => import('./pages/assignments/assignments.routes'),
       },
       {
@@ -78,6 +76,11 @@ export const routes: Routes = [
       {
         path: 'my-account',
         loadChildren: () => import('./pages/my-account/my-account.routes'),
+      },
+      {
+        path: 'masters',
+        canActivate: [adminOnlyGuard],
+        loadChildren: () => import('./pages/masters/masters.routes'),
       },
       {
         path: 'settings',

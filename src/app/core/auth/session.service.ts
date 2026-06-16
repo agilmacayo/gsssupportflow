@@ -25,6 +25,14 @@ export class SessionService {
     return role === 'technician' || role === 'tecnico';
   });
 
+  readonly isAdmin = computed(() => {
+    if (this.isMasterAdmin()) {
+      return true;
+    }
+    const role = this.normalizeRoleName(this.currentUserSignal()?.roleName);
+    return role === 'admin' || role === 'administrador';
+  });
+
   /** Rol solicitante (Usuario/User): solo Mis Tickets en el menú. */
   readonly isEndUser = computed(() => {
     if (this.isMasterAdmin() || this.isTechnician()) {
