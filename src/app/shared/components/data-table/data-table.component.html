@@ -69,7 +69,12 @@
     </tr>
   </ng-template>
   <ng-template pTemplate="body" let-row>
-    <tr [class.cursor-pointer]="rowClickable" (click)="onRowClick(row)">
+    <tr
+      [class.cursor-pointer]="rowClickable"
+      [class.row-highlight-pulse]="rowHighlighted(row)"
+      [attr.data-row-key]="rowTrackKey(row)"
+      (click)="onRowClick(row)"
+    >
       @for (col of visibleColumns; track col.field) {
         <td
           [class.cell-with-view-col]="isViewDetailInColumn(col.field)"

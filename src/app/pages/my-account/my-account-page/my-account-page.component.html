@@ -19,6 +19,43 @@
             @if (profileAlert()) {
               <div class="alert-error">{{ profileAlert() }}</div>
             }
+            @if (photoAlert()) {
+              <div class="alert-error">{{ photoAlert() }}</div>
+            }
+
+            <div class="profile-photo-section">
+              <app-user-avatar
+                [photoUrl]="profilePhotoUrl()"
+                [name]="displayName()"
+                [cacheVersion]="profilePhotoVersion()"
+                size="lg"
+              />
+              <div class="profile-photo-actions">
+                <label class="btn-photo" [class.btn-photo--disabled]="uploadingPhoto()">
+                  <svg lucideCamera [size]="16" aria-hidden="true" />
+                  {{ uploadingPhoto() ? 'Subiendo...' : 'Cambiar foto' }}
+                  <input
+                    type="file"
+                    accept=".png,.jpg,.jpeg,.webp,.gif,image/png,image/jpeg,image/webp,image/gif"
+                    [disabled]="uploadingPhoto()"
+                    (change)="onPhotoSelected($event)"
+                    hidden
+                  />
+                </label>
+                @if (profilePhotoUrl()) {
+                  <button
+                    type="button"
+                    class="btn-photo btn-photo--danger"
+                    [disabled]="uploadingPhoto()"
+                    (click)="removeProfilePhoto()"
+                  >
+                    <svg lucideTrash2 [size]="16" aria-hidden="true" />
+                    Quitar foto
+                  </button>
+                }
+                <small class="field-hint">PNG, JPG, WEBP o GIF. Máximo 5 MB.</small>
+              </div>
+            </div>
 
             <div class="form-grid form-grid--profile">
               <div class="form-field">

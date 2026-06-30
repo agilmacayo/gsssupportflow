@@ -21,7 +21,6 @@ import {
 } from '../../../shared/components/file-upload/file-upload.component';
 import { EmojiPickerComponent } from '../../../shared/components/emoji-picker/emoji-picker.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
-import { SecureApiImageComponent } from '../../../shared/components/secure-api-image/secure-api-image.component';
 import { AttachmentViewerService } from '../../../shared/services/attachment-viewer.service';
 import { insertEmojiInNgxEditor } from '../../../shared/utils/emoji-insert.util';
 import {
@@ -62,6 +61,7 @@ import {
 } from '../../../shared/utils/ticket-access';
 import { plainTextFromHtml } from '../ticket-form/ticket-form.validators';
 import { TicketCommentItemComponent } from '../ticket-comment-item/ticket-comment-item.component';
+import { SecureApiImageComponent } from '../../../shared/components/secure-api-image/secure-api-image.component';
 import { TicketCommentAccessContext } from '../../../shared/utils/ticket-comment-access.util';
 import {
   enrichTicketHistoryList,
@@ -93,9 +93,9 @@ import {
     NgxEditorMenuComponent,
     HasPermissionDirective,
     TicketCommentItemComponent,
+    SecureApiImageComponent,
     EmojiPickerComponent,
     FileUploadComponent,
-    SecureApiImageComponent,
     MatDialogModule,
   ],
   templateUrl: './ticket-detail.component.html',
@@ -116,8 +116,8 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
   private readonly attachmentViewer = inject(AttachmentViewerService);
 
   readonly ticket = signal<Ticket | null>(null);
-  readonly attachments = signal<TicketAttachment[]>([]);
   readonly comments = signal<TicketComment[]>([]);
+  readonly attachments = signal<TicketAttachment[]>([]);
   readonly history = signal<TicketHistory[]>([]);
   readonly assignableUsers = signal<User[]>([]);
   readonly loading = signal(true);
@@ -144,6 +144,7 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
 
   readonly formatDateTime = formatDateTimeEs;
   readonly priorityClass = ticketPriorityBadgeClass;
+  readonly formatAttachmentSize = formatAttachmentBytes;
   readonly canAddComment = computed(() => {
     if (!this.permissionService.hasPermission('Tickets.Comment')) {
       return false;
@@ -660,20 +661,19 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
     return isImageAttachmentType(file.contentType, file.fileName);
   }
 
-  formatAttachmentSize(bytes: number): string {
-    return formatAttachmentBytes(bytes);
+  ticketAttachmentFetchUrl(file: TicketAttachment): string | undefined {
+    return file.downloadUrl;
   }
 
   openTicketAttachments(index = 0): void {
-    const files = this.attachments();
-    if (!files.length) {
+    const list = this.attachments();
+    if (!list.length) {
       return;
     }
-    const viewerFiles: AttachmentViewerFile[] = files.map((f) => ({
+    const viewerFiles: AttachmentViewerFile[] = list.map((f) => ({
       fileName: f.fileName,
       contentType: f.contentType,
       fileSize: f.fileSize,
-      previewUrl: f.previewUrl,
       downloadUrl: f.downloadUrl,
     }));
     this.attachmentViewer.open(viewerFiles, index);

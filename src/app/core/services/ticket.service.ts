@@ -21,7 +21,7 @@ import {
   mapTicketCommentAttachment,
 } from '../../shared/utils/ticket-comment-normalize.util';
 import { mapTicket, mapTickets } from '../../shared/utils/ticket-normalize.util';
-import { mapTicketAttachment } from '../../shared/utils/ticket-attachment-normalize.util';
+import { normalizeTicketAttachments } from '../../shared/utils/ticket-attachment-normalize.util';
 import {
   isTicketInternalId,
   isTicketPublicId,
@@ -263,11 +263,12 @@ export class TicketService {
   }
 
   getAttachments(publicId: string): Observable<TicketAttachment[]> {
-    const normalized = ticketPublicIdFromApi(publicId);
-    return this.api.get<TicketAttachment[]>(`/tickets/${normalized}/attachments`).pipe(
-      this.api.unwrap$(),
-      map((list) => (list ?? []).map((item) => mapTicketAttachment(item, normalized))),
-    );
+    return this.api
+      .get<TicketAttachment[]>(`/tickets/${publicId}/attachments`)
+      .pipe(
+        this.api.unwrap$(),
+        map((list) => normalizeTicketAttachments(list, publicId)),
+      );
   }
 
   uploadAttachment(publicId: string, file: File): Observable<TicketAttachment> {

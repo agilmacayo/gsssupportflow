@@ -24,7 +24,10 @@ import {
   isCommentEdited,
 } from '../../../shared/utils/ticket-comment-access.util';
 import { insertTextInTextarea } from '../../../shared/utils/emoji-insert.util';
-import { isTicketCommentPlaceholderContent } from '../../../shared/utils/ticket-comment-normalize.util';
+import {
+  resolveTicketCommentDisplayHtml,
+  shouldShowTicketCommentBody,
+} from '../../../shared/utils/ticket-comment-normalize.util';
 import { htmlToPlainText } from '../../../shared/utils/ticket-comment-tree.util';
 import { plainTextFromHtml } from '../ticket-form/ticket-form.validators';
 
@@ -52,7 +55,6 @@ export class TicketCommentItemComponent {
   readonly savingReply = input(false);
   readonly savingEdit = input(false);
   readonly deletingId = input<number | null>(null);
-  readonly placeholderOnly = input(false);
 
   readonly replyClick = output<TicketComment>();
   readonly cancelReply = output<void>();
@@ -105,6 +107,14 @@ export class TicketCommentItemComponent {
     return this.deletingId() === this.comment().id;
   }
 
+  showCommentBody(): boolean {
+    return shouldShowTicketCommentBody(this.comment().content, this.isDeleted());
+  }
+
+  commentBodyHtml(): string {
+    return resolveTicketCommentDisplayHtml(this.comment().content, this.isDeleted());
+  }
+
   showReplyAction(): boolean {
     return this.canReply() && !this.isDeleted() && !this.isEditOpen();
   }
@@ -123,10 +133,6 @@ export class TicketCommentItemComponent {
 
   isImage(file: TicketCommentAttachment): boolean {
     return isImageAttachmentType(file.contentType, file.fileName);
-  }
-
-  isPlaceholderContent(c: TicketComment): boolean {
-    return isTicketCommentPlaceholderContent(c.content);
   }
 
   formatSize(bytes: number): string {

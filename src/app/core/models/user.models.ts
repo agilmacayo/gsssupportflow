@@ -12,6 +12,7 @@ export interface User {
   roleName: string;
   departmentId?: number;
   departmentName?: string;
+  profilePhotoUrl?: string;
 }
 
 export interface CreateUser {

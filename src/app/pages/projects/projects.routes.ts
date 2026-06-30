@@ -6,7 +6,7 @@ export default [
     path: '',
     loadComponent: () => import('./project-list/project-list.component').then((m) => m.ProjectListComponent),
     canActivate: [permissionGuard],
-    data: { permissions: ['Projects.View'] },
+    data: { permissions: ['Projects.View', 'Projects.Edit'] },
   },
   {
     path: ':id/board',
@@ -17,6 +17,6 @@ export default [
     path: ':id',
     loadComponent: () => import('./project-detail/project-detail.component').then((m) => m.ProjectDetailComponent),
     canActivate: [permissionGuard],
-    data: { permissions: ['Projects.View'] },
+    data: { permissions: ['Projects.View', 'Projects.Edit'] },
   },
 ] satisfies Routes;

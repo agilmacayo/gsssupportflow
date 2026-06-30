@@ -54,6 +54,10 @@ export class DataTableComponent<T extends object> implements OnChanges {
   @Input() enableDeleteAction = true;
   /** Si es true, al hacer clic en la fila se emite rowSelect. */
   @Input() rowClickable = false;
+  /** Resalta filas que cumplan la condición (p. ej. notificación recién abierta). */
+  @Input() isRowHighlighted: ((row: T) => boolean) | null = null;
+  /** Atributo data-row-key por fila (scroll / identificación). */
+  @Input() rowTrackKeyFn: ((row: T) => string) | null = null;
 
   rowSelect = output<T>();
   viewDetail = output<T>();
@@ -170,5 +174,13 @@ export class DataTableComponent<T extends object> implements OnChanges {
     if (this.rowClickable) {
       this.rowSelect.emit(row);
     }
+  }
+
+  rowHighlighted(row: T): boolean {
+    return this.isRowHighlighted ? this.isRowHighlighted(row) : false;
+  }
+
+  rowTrackKey(row: T): string | null {
+    return this.rowTrackKeyFn ? this.rowTrackKeyFn(row) : null;
   }
 }

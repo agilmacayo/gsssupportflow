@@ -19,6 +19,7 @@ export interface UserSummary {
   roleId?: number;
   roleName: string;
   isMasterAdmin: boolean;
+  profilePhotoUrl?: string;
   permissions?: string[];
 }
 

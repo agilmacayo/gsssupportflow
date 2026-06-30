@@ -1,20 +1,31 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { LucideEye, LucideEyeOff, LucideLock } from '@lucide/angular';
+import { LucideCamera, LucideEye, LucideEyeOff, LucideLock, LucideTrash2 } from '@lucide/angular';
 import { AuthService } from '../../../core/auth/auth.service';
 import { SessionService } from '../../../core/auth/session.service';
+import { APP_CONSTANTS } from '../../../core/constants/app.constants';
 import { UserSummary } from '../../../core/models/auth.models';
 import { User } from '../../../core/models/user.models';
 import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { UserService } from '../../../core/services/user.service';
 import { getApiErrorMessage } from '../../../core/utils/api-error-message';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { UserAvatarComponent } from '../../../shared/components/user-avatar/user-avatar.component';
 import { roleNameLabelEs } from '../../../shared/utils/display-labels';
 
 @Component({
   selector: 'app-my-account-page',
   standalone: true,
-  imports: [ReactiveFormsModule, PageHeaderComponent, LucideLock, LucideEye, LucideEyeOff],
+  imports: [
+    ReactiveFormsModule,
+    PageHeaderComponent,
+    UserAvatarComponent,
+    LucideLock,
+    LucideEye,
+    LucideEyeOff,
+    LucideCamera,
+    LucideTrash2,
+  ],
   templateUrl: './my-account-page.component.html',
   styleUrl: './my-account-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,6 +45,10 @@ export class MyAccountPageComponent implements OnInit {
   readonly hideCurrentPassword = signal(true);
   readonly hideNewPassword = signal(true);
   readonly hideConfirmPassword = signal(true);
+  readonly profilePhotoUrl = signal<string | undefined>(undefined);
+  readonly profilePhotoVersion = signal<number | null>(null);
+  readonly uploadingPhoto = signal(false);
+  readonly photoAlert = signal('');
 
   readonly roleLabel = roleNameLabelEs;
 
@@ -147,7 +162,87 @@ export class MyAccountPageComponent implements OnInit {
     this.hideConfirmPassword.update((v) => !v);
   }
 
+  onPhotoSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) {
+      return;
+    }
+
+    const extension = `.${file.name.split('.').pop()?.toLowerCase() ?? ''}`;
+    if (!APP_CONSTANTS.profilePhotoExtensions.includes(extension)) {
+      this.photoAlert.set('Formato no permitido. Use PNG, JPG, WEBP o GIF.');
+      return;
+    }
+
+    const maxBytes = APP_CONSTANTS.maxProfilePhotoSizeMb * 1024 * 1024;
+    if (file.size > maxBytes) {
+      this.photoAlert.set(`La imagen no puede superar ${APP_CONSTANTS.maxProfilePhotoSizeMb} MB.`);
+      return;
+    }
+
+    this.photoAlert.set('');
+    this.uploadingPhoto.set(true);
+    this.userService.uploadMyProfilePhoto(file).subscribe({
+      next: (user) => {
+        this.uploadingPhoto.set(false);
+        const summary = this.mergeUserIntoSummary(user);
+        this.authService.syncSessionUser(summary);
+        this.applyUserSummary(summary);
+        void this.confirmDialog.success('Foto de perfil actualizada correctamente.');
+      },
+      error: (err: unknown) => {
+        this.uploadingPhoto.set(false);
+        this.photoAlert.set(getApiErrorMessage(err, 'No se pudo subir la foto de perfil.'));
+      },
+    });
+  }
+
+  async removeProfilePhoto(): Promise<void> {
+    if (!this.profilePhotoUrl()) {
+      return;
+    }
+
+    const ok = await this.confirmDialog.confirm(
+      'Quitar foto de perfil',
+      '¿Desea eliminar su foto de perfil?',
+    );
+    if (!ok) {
+      return;
+    }
+
+    this.photoAlert.set('');
+    this.uploadingPhoto.set(true);
+    this.userService.deleteMyProfilePhoto().subscribe({
+      next: () => {
+        this.uploadingPhoto.set(false);
+        const previous = this.sessionService.currentUser();
+        if (previous) {
+          const summary: UserSummary = { ...previous, profilePhotoUrl: undefined };
+          this.authService.syncSessionUser(summary);
+          this.applyUserSummary(summary);
+        }
+        void this.confirmDialog.success('Foto de perfil eliminada.');
+      },
+      error: (err: unknown) => {
+        this.uploadingPhoto.set(false);
+        this.photoAlert.set(getApiErrorMessage(err, 'No se pudo eliminar la foto de perfil.'));
+      },
+    });
+  }
+
+  displayName(): string {
+    const user = this.sessionService.currentUser();
+    const first = this.profileForm.controls.firstName.value.trim();
+    const last = this.profileForm.controls.lastName.value.trim();
+    const fromForm = `${first} ${last}`.trim();
+    return fromForm || user?.fullName || user?.username || 'Usuario';
+  }
+
   private applyUserSummary(user: UserSummary): void {
+    this.profilePhotoUrl.set(user.profilePhotoUrl);
+    this.profilePhotoVersion.set(this.extractPhotoVersion(user.profilePhotoUrl));
     this.profileForm.patchValue({
       username: user.username,
       email: user.email,
@@ -175,7 +270,24 @@ export class MyAccountPageComponent implements OnInit {
       roleName: user.roleName,
       isMasterAdmin: user.isMasterAdmin,
       permissions: previous?.permissions,
+      profilePhotoUrl: this.withPhotoCacheBust(user.profilePhotoUrl),
     };
+  }
+
+  private withPhotoCacheBust(url?: string | null): string | undefined {
+    if (!url) {
+      return undefined;
+    }
+    const base = url.split('?')[0];
+    return `${base}?v=${Date.now()}`;
+  }
+
+  private extractPhotoVersion(url?: string | null): number | null {
+    if (!url) {
+      return null;
+    }
+    const match = /[?&]v=(\d+)/.exec(url);
+    return match ? Number(match[1]) : null;
   }
 
   private splitName(fullName: string): { first: string; last: string } {

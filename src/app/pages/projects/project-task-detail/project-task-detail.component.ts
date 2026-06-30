@@ -46,6 +46,7 @@ export interface ProjectTaskDetailData {
   boardColumnId: number;
   columnName: string;
   canManageTask: boolean;
+  canCompleteSubTasks: boolean;
   canComment: boolean;
   onTaskUpdated?: (task: TaskItem) => void;
 }
@@ -146,6 +147,10 @@ export class ProjectTaskDetailComponent implements OnInit, OnDestroy {
     return this.data.canManageTask;
   }
 
+  canCompleteSubTasks(): boolean {
+    return this.data.canCompleteSubTasks;
+  }
+
   canComment(): boolean {
     return this.data.canComment;
   }
@@ -187,7 +192,7 @@ export class ProjectTaskDetailComponent implements OnInit, OnDestroy {
   }
 
   toggleSubTask(subTaskId: number, title: string, event: Event): void {
-    if (!this.canManageTask()) {
+    if (!this.canCompleteSubTasks()) {
       return;
     }
     const completed = (event.target as HTMLInputElement).checked;

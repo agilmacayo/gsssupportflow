@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { DataTableComponent, TableColumn } from '../../../shared/components/data-table/data-table.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { HasPermissionDirective } from '../../../shared/directives/has-permission.directive';
@@ -8,6 +8,7 @@ import { ConfirmDialogService } from '../../../core/services/confirm-dialog.serv
 import { EquipmentService } from '../../../core/services/equipment.service';
 import { assignmentTypeKeyLabelEs, formatDateEs } from '../../../shared/utils/display-labels';
 import { getApiErrorMessage } from '../../../core/utils/api-error-message';
+import { AssignmentFormComponent } from '../assignment-form/assignment-form.component';
 
 type AssignmentRow = EquipmentAssignment & {
   equipmentLabel: string;
@@ -20,13 +21,14 @@ type AssignmentRow = EquipmentAssignment & {
 @Component({
   selector: 'app-assignment-list',
   standalone: true,
-  imports: [PageHeaderComponent, DataTableComponent, RouterLink, HasPermissionDirective],
+  imports: [PageHeaderComponent, DataTableComponent, MatDialogModule, HasPermissionDirective],
   templateUrl: './assignment-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssignmentListComponent implements OnInit {
   private readonly equipmentService = inject(EquipmentService);
   private readonly confirmDialog = inject(ConfirmDialogService);
+  private readonly dialog = inject(MatDialog);
 
   readonly items = signal<AssignmentRow[]>([]);
   readonly loading = signal(true);
@@ -41,6 +43,21 @@ export class AssignmentListComponent implements OnInit {
 
   ngOnInit(): void {
     this.reload();
+  }
+
+  openCreateAssignment(): void {
+    const dialogRef = this.dialog.open(AssignmentFormComponent, {
+      width: '640px',
+      maxWidth: '90vw',
+      panelClass: 'custom-dialog-container',
+      autoFocus: false,
+    });
+
+    dialogRef.afterClosed().subscribe((saved) => {
+      if (saved) {
+        this.reload();
+      }
+    });
   }
 
   reload(): void {

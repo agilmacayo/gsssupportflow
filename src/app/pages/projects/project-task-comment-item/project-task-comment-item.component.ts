@@ -24,6 +24,10 @@ import {
   isTaskCommentEdited,
 } from '../../../shared/utils/project-task-comment-access.util';
 import { insertTextInTextarea } from '../../../shared/utils/emoji-insert.util';
+import {
+  resolveTicketCommentDisplayHtml,
+  shouldShowTicketCommentBody,
+} from '../../../shared/utils/ticket-comment-normalize.util';
 import { htmlToPlainText } from '../../../shared/utils/ticket-comment-tree.util';
 import { plainTextFromHtml } from '../../tickets/ticket-form/ticket-form.validators';
 
@@ -51,7 +55,6 @@ export class ProjectTaskCommentItemComponent {
   readonly savingReply = input(false);
   readonly savingEdit = input(false);
   readonly deletingId = input<number | null>(null);
-  readonly placeholderOnly = input(false);
 
   readonly replyClick = output<TaskComment>();
   readonly cancelReply = output<void>();
@@ -104,6 +107,14 @@ export class ProjectTaskCommentItemComponent {
     return this.deletingId() === this.comment().id;
   }
 
+  showCommentBody(): boolean {
+    return shouldShowTicketCommentBody(this.comment().content, this.isDeleted());
+  }
+
+  commentBodyHtml(): string {
+    return resolveTicketCommentDisplayHtml(this.comment().content, this.isDeleted());
+  }
+
   showReplyAction(): boolean {
     return this.canReply() && !this.isDeleted() && !this.isEditOpen();
   }
@@ -122,11 +133,6 @@ export class ProjectTaskCommentItemComponent {
 
   isImage(file: TaskCommentAttachment): boolean {
     return isImageAttachmentType(file.contentType, file.fileName);
-  }
-
-  isPlaceholderContent(c: TaskComment): boolean {
-    const text = plainTextFromHtml(c.content).trim().toLowerCase();
-    return text === '(archivos adjuntos)' || text === 'archivos adjuntos';
   }
 
   formatSize(bytes: number): string {

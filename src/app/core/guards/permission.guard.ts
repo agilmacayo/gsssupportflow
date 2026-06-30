@@ -34,7 +34,7 @@ export const permissionGuard: CanActivateFn = (route) => {
   }
 
   if (
-    sessionService.isTechnician() &&
+    sessionService.hasTechnicianTicketWorkflow() &&
     required.some((p) => TECHNICIAN_BLOCKED_PERMISSIONS.has(p))
   ) {
     return router.createUrlTree(['/app/tickets/take-cases']);

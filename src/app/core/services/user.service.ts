@@ -40,6 +40,26 @@ export class UserService {
     return this.api.put<User>('/users/me', dto).pipe(this.api.unwrap$());
   }
 
+  uploadMyProfilePhoto(file: File): Observable<User> {
+    const formData = new FormData();
+    formData.append('file', file, file.name);
+    return this.api.postForm<User>('/users/me/profile-photo', formData).pipe(this.api.unwrap$());
+  }
+
+  deleteMyProfilePhoto(): Observable<boolean> {
+    return this.api.delete<boolean>('/users/me/profile-photo').pipe(this.api.unwrap$());
+  }
+
+  uploadUserProfilePhoto(userId: number, file: File): Observable<User> {
+    const formData = new FormData();
+    formData.append('file', file, file.name);
+    return this.api.postForm<User>(`/users/${userId}/profile-photo`, formData).pipe(this.api.unwrap$());
+  }
+
+  deleteUserProfilePhoto(userId: number): Observable<boolean> {
+    return this.api.delete<boolean>(`/users/${userId}/profile-photo`).pipe(this.api.unwrap$());
+  }
+
   delete(id: number): Observable<boolean> {
     return this.api.delete<boolean>(`/users/${id}`).pipe(this.api.unwrap$());
   }

@@ -31,8 +31,10 @@ import { getApiErrorMessage } from '../../../core/utils/api-error-message';
 import { mergeTasksIntoColumns } from '../../../shared/utils/project-normalize.util';
 import {
   canManageProjectTasks,
+  canManageProjectTasksInAnyColumn,
   canMoveProjectTasks,
   canParticipateInProjectTasks,
+  canCompleteProjectSubTasks,
 } from '../../../shared/utils/project-task-access.util';
 import { plainTextPreview } from '../../../shared/validators/form.validators';
 
@@ -67,6 +69,9 @@ export class ProjectDetailComponent implements OnInit {
 
   readonly canParticipateInTasks = () =>
     canParticipateInProjectTasks(this.permissionService, this.sessionService);
+
+  readonly canCompleteSubTasks = () =>
+    canCompleteProjectSubTasks(this.permissionService, this.sessionService);
 
   ngOnInit(): void {
     this.projectId = +this.route.snapshot.paramMap.get('id')!;
@@ -126,9 +131,15 @@ export class ProjectDetailComponent implements OnInit {
     return this.isPendingColumn(col);
   }
 
-  /** Editar/eliminar tareas solo en Pendiente. */
+  /** Editar/eliminar tareas: Pendiente para técnicos; cualquier columna para líder/admin. */
   canModifyTaskInColumn(col: BoardColumn): boolean {
-    return this.canManageTasks() && this.isPendingColumn(col);
+    if (!this.canManageTasks()) {
+      return false;
+    }
+    if (canManageProjectTasksInAnyColumn(this.sessionService)) {
+      return true;
+    }
+    return this.isPendingColumn(col);
   }
 
   isTaskInPendingColumn(task: TaskItem): boolean {
@@ -263,6 +274,7 @@ export class ProjectDetailComponent implements OnInit {
         boardColumnId: task.boardColumnId,
         columnName: boardColumnLabelEs(columnName),
         canManageTask: this.canManageTasks() && this.isTaskInPendingColumn(task),
+        canCompleteSubTasks: this.canCompleteSubTasks(),
         canComment: this.canParticipateInTasks(),
         onTaskUpdated: (updated: TaskItem) => this.patchTaskOnBoard(updated),
       },

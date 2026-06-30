@@ -80,31 +80,37 @@
             <h3 class="panel-title section-gap">Descripción</h3>
             <div class="description-box" [innerHTML]="t.description"></div>
 
-            <h3 class="panel-title section-gap">Adjuntos</h3>
             @if (attachments().length) {
+              <h3 class="panel-title section-gap">Adjuntos</h3>
               <ul class="ticket-attachments">
                 @for (file of attachments(); track file.id; let i = $index) {
                   <li>
-                    @if (isTicketAttachmentImage(file) && file.previewUrl) {
-                      <button type="button" class="ticket-att-preview" (click)="openTicketAttachments(i)">
-                        <app-secure-api-image
-                          [src]="file.previewUrl"
-                          [alt]="file.fileName"
-                          imgClass="ticket-att-img"
-                        />
-                      </button>
-                    }
-                    <div class="ticket-att-meta">
-                      <button type="button" class="file-link" (click)="openTicketAttachments(i)">
-                        {{ file.fileName }}
-                      </button>
-                      <small>{{ formatAttachmentSize(file.fileSize) }}</small>
-                    </div>
+                    <button type="button" class="ticket-att-chip" (click)="openTicketAttachments(i)">
+                      @if (isTicketAttachmentImage(file) && ticketAttachmentFetchUrl(file); as fetchUrl) {
+                        <span class="ticket-att-thumb">
+                          <app-secure-api-image
+                            [src]="fetchUrl"
+                            [alt]="file.fileName"
+                            imgClass="ticket-att-img"
+                          />
+                        </span>
+                      } @else {
+                        <span class="ticket-att-icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" focusable="false">
+                            <path
+                              d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 2 5 5h-5V4zM8 13h8v2H8v-2zm0 4h5v2H8v-2z"
+                            />
+                          </svg>
+                        </span>
+                      }
+                      <span class="ticket-att-info">
+                        <span class="ticket-att-name" [title]="file.fileName">{{ file.fileName }}</span>
+                        <span class="ticket-att-size">{{ formatAttachmentSize(file.fileSize) }}</span>
+                      </span>
+                    </button>
                   </li>
                 }
               </ul>
-            } @else {
-              <p class="muted">Sin archivos adjuntos.</p>
             }
           </section>
 
@@ -124,7 +130,6 @@
                     [savingReply]="savingReply()"
                     [savingEdit]="savingEdit()"
                     [deletingId]="deletingCommentId()"
-                    [placeholderOnly]="isPlaceholderComment(c)"
                     (replyClick)="onReplyClick($event)"
                     (cancelReply)="cancelReply()"
                     (submitReply)="submitReply($event)"

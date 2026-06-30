@@ -13,5 +13,19 @@ export function isTechnicianRole(roleName: string | null | undefined): boolean {
   if (!role) {
     return false;
   }
-  return role === 'technician' || role === 'tecnico' || role.includes('technician') || role.includes('tecnico');
+  return role === 'technician' || role === 'tecnico';
+}
+
+/** Rol Leader (líder técnico operativo). */
+export function isLeaderRole(roleName: string | null | undefined): boolean {
+  const role = normalizeRoleName(roleName);
+  if (!role) {
+    return false;
+  }
+  return role === 'leader' || role === 'lider';
+}
+
+/** Flujo de tickets igual al técnico: tomar caso, mis tickets, etc. */
+export function hasTechnicianTicketWorkflowRole(roleName: string | null | undefined): boolean {
+  return isTechnicianRole(roleName) || isLeaderRole(roleName);
 }

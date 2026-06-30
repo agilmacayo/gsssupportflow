@@ -1,8 +1,12 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { APP_CONSTANTS } from '../constants/app.constants';
 import { UserSummary } from '../models/auth.models';
-import { isTechnicianRole } from '../../shared/utils/user-role.util';
 import { TokenService } from './token.service';
+import {
+  hasTechnicianTicketWorkflowRole,
+  isLeaderRole,
+  isTechnicianRole,
+} from '../../shared/utils/user-role.util';
 
 @Injectable({ providedIn: 'root' })
 export class SessionService {
@@ -21,8 +25,13 @@ export class SessionService {
     () => this.currentUserSignal()?.isMasterAdmin === true || this.tokenService.isMasterAdminFromToken(),
   );
 
-  readonly isTechnician = computed(() =>
-    isTechnicianRole(this.currentUserSignal()?.roleName),
+  readonly isTechnician = computed(() => isTechnicianRole(this.currentUserSignal()?.roleName));
+
+  readonly isLeader = computed(() => isLeaderRole(this.currentUserSignal()?.roleName));
+
+  /** Técnico o Leader: mismo flujo operativo en tickets. */
+  readonly hasTechnicianTicketWorkflow = computed(() =>
+    hasTechnicianTicketWorkflowRole(this.currentUserSignal()?.roleName),
   );
 
   readonly isAdmin = computed(() => {
@@ -35,7 +44,7 @@ export class SessionService {
 
   /** Rol solicitante (Usuario/User): solo Mis Tickets en el menú. */
   readonly isEndUser = computed(() => {
-    if (this.isMasterAdmin() || this.isTechnician()) {
+    if (this.isMasterAdmin() || this.isTechnician() || this.isLeader()) {
       return false;
     }
     const role = this.normalizeRoleName(this.currentUserSignal()?.roleName);

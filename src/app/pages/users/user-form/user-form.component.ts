@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -6,11 +6,13 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
-import { LucideEye, LucideEyeOff } from '@lucide/angular';
-import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { LucideCamera, LucideEye, LucideEyeOff, LucideTrash2 } from '@lucide/angular';
+import { Observable, of, switchMap } from 'rxjs';
+import { APP_CONSTANTS } from '../../../core/constants/app.constants';
 import { DepartmentOption, Role } from '../../../core/models/user.models';
 import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { UserService } from '../../../core/services/user.service';
+import { UserAvatarComponent } from '../../../shared/components/user-avatar/user-avatar.component';
 import { isProtectedUser } from '../../../shared/utils/protected-user';
 
 @Component({
@@ -24,8 +26,11 @@ import { isProtectedUser } from '../../../shared/utils/protected-user';
     MatCheckboxModule,
     MatButtonModule,
     MatDialogModule,
+    UserAvatarComponent,
     LucideEye,
     LucideEyeOff,
+    LucideCamera,
+    LucideTrash2,
   ],
   templateUrl: './user-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -191,9 +196,53 @@ import { isProtectedUser } from '../../../shared/utils/protected-user';
         transform: rotate(360deg);
       }
     }
+    .profile-photo-section {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .profile-photo-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.45rem;
+    }
+    .btn-photo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.85rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      color: #0f172a;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-photo:hover:not(:disabled) {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+    .btn-photo:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    .btn-photo--danger {
+      color: #b91c1c;
+      border-color: #fecaca;
+      background: #fff5f5;
+    }
+    .photo-hint {
+      font-size: 0.75rem;
+      color: #64748b;
+    }
   `]
 })
-export class UserFormComponent implements OnInit {
+export class UserFormComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly userService = inject(UserService);
   private readonly confirmDialog = inject(ConfirmDialogService);
@@ -206,7 +255,13 @@ export class UserFormComponent implements OnInit {
   readonly roles = signal<Role[]>([]);
   readonly departments = signal<DepartmentOption[]>([]);
   readonly validationAlert = signal('');
+  readonly photoAlert = signal('');
   readonly showPassword = signal(false);
+  readonly profilePhotoUrl = signal<string | undefined>(undefined);
+  readonly profilePhotoVersion = signal<number | null>(null);
+  readonly pendingPhotoFile = signal<File | null>(null);
+  readonly removePhotoPending = signal(false);
+  private previewObjectUrl: string | null = null;
   private userId: number | null = null;
 
   readonly form = this.fb.nonNullable.group({
@@ -230,6 +285,8 @@ export class UserFormComponent implements OnInit {
       this.userId = this.data.id;
       this.userService.getById(this.userId).subscribe((u) => {
         this.isProtected.set(isProtectedUser(u));
+        this.profilePhotoUrl.set(u.profilePhotoUrl);
+        this.profilePhotoVersion.set(this.extractPhotoVersion(u.profilePhotoUrl));
         this.form.patchValue({
           username: u.username,
           email: u.email,
@@ -246,6 +303,64 @@ export class UserFormComponent implements OnInit {
         }
       });
     }
+  }
+
+  ngOnDestroy(): void {
+    this.revokePreviewUrl();
+  }
+
+  displayName(): string {
+    const first = this.form.controls.firstName.value.trim();
+    const last = this.form.controls.lastName.value.trim();
+    return `${first} ${last}`.trim() || this.form.controls.username.value.trim() || 'Usuario';
+  }
+
+  avatarPhotoUrl(): string | undefined {
+    if (this.pendingPhotoFile() && this.previewObjectUrl) {
+      return this.previewObjectUrl;
+    }
+    if (this.removePhotoPending()) {
+      return undefined;
+    }
+    return this.profilePhotoUrl();
+  }
+
+  hasVisiblePhoto(): boolean {
+    return !!this.avatarPhotoUrl();
+  }
+
+  onPhotoSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) {
+      return;
+    }
+
+    const extension = `.${file.name.split('.').pop()?.toLowerCase() ?? ''}`;
+    if (!APP_CONSTANTS.profilePhotoExtensions.includes(extension)) {
+      this.photoAlert.set('Formato no permitido. Use PNG, JPG, WEBP o GIF.');
+      return;
+    }
+
+    const maxBytes = APP_CONSTANTS.maxProfilePhotoSizeMb * 1024 * 1024;
+    if (file.size > maxBytes) {
+      this.photoAlert.set(`La imagen no puede superar ${APP_CONSTANTS.maxProfilePhotoSizeMb} MB.`);
+      return;
+    }
+
+    this.photoAlert.set('');
+    this.pendingPhotoFile.set(file);
+    this.removePhotoPending.set(false);
+    this.revokePreviewUrl();
+    this.previewObjectUrl = URL.createObjectURL(file);
+  }
+
+  removeProfilePhoto(): void {
+    this.pendingPhotoFile.set(null);
+    this.revokePreviewUrl();
+    this.removePhotoPending.set(true);
+    this.photoAlert.set('');
   }
 
   submit(): void {
@@ -270,10 +385,24 @@ export class UserFormComponent implements OnInit {
 
     this.validationAlert.set('');
     this.loading.set(true);
+
+    try {
+      this.persistUser$()
+        .pipe(switchMap((savedUserId) => this.syncProfilePhoto$(savedUserId)))
+        .subscribe({
+          next: () => this.onSaved(),
+          error: (err: unknown) => this.onError(err),
+        });
+    } catch (err: unknown) {
+      this.onError(err);
+    }
+  }
+
+  private persistUser$(): Observable<number> {
     if (this.isEdit() && this.userId) {
       const { email, firstName, lastName, phone, roleId, departmentId, isActive } = this.form.getRawValue();
       const selectedDepartmentId = Number(departmentId);
-      this.userService
+      return this.userService
         .update(this.userId, {
           email: email.toLowerCase(),
           firstName: firstName.toUpperCase(),
@@ -283,53 +412,60 @@ export class UserFormComponent implements OnInit {
           departmentId: selectedDepartmentId,
           isActive,
         })
-        .subscribe({
-        next: (updated) => {
-          if ((updated.departmentId ?? 0) !== selectedDepartmentId) {
-            this.loading.set(false);
-            this.confirmDialog.error(
-              'El departamento no se guardó. Debe publicar la API más reciente para habilitar este campo.',
-            );
-            return;
-          }
-          this.onSaved();
-        },
-        error: (err: any) => this.onError(err),
-      });
-    } else {
-      const raw = this.form.getRawValue();
-      if (!raw.password) {
-        this.validationAlert.set('La contraseña es obligatoria para un nuevo usuario.');
-        this.loading.set(false);
-        return;
-      }
-      
-      const dto = {
-        username: raw.username.toLowerCase(),
-        email: raw.email.toLowerCase(),
-        password: raw.password,
-        firstName: raw.firstName.toUpperCase(),
-        lastName: raw.lastName.toUpperCase(),
-        phone: raw.phone || undefined,
-        roleId: Number(raw.roleId),
-        departmentId: Number(raw.departmentId),
-        isActive: raw.isActive,
-      };
-
-      this.userService.create(dto).subscribe({
-        next: (created) => {
-          if ((created.departmentId ?? 0) !== dto.departmentId) {
-            this.loading.set(false);
-            this.confirmDialog.error(
-              'El usuario se creó, pero la API no guardó el departamento. Debe publicar la API más reciente.',
-            );
-            return;
-          }
-          this.onSaved();
-        },
-        error: (err: any) => this.onError(err),
-      });
+        .pipe(
+          switchMap((updated) => {
+            if ((updated.departmentId ?? 0) !== selectedDepartmentId) {
+              throw new Error(
+                'El departamento no se guardó. Debe publicar la API más reciente para habilitar este campo.',
+              );
+            }
+            return of(this.userId!);
+          }),
+        );
     }
+
+    const raw = this.form.getRawValue();
+    if (!raw.password) {
+      throw new Error('La contraseña es obligatoria para un nuevo usuario.');
+    }
+
+    const dto = {
+      username: raw.username.toLowerCase(),
+      email: raw.email.toLowerCase(),
+      password: raw.password,
+      firstName: raw.firstName.toUpperCase(),
+      lastName: raw.lastName.toUpperCase(),
+      phone: raw.phone || undefined,
+      roleId: Number(raw.roleId),
+      departmentId: Number(raw.departmentId),
+      isActive: raw.isActive,
+    };
+
+    return this.userService.create(dto).pipe(
+      switchMap((created) => {
+        if ((created.departmentId ?? 0) !== dto.departmentId) {
+          throw new Error(
+            'El usuario se creó, pero la API no guardó el departamento. Debe publicar la API más reciente.',
+          );
+        }
+        return of(created.id);
+      }),
+    );
+  }
+
+  private syncProfilePhoto$(userId: number): Observable<void> {
+    const pendingFile = this.pendingPhotoFile();
+    const shouldRemove = this.removePhotoPending() && !!this.profilePhotoUrl();
+
+    if (shouldRemove) {
+      return this.userService.deleteUserProfilePhoto(userId).pipe(switchMap(() => of(undefined)));
+    }
+
+    if (pendingFile) {
+      return this.userService.uploadUserProfilePhoto(userId, pendingFile).pipe(switchMap(() => of(undefined)));
+    }
+
+    return of(undefined);
   }
 
   private onSaved(): void {
@@ -339,27 +475,35 @@ export class UserFormComponent implements OnInit {
     this.dialogRef.close(true);
   }
 
-  private onError(err: any): void {
+  private onError(err: unknown): void {
     this.loading.set(false);
     console.error('API Error:', err);
     let msg = 'No se pudo guardar el usuario.';
-    
-    if (err.error) {
-      if (err.error.errors) {
-        // Obtenemos todos los mensajes de validación y los unimos
-        const errors = Object.values(err.error.errors).flat();
-        msg = errors.join('\\n');
-      } else if (typeof err.error === 'string') {
-        msg = err.error;
-      } else if (err.error.message) {
-        msg = err.error.message;
-      } else if (err.error.title) {
-        msg = err.error.title;
-      }
-    } else if (err.message) {
+
+    if (err instanceof Error && err.message) {
       msg = err.message;
+      if (msg.includes('contraseña')) {
+        this.validationAlert.set(msg);
+        return;
+      }
+    } else if (err && typeof err === 'object' && 'error' in err) {
+      const apiErr = err as { error?: unknown; message?: string };
+      if (apiErr.error) {
+        if (typeof apiErr.error === 'object' && apiErr.error !== null && 'errors' in apiErr.error) {
+          const errors = Object.values((apiErr.error as { errors: Record<string, string[]> }).errors).flat();
+          msg = errors.join('\n');
+        } else if (typeof apiErr.error === 'string') {
+          msg = apiErr.error;
+        } else if (typeof apiErr.error === 'object' && apiErr.error !== null && 'message' in apiErr.error) {
+          msg = String((apiErr.error as { message: string }).message);
+        } else if (typeof apiErr.error === 'object' && apiErr.error !== null && 'title' in apiErr.error) {
+          msg = String((apiErr.error as { title: string }).title);
+        }
+      } else if (apiErr.message) {
+        msg = apiErr.message;
+      }
     }
-    
+
     this.confirmDialog.error(msg);
   }
 
@@ -403,5 +547,20 @@ export class UserFormComponent implements OnInit {
 
   togglePasswordVisibility(): void {
     this.showPassword.update((value) => !value);
+  }
+
+  private extractPhotoVersion(url?: string | null): number | null {
+    if (!url) {
+      return null;
+    }
+    const match = /[?&]v=(\d+)/.exec(url);
+    return match ? Number(match[1]) : null;
+  }
+
+  private revokePreviewUrl(): void {
+    if (this.previewObjectUrl) {
+      URL.revokeObjectURL(this.previewObjectUrl);
+      this.previewObjectUrl = null;
+    }
   }
 }

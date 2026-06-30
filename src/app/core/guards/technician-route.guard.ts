@@ -12,7 +12,7 @@ const TECHNICIAN_BLOCKED = [
 /** Técnico: sin acceso a asignaciones ni inventario/serialización. */
 export const technicianRouteGuard: CanActivateFn = (_route, state) => {
   const sessionService = inject(SessionService);
-  if (!sessionService.isTechnician() || sessionService.isMasterAdmin()) {
+  if (!sessionService.hasTechnicianTicketWorkflow() || sessionService.isMasterAdmin()) {
     return true;
   }
 

@@ -33,7 +33,12 @@
           <label>Descripción</label>
           <div class="editor-box">
             <ngx-editor-menu [editor]="editor" [toolbar]="toolbar" />
-            <ngx-editor [editor]="editor" formControlName="description" placeholder="Detalles adicionales" />
+            <ngx-editor
+              [editor]="editor"
+              formControlName="description"
+              outputFormat="html"
+              placeholder="Detalles adicionales"
+            />
           </div>
           <div class="editor-tools">
             <app-emoji-picker [disabled]="saving()" (emojiPick)="onDescriptionEmoji($event)" />

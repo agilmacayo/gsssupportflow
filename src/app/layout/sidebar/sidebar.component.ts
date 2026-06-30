@@ -83,6 +83,9 @@ export class SidebarComponent {
     maestros: true,
   });
 
+  /** Fuerza re-render del menú activo tras navegación programática (p. ej. notificaciones). */
+  private readonly currentUrl = signal(this.normalizePath(this.router.url));
+
   readonly navItems: NavItem[] = [
     { label: 'Dashboard', route: '/app/dashboard', icon: 'dashboard', permission: 'Dashboard.View' },
     {
@@ -206,7 +209,10 @@ export class SidebarComponent {
         filter((e): e is NavigationEnd => e instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
-      .subscribe((e) => this.syncExpandedFromUrl(e.urlAfterRedirects));
+      .subscribe((e) => {
+        this.currentUrl.set(this.normalizePath(e.urlAfterRedirects));
+        this.syncExpandedFromUrl(e.urlAfterRedirects);
+      });
   }
 
   private isItemHidden(item: NavItem): boolean {
@@ -220,7 +226,7 @@ export class SidebarComponent {
   }
 
   private canShow(item: NavItem): boolean {
-    if (item.hideForTechnician && this.sessionService.isTechnician()) {
+    if (item.hideForTechnician && this.sessionService.hasTechnicianTicketWorkflow()) {
       return false;
     }
     if (item.adminOnly && !this.sessionService.isAdmin()) {
@@ -256,13 +262,41 @@ export class SidebarComponent {
   }
 
   isRouteActive(route: string): boolean {
-    const tree = this.router.parseUrl(route);
-    return this.router.isActive(tree, {
-      paths: 'exact',
-      queryParams: 'ignored',
-      fragment: 'ignored',
-      matrixParams: 'ignored',
-    });
+    const current = this.currentUrl();
+    const target = this.normalizePath(route);
+
+    if (current === target) {
+      return true;
+    }
+
+    if (!this.routeAllowsChildPaths(target)) {
+      return false;
+    }
+
+    if (!current.startsWith(`${target}/`)) {
+      return false;
+    }
+
+    if (target === '/app/tickets') {
+      const firstSegment = current.slice(target.length + 1).split('/')[0];
+      return !['my', 'history', 'take-cases', 'new'].includes(firstSegment);
+    }
+
+    return true;
+  }
+
+  private routeAllowsChildPaths(route: string): boolean {
+    return (
+      route === '/app/projects' ||
+      route === '/app/tickets' ||
+      route === '/app/assignments' ||
+      route === '/app/equipment' ||
+      route === '/app/users' ||
+      route === '/app/roles' ||
+      route === '/app/organization' ||
+      route.startsWith('/app/masters/') ||
+      route.startsWith('/app/consumables')
+    );
   }
 
   navigateTo(route: string, event: Event): void {
@@ -271,7 +305,9 @@ export class SidebarComponent {
     const current = this.normalizePath(this.router.url);
     const target = this.normalizePath(route);
     if (current !== target) {
-      void this.router.navigateByUrl(route);
+      void this.router.navigateByUrl(route).then(() => {
+        this.currentUrl.set(this.normalizePath(this.router.url));
+      });
     }
     this.onNavClick();
   }

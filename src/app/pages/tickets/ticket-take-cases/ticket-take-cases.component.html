@@ -1,4 +1,4 @@
-<div class="ticket-list-page">
+<div class="ticket-list-page" #host>
   <app-page-header
     title="Toma de Casos"
     subtitle="Tickets abiertos sin asignar disponibles para tomar."
@@ -18,6 +18,8 @@
           exportFileName="toma-de-casos"
           [scrollable]="false"
           [rowClickable]="canOpenDetail()"
+          [isRowHighlighted]="isRowHighlighted"
+          [rowTrackKeyFn]="rowTrackKeyFn"
           rowActionLabel="Tomar Caso"
           [rowActionLabelFn]="rowActionLabelFn"
           [isRowActionDisabled]="isRowActionDisabled"

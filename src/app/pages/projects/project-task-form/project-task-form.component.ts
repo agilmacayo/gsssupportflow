@@ -1,11 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   OnDestroy,
   OnInit,
   inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { Editor, NgxEditorComponent, NgxEditorMenuComponent, Toolbar } from 'ngx-editor';
@@ -25,6 +27,10 @@ import { toApiAbsoluteUrl } from '../../../shared/utils/api-url.util';
 import { todayIsoDate } from '../../../shared/utils/date-input.util';
 import { ticketPriorityLabelEs } from '../../../shared/utils/display-labels';
 import { insertEmojiInNgxEditor } from '../../../shared/utils/emoji-insert.util';
+import {
+  buildNgxEditorDescriptionPayload,
+  readNgxEditorPlainText,
+} from '../../../shared/utils/ngx-editor-content.util';
 import { plainTextFromHtml } from '../../../shared/validators/form.validators';
 import {
   TASK_DESCRIPTION_MAX,
@@ -60,6 +66,7 @@ export interface ProjectTaskFormData {
 })
 export class ProjectTaskFormComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly projectService = inject(ProjectService);
   private readonly catalogService = inject(CatalogService);
   private readonly confirmDialog = inject(ConfirmDialogService);
@@ -98,9 +105,12 @@ export class ProjectTaskFormComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.editor = new Editor();
-    this.form.controls.description.valueChanges.subscribe((v) => {
+    this.editor.update.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.refreshDescriptionLength();
+    });
+    this.form.controls.description.valueChanges.subscribe(() => {
       this.validationAlert.set('');
-      this.descriptionLength.set(plainTextFromHtml(v).length);
+      this.refreshDescriptionLength();
     });
     this.form.valueChanges.subscribe(() => this.validationAlert.set(''));
 
@@ -136,7 +146,7 @@ export class ProjectTaskFormComponent implements OnInit, OnDestroy {
 
   onDescriptionEmoji(emoji: string): void {
     insertEmojiInNgxEditor(this.editor, emoji);
-    this.descriptionLength.set(plainTextFromHtml(this.form.controls.description.value).length);
+    this.refreshDescriptionLength();
   }
 
   formatFileSize(bytes: number): string {
@@ -172,6 +182,13 @@ export class ProjectTaskFormComponent implements OnInit, OnDestroy {
   }
 
   submit(): void {
+    const descriptionHtml = buildNgxEditorDescriptionPayload(
+      this.editor,
+      this.form.controls.description,
+    );
+    this.refreshDescriptionLength();
+    this.form.controls.description.updateValueAndValidity({ emitEvent: false });
+
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.validationAlert.set(this.buildValidationMessage());
@@ -180,8 +197,14 @@ export class ProjectTaskFormComponent implements OnInit, OnDestroy {
 
     const raw = this.form.getRawValue();
     const title = raw.title.trim();
-    const descriptionHtml = (raw.description ?? '').trim();
-    const plainDescription = plainTextFromHtml(descriptionHtml);
+    const plainDescription = readNgxEditorPlainText(this.editor, descriptionHtml ?? '');
+
+    if (plainDescription && !descriptionHtml) {
+      void this.confirmDialog.error(
+        'No se pudo leer la descripción del editor. Intente escribir de nuevo.',
+      );
+      return;
+    }
 
     const dto = {
       boardColumnId: this.data.boardColumnId,
@@ -255,7 +278,7 @@ export class ProjectTaskFormComponent implements OnInit, OnDestroy {
       dueDate: task.dueDate ? task.dueDate.slice(0, 10) : '',
     });
     this.ensureResponsibleInParticipants();
-    this.descriptionLength.set(plainTextFromHtml(task.description).length);
+    this.refreshDescriptionLength();
 
     const fromTask = task.attachments ?? [];
     if (fromTask.length) {
@@ -322,6 +345,11 @@ export class ProjectTaskFormComponent implements OnInit, OnDestroy {
     return [...list].sort((a, b) =>
       a.userName.localeCompare(b.userName, 'es', { sensitivity: 'base' }),
     );
+  }
+
+  private refreshDescriptionLength(): void {
+    const plain = readNgxEditorPlainText(this.editor, this.form.controls.description.value);
+    this.descriptionLength.set(plain.length);
   }
 
   private buildValidationMessage(): string {

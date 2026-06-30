@@ -1,6 +1,9 @@
 import { TicketComment, TicketCommentAttachment } from '../../core/models/ticket.models';
+import { plainTextFromHtml } from '../../pages/tickets/ticket-form/ticket-form.validators';
+import { contentToCommentHtml } from './ticket-comment-tree.util';
 
 export const TICKET_COMMENT_ATTACHMENTS_PLACEHOLDER = '(archivos adjuntos)';
+export const TICKET_COMMENT_DELETED_PLACEHOLDER = '<p><em>Comentario eliminado</em></p>';
 
 export function mapTicketCommentAttachment(raw: unknown): TicketCommentAttachment {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
@@ -45,4 +48,48 @@ export function isTicketCommentPlaceholderContent(content: string | null | undef
     .trim()
     .toLowerCase();
   return text === TICKET_COMMENT_ATTACHMENTS_PLACEHOLDER || text === 'archivos adjuntos';
+}
+
+export function isTicketCommentDeletedContent(content: string | null | undefined): boolean {
+  const text = plainTextFromHtml(content).trim().toLowerCase();
+  return text === 'comentario eliminado';
+}
+
+/** HTML seguro para mostrar en el hilo (texto plano, eliminado o placeholder de adjuntos). */
+export function resolveTicketCommentDisplayHtml(
+  content: string | null | undefined,
+  isDeleted?: boolean,
+): string {
+  if (isDeleted) {
+    const raw = (content ?? '').trim();
+    if (raw && isTicketCommentDeletedContent(raw)) {
+      return raw;
+    }
+    if (raw && plainTextFromHtml(raw)) {
+      return raw;
+    }
+    return TICKET_COMMENT_DELETED_PLACEHOLDER;
+  }
+
+  const raw = (content ?? '').trim();
+  if (!raw) {
+    return '';
+  }
+  if (isTicketCommentPlaceholderContent(raw)) {
+    return '';
+  }
+  if (!/<[a-z][\s\S]*>/i.test(raw)) {
+    return contentToCommentHtml(raw);
+  }
+  return raw;
+}
+
+export function shouldShowTicketCommentBody(
+  content: string | null | undefined,
+  isDeleted?: boolean,
+): boolean {
+  if (isDeleted) {
+    return true;
+  }
+  return !!resolveTicketCommentDisplayHtml(content, false);
 }

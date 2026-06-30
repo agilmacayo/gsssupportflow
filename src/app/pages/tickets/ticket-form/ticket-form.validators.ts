@@ -1,16 +1,10 @@
 import { AbstractControl, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { plainTextFromHtml } from '../../../shared/validators/form.validators';
 
 export const TICKET_TITLE_MAX = 200;
 export const TICKET_DESCRIPTION_MAX = 4000;
 
-export function plainTextFromHtml(html: string | null | undefined): string {
-  return (html ?? '')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
+export { plainTextFromHtml };
 export const ticketCatalogIdValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
   const value = control.value;
   return typeof value === 'number' && value > 0 ? null : { catalogRequired: true };

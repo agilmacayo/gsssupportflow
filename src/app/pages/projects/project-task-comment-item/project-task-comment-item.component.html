@@ -6,7 +6,9 @@
   <div class="comment-head">
     <strong>{{ comment().userName }}</strong>
     <span class="comment-date">{{ formatDateTime(comment().createdAt) }}</span>
-    @if (isEdited() && comment().updatedAt) {
+    @if (isDeleted() && comment().updatedAt) {
+      <span class="comment-deleted">· eliminado {{ formatDateTime(comment().updatedAt) }}</span>
+    } @else if (isEdited() && comment().updatedAt) {
       <span class="comment-edited">· editado {{ formatDateTime(comment().updatedAt) }}</span>
     }
   </div>
@@ -63,8 +65,8 @@
       </div>
     </div>
   } @else {
-    @if (!placeholderOnly()) {
-      <div class="comment-body" [class.comment-body--deleted]="isDeleted()" [innerHTML]="comment().content"></div>
+    @if (showCommentBody()) {
+      <div class="comment-body" [class.comment-body--deleted]="isDeleted()" [innerHTML]="commentBodyHtml()"></div>
     }
     @if (comment().attachments?.length) {
       <ul class="comment-attachments">
@@ -160,7 +162,6 @@
           [savingReply]="savingReply()"
           [savingEdit]="savingEdit()"
           [deletingId]="deletingId()"
-          [placeholderOnly]="placeholderOnly() || isPlaceholderContent(r)"
           (replyClick)="replyClick.emit($event)"
           (cancelReply)="cancelReply.emit()"
           (submitReply)="submitReply.emit($event)"

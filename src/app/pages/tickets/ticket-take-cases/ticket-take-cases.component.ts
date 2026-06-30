@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { SessionService } from '../../../core/auth/session.service';
 import { DataTableComponent, TableColumn } from '../../../shared/components/data-table/data-table.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
@@ -10,9 +10,11 @@ import { TicketService } from '../../../core/services/ticket.service';
 import { getApiErrorMessage } from '../../../core/utils/api-error-message';
 import { formatDateTimeEs } from '../../../shared/utils/display-labels';
 import { canAdminDeleteTicket } from '../../../shared/utils/ticket-delete.util';
-import { ticketApiRef, ticketDetailPath } from '../../../shared/utils/ticket-route.util';
+import { ticketApiRef, ticketDetailPath, ticketMatchesRef } from '../../../shared/utils/ticket-route.util';
 
 type TicketRow = Ticket & { createdAtDisplay: string };
+
+const HIGHLIGHT_DURATION_MS = 5_000;
 
 @Component({
   selector: 'app-ticket-take-cases',
@@ -22,15 +24,18 @@ type TicketRow = Ticket & { createdAtDisplay: string };
   styleUrl: './ticket-take-cases.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TicketTakeCasesComponent implements OnInit {
+export class TicketTakeCasesComponent implements OnInit, OnDestroy {
   private readonly ticketService = inject(TicketService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly confirmDialog = inject(ConfirmDialogService);
+  private highlightTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly hostRef = viewChild<ElementRef<HTMLElement>>('host');
   readonly sessionService = inject(SessionService);
   readonly permissionService = inject(PermissionService);
 
   /** Técnico: detalle solo tras Tomar Caso (asignación). Admin puede abrir antes. */
-  readonly canOpenDetail = computed(() => !this.sessionService.isTechnician());
+  readonly canOpenDetail = computed(() => !this.sessionService.hasTechnicianTicketWorkflow());
 
   /** Solo administradores (no técnicos) pueden eliminar en esta pantalla. */
   readonly canAdminDeleteOnTakeCases = computed(
@@ -48,6 +53,14 @@ export class TicketTakeCasesComponent implements OnInit {
   readonly tickets = signal<TicketRow[]>([]);
   readonly loading = signal(true);
   readonly takingApiRef = signal<string | null>(null);
+  readonly highlightRef = signal<string | null>(null);
+
+  readonly isRowHighlighted = (row: TicketRow): boolean => {
+    const ref = this.highlightRef();
+    return ref ? ticketMatchesRef(row, ref) : false;
+  };
+
+  readonly rowTrackKeyFn = (row: TicketRow): string => ticketApiRef(row);
 
   readonly columns: TableColumn<TicketRow>[] = [
     { field: 'title', header: 'Título', sortable: true, filter: true },
@@ -63,7 +76,61 @@ export class TicketTakeCasesComponent implements OnInit {
     this.takingApiRef() === ticketApiRef(row);
 
   ngOnInit(): void {
+    this.route.queryParamMap.subscribe((params) => {
+      const highlight = params.get('highlight')?.trim() ?? null;
+      if (highlight) {
+        this.startHighlight(highlight);
+      }
+    });
     this.reload();
+  }
+
+  ngOnDestroy(): void {
+    this.clearHighlightTimer();
+  }
+
+  private startHighlight(ref: string): void {
+    this.highlightRef.set(ref);
+    this.clearHighlightTimer();
+    this.highlightTimer = setTimeout(() => this.clearHighlight(), HIGHLIGHT_DURATION_MS);
+  }
+
+  private clearHighlight(): void {
+    this.highlightRef.set(null);
+    this.clearHighlightTimer();
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { highlight: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  private clearHighlightTimer(): void {
+    if (this.highlightTimer) {
+      clearTimeout(this.highlightTimer);
+      this.highlightTimer = null;
+    }
+  }
+
+  private scrollToHighlightedRow(): void {
+    const ref = this.highlightRef();
+    if (!ref) {
+      return;
+    }
+
+    const match = this.tickets().find((ticket) => ticketMatchesRef(ticket, ref));
+    if (!match) {
+      return;
+    }
+
+    const host = this.hostRef()?.nativeElement;
+    const rowKey = ticketApiRef(match);
+    const row =
+      host?.querySelector<HTMLElement>(`tr[data-row-key="${CSS.escape(rowKey)}"]`) ??
+      host?.querySelector<HTMLElement>('tr.row-highlight-pulse');
+
+    row?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   reload(): void {
@@ -72,6 +139,9 @@ export class TicketTakeCasesComponent implements OnInit {
       next: (data) => {
         this.tickets.set(data.map((t) => ({ ...t, createdAtDisplay: formatDateTimeEs(t.createdAt) })));
         this.loading.set(false);
+        if (this.highlightRef()) {
+          setTimeout(() => this.scrollToHighlightedRow(), 150);
+        }
       },
       error: () => this.loading.set(false),
     });
@@ -90,7 +160,7 @@ export class TicketTakeCasesComponent implements OnInit {
           next: () => {
             this.takingApiRef.set(null);
             this.confirmDialog.success('Caso tomado correctamente');
-            if (this.sessionService.isTechnician()) {
+            if (this.sessionService.hasTechnicianTicketWorkflow()) {
               void this.router.navigate(ticketDetailPath(ticket));
               return;
             }

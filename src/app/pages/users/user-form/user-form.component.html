@@ -31,6 +31,43 @@
         {{ validationAlert() }}
       </div>
     }
+    @if (photoAlert()) {
+      <div style="background:#fee2e2;border:1px solid #fecaca;color:#991b1b;border-radius:8px;padding:0.75rem 1rem;margin-bottom:1rem;font-size:0.86rem;">
+        {{ photoAlert() }}
+      </div>
+    }
+
+    <div class="profile-photo-section">
+      <app-user-avatar
+        [photoUrl]="avatarPhotoUrl()"
+        [name]="displayName()"
+        [cacheVersion]="profilePhotoVersion()"
+        size="lg"
+      />
+      @if (!isProtected()) {
+        <div class="profile-photo-actions">
+          <label class="btn-photo" [class.btn-photo--disabled]="loading()">
+            <svg lucideCamera [size]="16" aria-hidden="true" />
+            {{ pendingPhotoFile() ? 'Cambiar imagen' : 'Seleccionar foto' }}
+            <input
+              type="file"
+              accept=".png,.jpg,.jpeg,.webp,.gif,image/png,image/jpeg,image/webp,image/gif"
+              [disabled]="loading()"
+              (change)="onPhotoSelected($event)"
+              hidden
+            />
+          </label>
+          @if (hasVisiblePhoto()) {
+            <button type="button" class="btn-photo btn-photo--danger" [disabled]="loading()" (click)="removeProfilePhoto()">
+              <svg lucideTrash2 [size]="16" aria-hidden="true" />
+              Quitar foto
+            </button>
+          }
+          <small class="photo-hint">PNG, JPG, WEBP o GIF. Máximo 5 MB.</small>
+        </div>
+      }
+    </div>
+
     <div class="form-grid">
       <div class="form-field">
         <label>Usuario <span class="req">*</span></label>

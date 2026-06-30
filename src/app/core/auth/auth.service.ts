@@ -116,6 +116,7 @@ export class AuthService {
       roleId: Number(r.roleId ?? r['RoleId'] ?? 0) || undefined,
       roleName: String(r.roleName ?? r['RoleName'] ?? ''),
       isMasterAdmin: Boolean(r.isMasterAdmin ?? r['IsMasterAdmin'] ?? false),
+      profilePhotoUrl: (r.profilePhotoUrl ?? r['ProfilePhotoUrl'] ?? undefined) as string | undefined,
       permissions: (r.permissions ?? r['Permissions'] ?? undefined) as string[] | undefined,
     };
   }

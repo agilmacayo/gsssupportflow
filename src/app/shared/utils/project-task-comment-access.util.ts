@@ -67,6 +67,9 @@ export function canDeleteTaskComment(
 }
 
 export function isTaskCommentEdited(comment: TaskComment): boolean {
+  if (comment.isDeleted) {
+    return false;
+  }
   if (!comment.updatedAt) {
     return false;
   }

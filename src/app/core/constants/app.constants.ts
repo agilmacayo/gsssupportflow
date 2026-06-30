@@ -7,6 +7,8 @@ export const APP_CONSTANTS = {
   roleIdStorageKey: 'gss_role_id',
   defaultPageSize: 10,
   allowedFileExtensions: ['.pdf', '.doc', '.docx', '.xlsx', '.png', '.jpg', '.zip'],
+  profilePhotoExtensions: ['.png', '.jpg', '.jpeg', '.webp', '.gif'],
+  maxProfilePhotoSizeMb: 5,
 };
 
 export const PUBLIC_API_PATHS = [

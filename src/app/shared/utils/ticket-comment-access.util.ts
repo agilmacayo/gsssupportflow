@@ -74,6 +74,9 @@ export function canDeleteTicketComment(comment: TicketComment, ctx: TicketCommen
 }
 
 export function isCommentEdited(comment: TicketComment): boolean {
+  if (comment.isDeleted) {
+    return false;
+  }
   if (!comment.updatedAt) {
     return false;
   }

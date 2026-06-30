@@ -93,7 +93,8 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "open": false
+            "open": false,
+            "host": "0.0.0.0"
           },
           "configurations": {
             "production": {

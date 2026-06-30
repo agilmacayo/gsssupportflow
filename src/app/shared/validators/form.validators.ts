@@ -1,12 +1,23 @@
 import { AbstractControl, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 
+/** Elimina bloques que el API descarta y que inflan el contador local sin aportar texto visible. */
+function stripNonRichTextBlocks(html: string): string {
+  return html
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<head[\s\S]*?<\/head>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ');
+}
+
 export function plainTextFromHtml(html: string | null | undefined): string {
   if (!html) {
     return '';
   }
-  return html
+  return stripNonRichTextBlocks(html)
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/gi, ' ')
+    .replace(/\u200b/g, '')
+    .replace(/\u00a0/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }

@@ -1,8 +1,17 @@
-<div class="page-content ticket-list-page">
-  <app-page-header title="Nueva asignación" subtitle="Asigne un equipo a un usuario o departamento." />
-  <form class="panel-card panel-card--compact form-grid assignment-form" [formGroup]="form" (ngSubmit)="submit()">
-    <div class="select-field">
-      <label for="assignment-equipment">Equipo</label>
+<div class="dialog-header">
+  <div class="header-text">
+    <h2>Nueva asignación</h2>
+    <p>Asigne un equipo a un usuario o departamento.</p>
+  </div>
+  <button type="button" class="close-btn" (click)="closeForm()" aria-label="Cerrar">
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+  </button>
+</div>
+
+<div class="form-scroll">
+  <form class="form-grid" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="form-field">
+      <label for="assignment-equipment">Equipo <span class="req">*</span></label>
       <select id="assignment-equipment" formControlName="equipmentId">
         <option [ngValue]="null">Seleccione un equipo</option>
         @for (eq of equipments(); track eq.id) {
@@ -11,50 +20,50 @@
       </select>
     </div>
 
-    <div class="select-field">
-      <label for="assignment-type">Tipo</label>
+    <div class="form-field">
+      <label for="assignment-type">Tipo <span class="req">*</span></label>
       <select id="assignment-type" formControlName="assignmentType">
         @for (t of typeOptions; track t.value) {
-          <option [value]="t.value">{{ t.label }}</option>
+          <option [ngValue]="t.value">{{ t.label }}</option>
         }
       </select>
     </div>
 
     @if (isUserType()) {
-      <div class="select-field">
-        <label for="assignment-user">Usuario</label>
-        <select id="assignment-user" formControlName="userId">
-          <option [ngValue]="null">Seleccione un usuario</option>
-          @for (user of users(); track user.id) {
-            <option [ngValue]="user.id">{{ user.firstName }} {{ user.lastName }}</option>
-          }
-        </select>
+      <div class="form-field">
+        <label for="assignment-user">Usuario <span class="req">*</span></label>
+        <app-filterable-select
+          inputId="assignment-user"
+          formControlName="userId"
+          [options]="userOptions()"
+          placeholder="Seleccione un usuario"
+        />
       </div>
     } @else {
-      <div class="select-field">
-        <label for="assignment-department">Departamento</label>
-        <select id="assignment-department" formControlName="departmentId">
-          <option [ngValue]="null">Seleccione un departamento</option>
-          @for (department of departments(); track department.id) {
-            <option [ngValue]="department.id">{{ department.name }}</option>
-          }
-        </select>
+      <div class="form-field">
+        <label for="assignment-department">Departamento <span class="req">*</span></label>
+        <app-filterable-select
+          inputId="assignment-department"
+          formControlName="departmentId"
+          [options]="departmentOptions()"
+          placeholder="Seleccione un departamento"
+        />
       </div>
     }
 
-    <div class="date-field">
-      <label for="assignment-start">Fecha inicio</label>
-      <app-date-input inputId="assignment-start" formControlName="startDate" ariaLabel="Fecha de inicio" />
+    <div class="form-field">
+      <label for="assignment-start">Fecha de asignación <span class="req">*</span></label>
+      <app-date-input inputId="assignment-start" formControlName="startDate" ariaLabel="Fecha de asignación" />
     </div>
 
-    <div class="select-field full-width">
+    <div class="form-field full-width">
       <label for="assignment-observation">Observación</label>
       <input id="assignment-observation" type="text" formControlName="observation" />
     </div>
 
-    <div class="actions">
-      <a class="btn-outline-gss" routerLink="/app/assignments">Cancelar</a>
-      <button class="btn-primary-gss" type="submit" [disabled]="loading()">
+    <div class="form-footer full-width">
+      <button type="button" class="btn-cancel" (click)="closeForm()" [disabled]="loading()">Cancelar</button>
+      <button type="submit" class="btn-save" [disabled]="loading()">
         {{ loading() ? 'Guardando...' : 'Guardar' }}
       </button>
     </div>

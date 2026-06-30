@@ -31,9 +31,11 @@ export class ProjectListComponent implements OnInit {
   readonly loading = signal(true);
 
   readonly pageSubtitle = () =>
-    this.sessionService.isTechnician()
+    this.sessionService.hasTechnicianTicketWorkflow() && !this.sessionService.isLeader()
       ? 'Consulta los proyectos y gestiona las tareas asignadas a usted.'
-      : 'Gestiona y organiza todos los proyectos de la empresa.';
+      : this.sessionService.isLeader()
+        ? 'Gestiona proyectos, tareas y el tablero Kanban.'
+        : 'Gestiona y organiza todos los proyectos de la empresa.';
 
   readonly columns: TableColumn<ProjectRow>[] = [
     { field: 'name', header: 'Proyecto', sortable: true, filter: true },

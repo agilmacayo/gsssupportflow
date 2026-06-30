@@ -56,3 +56,25 @@ export function ticketApiRef(ticket: Pick<Ticket, 'publicId' | 'id'>): string {
   }
   return String(ticket.id);
 }
+
+/** Compara un ticket con una referencia de ruta o notificación (publicId o id numérico). */
+export function ticketMatchesRef(
+  ticket: Pick<Ticket, 'publicId' | 'id'>,
+  ref: string | null | undefined,
+): boolean {
+  const normalizedRef = (ref ?? '').trim();
+  if (!normalizedRef) {
+    return false;
+  }
+
+  const publicId = ticketPublicIdFromApi(normalizedRef);
+  if (isTicketPublicId(publicId)) {
+    return ticketPublicIdFromApi(ticket.publicId) === publicId;
+  }
+
+  if (isTicketInternalId(normalizedRef)) {
+    return ticket.id === Number(normalizedRef);
+  }
+
+  return false;
+}

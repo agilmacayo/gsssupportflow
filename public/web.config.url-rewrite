@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPA Angular en IIS con módulo URL Rewrite instalado.
+  Renombrar a web.config en el servidor (o sustituir el de public/ antes del build).
+
+  Reescribe cualquier ruta que no sea archivo físico hacia index.html.
+  No usa httpErrors ni defaultDocument: evita los conflictos que daban 500/404.
+-->
+<configuration>
+  <system.webServer>
+    <rewrite>
+      <rules>
+        <rule name="Angular SPA" stopProcessing="true">
+          <match url=".*" />
+          <conditions logicalGrouping="MatchAll">
+            <add input="{REQUEST_FILENAME}" matchType="IsFile" negate="true" />
+            <add input="{REQUEST_FILENAME}" matchType="IsDirectory" negate="true" />
+            <add input="{REQUEST_URI}" pattern="\.(css|js|mjs|map|json|png|jpg|jpeg|gif|ico|svg|webp|woff|woff2|ttf|eot)$" negate="true" />
+          </conditions>
+          <action type="Rewrite" url="index.html" />
+        </rule>
+      </rules>
+    </rewrite>
+  </system.webServer>
+</configuration>

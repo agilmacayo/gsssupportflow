@@ -95,14 +95,14 @@
               <div class="subtask-row">
                 <label
                   class="toggle-switch"
-                  [class.toggle-switch--disabled]="!canManageTask()"
+                  [class.toggle-switch--disabled]="!canCompleteSubTasks()"
                   [attr.aria-label]="st.isCompleted ? 'Marcar pendiente' : 'Marcar completada'"
                 >
                   <input
                     type="checkbox"
                     class="toggle-switch__input"
                     [checked]="st.isCompleted"
-                    [disabled]="!canManageTask()"
+                    [disabled]="!canCompleteSubTasks()"
                     (change)="toggleSubTask(st.id, st.title, $event)"
                   />
                   <span class="toggle-switch__track" aria-hidden="true">
@@ -144,7 +144,6 @@
               [savingReply]="savingComment()"
               [savingEdit]="savingEdit()"
               [deletingId]="deletingCommentId()"
-              [placeholderOnly]="isPlaceholderComment(c.content)"
               (replyClick)="onReplyClick($event)"
               (cancelReply)="cancelReply()"
               (submitReply)="submitReply($event)"
