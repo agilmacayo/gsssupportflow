@@ -95,6 +95,7 @@ const POLL_INTERVAL_MS = 60_000;
         padding: 0.5rem;
         border-radius: 8px;
         display: flex;
+        transition: background-color 0.18s ease, color 0.18s ease;
       }
       .icon-btn:hover {
         background: #f1f5f9;
@@ -115,6 +116,7 @@ const POLL_INTERVAL_MS = 60_000;
         display: flex;
         align-items: center;
         justify-content: center;
+        animation: gss-badge-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
       }
       .dropdown {
         position: absolute;
@@ -128,6 +130,28 @@ const POLL_INTERVAL_MS = 60_000;
         border-radius: 12px;
         box-shadow: 0 12px 40px rgba(15, 23, 42, 0.12);
         z-index: 300;
+        transform-origin: top right;
+        animation: gss-dropdown-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+      @keyframes gss-dropdown-in {
+        from {
+          opacity: 0;
+          transform: translateY(-8px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      @keyframes gss-badge-in {
+        from {
+          opacity: 0;
+          transform: scale(0.6);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
       }
       .dropdown-head {
         display: flex;
@@ -157,9 +181,16 @@ const POLL_INTERVAL_MS = 60_000;
         background: #fff;
         cursor: pointer;
         text-align: left;
+        transition: background-color 0.15s ease;
+      }
+      .item:hover {
+        background: #f8fafc;
       }
       .item.unread {
         background: #eff6ff;
+      }
+      .item.unread:hover {
+        background: #dbeafe;
       }
       .item strong.headline {
         font-size: 0.8125rem;

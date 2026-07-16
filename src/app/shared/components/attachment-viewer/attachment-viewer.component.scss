@@ -119,6 +119,66 @@
   }
 }
 
+.image-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  width: 100%;
+  min-height: 0;
+  height: min(68vh, 640px);
+}
+
+.zoom-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.zoom-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  color: #1e293b;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: $accent;
+    color: $accent;
+    background: #eff6ff;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.zoom-label {
+  min-width: 3.25rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+}
+
+.zoom-hint {
+  margin-left: 0.35rem;
+  font-size: 0.6875rem;
+  color: #94a3b8;
+
+  @media (max-width: 640px) {
+    display: none;
+  }
+}
+
 .viewer-frame {
   width: 100%;
   background: #fff;
@@ -127,17 +187,24 @@
   box-shadow: $shadow;
 
   &--image {
+    position: relative;
+    flex: 1;
+    min-height: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    max-height: min(68vh, 640px);
-    overflow: auto;
+    overflow: hidden;
     padding: 0.5rem;
+    touch-action: none;
+    user-select: none;
+    cursor: default;
 
-    img {
-      max-width: 100%;
-      max-height: min(66vh, 620px);
-      object-fit: contain;
+    &.is-zoomed {
+      cursor: grab;
+    }
+
+    &.is-panning {
+      cursor: grabbing;
     }
   }
 
@@ -147,6 +214,28 @@
     height: min(68vh, 640px);
     border: none;
   }
+}
+
+.image-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+  transition: transform 0.12s ease-out;
+  will-change: transform;
+
+  img {
+    max-width: min(100%, 900px);
+    max-height: min(60vh, 560px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    pointer-events: none;
+  }
+}
+
+.viewer-frame--image.is-panning .image-stage {
+  transition: none;
 }
 
 .viewer-unsupported {

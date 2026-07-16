@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   OnDestroy,
   OnInit,
   computed,
@@ -83,6 +84,9 @@ export class ProjectTaskDetailComponent implements OnInit, OnDestroy {
   readonly loading = signal(true);
   readonly savingComment = signal(false);
   readonly newSubTaskTitle = new FormControl('');
+  readonly editingSubTaskId = signal<number | null>(null);
+  readonly editingSubTaskTitle = new FormControl('', { nonNullable: true });
+  readonly savingSubTaskId = signal<number | null>(null);
   readonly commentControl = new FormControl('', { nonNullable: true });
   readonly replyingTo = signal<TaskComment | null>(null);
   readonly editingComment = signal<TaskComment | null>(null);
@@ -90,6 +94,9 @@ export class ProjectTaskDetailComponent implements OnInit, OnDestroy {
   readonly savingEdit = signal(false);
   readonly pendingCommentFiles = signal<PendingUploadFile[]>([]);
   private readonly commentFileUpload = viewChild(FileUploadComponent);
+  private readonly subTaskEditInput = viewChild<ElementRef<HTMLInputElement>>('subTaskEditInput');
+
+  readonly subTaskTitleMax = 200;
 
   readonly commentAccessContext = computed((): ProjectTaskCommentAccessContext => ({
     currentUserId: this.tokenService.getUserId() ?? this.sessionService.currentUser()?.id ?? null,
@@ -177,9 +184,14 @@ export class ProjectTaskDetailComponent implements OnInit, OnDestroy {
   }
 
   addSubTask(): void {
+    this.commitPendingSubTaskEdit();
     const t = this.task();
     const title = (this.newSubTaskTitle.value ?? '').trim();
-    if (!t || !title || !this.canManageTask()) {
+    if (!t || !this.canManageTask()) {
+      return;
+    }
+    if (!title) {
+      void this.confirmDialog.error('El título de la subtarea es obligatorio.');
       return;
     }
     this.projectService.createSubTask(t.id, title).subscribe({
@@ -200,6 +212,94 @@ export class ProjectTaskDetailComponent implements OnInit, OnDestroy {
       next: () => this.load(),
       error: (err: Error) => this.confirmDialog.error(err.message || 'No se pudo actualizar la subtarea'),
     });
+  }
+
+  isEditingSubTask(subTaskId: number): boolean {
+    return this.editingSubTaskId() === subTaskId;
+  }
+
+  startEditSubTask(subTask: SubTask): void {
+    if (!this.canManageTask()) {
+      return;
+    }
+    const currentEditId = this.editingSubTaskId();
+    if (currentEditId != null && currentEditId !== subTask.id) {
+      const current = this.task()?.subTasks?.find((s) => s.id === currentEditId);
+      if (current) {
+        this.saveSubTaskEdit(current);
+      }
+    }
+    this.editingSubTaskId.set(subTask.id);
+    this.editingSubTaskTitle.setValue(subTask.title);
+    queueMicrotask(() => this.subTaskEditInput()?.nativeElement.focus());
+  }
+
+  cancelSubTaskEdit(): void {
+    this.editingSubTaskId.set(null);
+    this.editingSubTaskTitle.reset('');
+  }
+
+  saveSubTaskEdit(subTask: SubTask, requireTitle = false): void {
+    if (!this.canManageTask() || this.savingSubTaskId() != null) {
+      return;
+    }
+    if (this.editingSubTaskId() !== subTask.id) {
+      return;
+    }
+    const title = (this.editingSubTaskTitle.value ?? '').trim();
+    if (!title) {
+      if (requireTitle) {
+        void this.confirmDialog.error('El título de la subtarea es obligatorio.');
+      } else {
+        this.cancelSubTaskEdit();
+      }
+      return;
+    }
+    if (title === subTask.title) {
+      this.cancelSubTaskEdit();
+      return;
+    }
+    this.savingSubTaskId.set(subTask.id);
+    this.projectService.updateSubTask(subTask.id, title, subTask.isCompleted).subscribe({
+      next: () => {
+        this.savingSubTaskId.set(null);
+        this.cancelSubTaskEdit();
+        this.load();
+      },
+      error: (err: Error) => {
+        this.savingSubTaskId.set(null);
+        this.confirmDialog.error(err.message || 'No se pudo actualizar la subtarea');
+      },
+    });
+  }
+
+  onSubTaskTitleKeydown(event: KeyboardEvent, subTask: SubTask): void {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      this.saveSubTaskEdit(subTask, true);
+      return;
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.cancelSubTaskEdit();
+    }
+  }
+
+  onSubTaskEditBlur(subTask: SubTask): void {
+    queueMicrotask(() => this.saveSubTaskEdit(subTask));
+  }
+
+  private commitPendingSubTaskEdit(): void {
+    const editId = this.editingSubTaskId();
+    if (editId == null) {
+      return;
+    }
+    const current = this.task()?.subTasks?.find((s) => s.id === editId);
+    if (current) {
+      this.saveSubTaskEdit(current);
+    } else {
+      this.cancelSubTaskEdit();
+    }
   }
 
   async deleteSubTask(subTask: SubTask): Promise<void> {

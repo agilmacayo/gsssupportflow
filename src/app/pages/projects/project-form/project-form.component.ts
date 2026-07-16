@@ -100,6 +100,9 @@ function participantRoleLabelEs(roleName: string): string {
         font-size: 0.9375rem;
         font-family: inherit;
       }
+      .field-uppercase {
+        text-transform: uppercase;
+      }
       .form-field input:focus,
       .form-field textarea:focus {
         outline: none;
@@ -233,6 +236,7 @@ export class ProjectFormComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.setupUppercaseFields();
     this.loadCandidates();
 
     const routeId = this.route.snapshot.paramMap.get('id');
@@ -243,8 +247,8 @@ export class ProjectFormComponent implements OnInit {
       this.projectService.getById(this.projectId).subscribe({
         next: (p) => {
           this.form.patchValue({
-            name: p.name,
-            description: p.description ?? '',
+            name: (p.name ?? '').toUpperCase(),
+            description: (p.description ?? '').toUpperCase(),
           });
           this.existingParticipants = p.participants ?? [];
           this.selectedParticipantIds.set(this.existingParticipants.map((x) => x.userId));
@@ -288,14 +292,15 @@ export class ProjectFormComponent implements OnInit {
       return;
     }
 
-    const name = this.form.controls.name.value.trim();
-    const description = this.form.controls.description.value.trim();
+    const name = this.form.controls.name.value.trim().toUpperCase();
+    const description = this.form.controls.description.value.trim().toUpperCase();
     if (!name || !description) {
       this.form.markAllAsTouched();
       this.validationAlert.set('El nombre y la descripción son obligatorios.');
       return;
     }
 
+    this.form.patchValue({ name, description }, { emitEvent: false });
     const participantUserIds = this.selectedParticipantIds();
     const dto: CreateProject | UpdateProject = { name, description, participantUserIds };
     this.validationAlert.set('');
@@ -328,6 +333,24 @@ export class ProjectFormComponent implements OnInit {
     } else {
       void this.router.navigate(['/app/projects']);
     }
+  }
+
+  private setupUppercaseFields(): void {
+    this.form.controls.name.valueChanges.subscribe((value) => {
+      this.validationAlert.set('');
+      const next = (value ?? '').toUpperCase();
+      if (value !== next) {
+        this.form.controls.name.setValue(next, { emitEvent: false });
+      }
+    });
+
+    this.form.controls.description.valueChanges.subscribe((value) => {
+      this.validationAlert.set('');
+      const next = (value ?? '').toUpperCase();
+      if (value !== next) {
+        this.form.controls.description.setValue(next, { emitEvent: false });
+      }
+    });
   }
 
   private loadCandidates(): void {

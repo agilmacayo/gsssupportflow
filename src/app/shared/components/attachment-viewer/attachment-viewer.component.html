@@ -31,8 +31,55 @@
     } @else if (error()) {
       <p class="viewer-status viewer-status--error">{{ error() }}</p>
     } @else if (mode() === 'image' && objectUrl()) {
-      <div class="viewer-frame viewer-frame--image">
-        <img [src]="objectUrl()!" [alt]="file.fileName" />
+      <div class="image-viewer">
+        <div class="zoom-toolbar" role="toolbar" aria-label="Controles de zoom">
+          <button
+            type="button"
+            class="zoom-btn"
+            (click)="zoomOut()"
+            [disabled]="!canZoomOut()"
+            aria-label="Alejar"
+            title="Alejar (−)"
+          >
+            <svg lucideMinus [size]="16" />
+          </button>
+          <span class="zoom-label" aria-live="polite">{{ zoomPercentLabel() }}</span>
+          <button
+            type="button"
+            class="zoom-btn"
+            (click)="zoomIn()"
+            [disabled]="!canZoomIn()"
+            aria-label="Acercar"
+            title="Acercar (+)"
+          >
+            <svg lucidePlus [size]="16" />
+          </button>
+          <button
+            type="button"
+            class="zoom-btn"
+            (click)="resetZoom()"
+            aria-label="Restablecer zoom"
+            title="Restablecer (0)"
+          >
+            <svg lucideRotateCcw [size]="16" />
+          </button>
+          <span class="zoom-hint">Rueda para zoom · Arrastre para mover · Doble clic</span>
+        </div>
+        <div
+          class="viewer-frame viewer-frame--image"
+          [class.is-zoomed]="zoom() > 1.01"
+          [class.is-panning]="isPanning()"
+          (wheel)="onImageWheel($event)"
+          (pointerdown)="onPanStart($event)"
+          (pointermove)="onPanMove($event)"
+          (pointerup)="onPanEnd($event)"
+          (pointercancel)="onPanEnd($event)"
+          (dblclick)="onImageDoubleClick()"
+        >
+          <div class="image-stage" [style.transform]="imageTransform()">
+            <img [src]="objectUrl()!" [alt]="file.fileName" draggable="false" />
+          </div>
+        </div>
       </div>
     } @else if (mode() === 'pdf' && pdfUrl()) {
       <iframe class="viewer-frame viewer-frame--pdf" [src]="pdfUrl()!" [title]="file.fileName"></iframe>

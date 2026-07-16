@@ -7,7 +7,7 @@
 >
   <svg lucideCloudUpload [size]="36" class="upload-icon" />
   <p class="upload-title">Arrastre, suelte o pegue archivos aquí</p>
-  <p class="upload-hint">PDF, Word, Excel, PNG, JPG — máx. 10 MB · también Ctrl+V</p>
+  <p class="upload-hint">PDF, Word, Excel, PNG, JPG — máx. 10 MB · pegue aquí o en la descripción</p>
   <label class="upload-btn">
     Seleccionar archivos
     <input type="file" [accept]="accept" multiple hidden (change)="onFileInput($event)" />
@@ -23,7 +23,7 @@
     @for (item of pending(); track item.name; let i = $index) {
       <li>
         <span class="file-meta">
-          <strong>{{ item.name }}</strong>
+          <strong [title]="item.name">{{ item.name }}</strong>
           <small>{{ item.sizeLabel }}</small>
         </span>
         <button type="button" class="remove-btn" (click)="remove(i)" aria-label="Quitar archivo">

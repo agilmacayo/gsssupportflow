@@ -152,19 +152,23 @@
   li {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 0.35rem 0.5rem;
     padding: 0.4rem 0.5rem;
     border: 1px solid #e2e8f0;
     border-radius: 6px;
     background: #fff;
     font-size: 0.8125rem;
+    min-width: 0;
+    overflow: hidden;
   }
 
   .edit-att-name {
     flex: 1;
     min-width: 0;
-    word-break: break-all;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-weight: 600;
     color: #1e293b;
   }
@@ -222,16 +226,19 @@
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+  min-width: 0;
 
   li {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 0.5rem;
     padding: 0.5rem;
     border: 1px solid #e2e8f0;
     border-radius: 6px;
     background: #fff;
+    min-width: 0;
+    overflow: hidden;
   }
 }
 
@@ -257,6 +264,8 @@
 }
 
 .file-link {
+  display: block;
+  max-width: 100%;
   padding: 0;
   border: none;
   background: none;
@@ -265,7 +274,9 @@
   font-weight: 600;
   color: $accent;
   cursor: pointer;
-  word-break: break-all;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 
   &:hover {
     text-decoration: underline;

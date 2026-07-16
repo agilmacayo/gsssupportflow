@@ -69,22 +69,54 @@
 .editor-box {
   border: 1px solid #cbd5e1;
   border-radius: 6px;
-  overflow: hidden;
-  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  height: 260px;
+  min-height: 260px;
+  max-height: 260px;
   background: #fff;
+  overflow: hidden;
 
-  :global(.NgxEditor) {
-    min-height: 140px;
+  ngx-editor-menu {
+    flex-shrink: 0;
+  }
+
+  ::ng-deep ngx-editor {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  ::ng-deep .NgxEditor {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     border: none;
   }
 
-  :global(.NgxEditor__MenuBar) {
+  ::ng-deep .NgxEditor__MenuBar {
+    flex-shrink: 0;
     border-bottom: 1px solid #e2e8f0;
     background: #f8fafc;
   }
 
+  ::ng-deep .NgxEditor__Content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+  }
+
   &--readonly {
+    height: auto;
     min-height: 120px;
+    max-height: 260px;
+    overflow-y: auto;
     background: #fff;
   }
 }
@@ -136,16 +168,20 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
 
   li {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 0.5rem;
     padding: 0.5rem 0.65rem;
     border: 1px solid #e2e8f0;
     border-radius: 8px;
     background: #f8fafc;
+    min-width: 0;
+    overflow: hidden;
   }
 
   .task-att-preview {
@@ -168,6 +204,7 @@
   .file-meta {
     min-width: 0;
     flex: 1;
+    overflow: hidden;
   }
 
   .file-meta small {
@@ -178,6 +215,7 @@
 
   .file-link {
     display: block;
+    max-width: 100%;
     padding: 0;
     border: none;
     background: none;
@@ -186,7 +224,9 @@
     font-weight: 600;
     color: $accent;
     text-decoration: none;
-    word-break: break-all;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     cursor: pointer;
 
     &:hover {

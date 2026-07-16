@@ -51,6 +51,14 @@ export class FileUploadComponent {
     this.addFiles(files);
   }
 
+  /** Permite que el editor redirija archivos pegados/soltados a esta zona. */
+  addExternalFiles(files: File[]): void {
+    if (!files.length) {
+      return;
+    }
+    this.addFiles(files);
+  }
+
   private filesFromClipboard(event: ClipboardEvent): File[] {
     const dt = event.clipboardData;
     if (!dt) {
@@ -87,10 +95,11 @@ export class FileUploadComponent {
 
   private addFiles(files: File[]): void {
     const valid: PendingUploadFile[] = [];
-    for (const file of files) {
+    for (const raw of files) {
+      const file = this.ensureFileName(raw);
       const ext = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
       if (!APP_CONSTANTS.allowedFileExtensions.includes(ext)) {
-        this.error = `Formato no permitido: ${ext}`;
+        this.error = `Formato no permitido: ${ext || '(sin extensión)'}`;
         continue;
       }
       if (file.size > 10 * 1024 * 1024) {
@@ -108,6 +117,32 @@ export class FileUploadComponent {
     const next = [...this.pending(), ...valid];
     this.pending.set(next);
     this.filesChanged.emit(next);
+  }
+
+  private ensureFileName(file: File): File {
+    if (file.name.includes('.') && !file.name.endsWith('.')) {
+      return file;
+    }
+    const mime = file.type.toLowerCase();
+    const ext =
+      mime === 'image/png'
+        ? '.png'
+        : mime === 'image/jpeg' || mime === 'image/jpg'
+          ? '.jpg'
+          : mime === 'image/webp'
+            ? '.webp'
+            : mime === 'image/gif'
+              ? '.gif'
+              : mime === 'application/pdf'
+                ? '.pdf'
+                : '';
+    if (!ext) {
+      return file;
+    }
+    return new File([file], `imagen-pegada-${Date.now()}${ext}`, {
+      type: file.type,
+      lastModified: file.lastModified,
+    });
   }
 
   private formatSize(bytes: number): string {

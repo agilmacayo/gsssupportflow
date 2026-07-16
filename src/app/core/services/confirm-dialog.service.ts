@@ -40,8 +40,17 @@ export class ConfirmDialogService {
       target: 'body',
       /** Evita doble ajuste de scroll con MatDialog (parpadeo del fondo). */
       scrollbarPadding: false,
-      /** Menos conflicto visual al abrir sobre un MatDialog ya animado. */
-      animation: false,
+      animation: true,
+      showClass: {
+        popup: 'gss-swal-show',
+        backdrop: 'gss-swal-backdrop-show',
+        icon: 'swal2-icon-show',
+      },
+      hideClass: {
+        popup: 'gss-swal-hide',
+        backdrop: 'swal2-backdrop-hide',
+        icon: 'swal2-icon-hide',
+      },
       /** Capa superior del navegador: por encima de MatDialog sin tocar el DOM después. */
       topLayer: ConfirmDialogService.supportsTopLayer,
     };

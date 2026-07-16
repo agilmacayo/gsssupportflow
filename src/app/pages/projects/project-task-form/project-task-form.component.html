@@ -62,6 +62,7 @@
                       <a
                         class="file-link"
                         [href]="resolveApiUrl(file.downloadUrl)"
+                        [title]="file.fileName"
                         target="_blank"
                         rel="noopener noreferrer"
                         (click)="$event.stopPropagation()"

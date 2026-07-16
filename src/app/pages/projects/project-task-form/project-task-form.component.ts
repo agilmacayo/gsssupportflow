@@ -6,6 +6,7 @@ import {
   OnInit,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
@@ -31,6 +32,7 @@ import {
   buildNgxEditorDescriptionPayload,
   readNgxEditorPlainText,
 } from '../../../shared/utils/ngx-editor-content.util';
+import { createNgxEditorWithSpellcheck } from '../../../shared/utils/ngx-editor-spellcheck.util';
 import { plainTextFromHtml } from '../../../shared/validators/form.validators';
 import {
   TASK_DESCRIPTION_MAX,
@@ -72,6 +74,7 @@ export class ProjectTaskFormComponent implements OnInit, OnDestroy {
   private readonly confirmDialog = inject(ConfirmDialogService);
   readonly dialogRef = inject(MatDialogRef<ProjectTaskFormComponent>);
   readonly data = inject<ProjectTaskFormData>(MAT_DIALOG_DATA);
+  private readonly fileUpload = viewChild(FileUploadComponent);
 
   readonly participants = signal<ProjectParticipant[]>([]);
   private pendingResponsibleName: string | null = null;
@@ -104,7 +107,9 @@ export class ProjectTaskFormComponent implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
-    this.editor = new Editor();
+    this.editor = createNgxEditorWithSpellcheck({
+      onPasteFiles: (files) => this.fileUpload()?.addExternalFiles(files),
+    });
     this.editor.update.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.refreshDescriptionLength();
     });

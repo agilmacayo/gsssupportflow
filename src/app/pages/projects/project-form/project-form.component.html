@@ -14,14 +14,14 @@
     }
     <div class="form-field">
       <label for="projectName">Nombre <span class="req">*</span></label>
-      <input id="projectName" type="text" formControlName="name" autocomplete="off" />
+      <input id="projectName" type="text" class="field-uppercase" formControlName="name" autocomplete="off" />
       @if (form.controls.name.touched && form.controls.name.invalid) {
         <span class="field-error">El nombre es obligatorio.</span>
       }
     </div>
     <div class="form-field">
       <label for="projectDescription">Descripción <span class="req">*</span></label>
-      <textarea id="projectDescription" rows="4" formControlName="description"></textarea>
+      <textarea id="projectDescription" rows="4" class="field-uppercase" formControlName="description"></textarea>
       @if (form.controls.description.touched && form.controls.description.invalid) {
         <span class="field-error">La descripción es obligatoria.</span>
       }

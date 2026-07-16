@@ -61,7 +61,7 @@
                   </button>
                 }
                 <div class="file-meta">
-                  <button type="button" class="file-link" (click)="openTaskAttachments(i)">
+                  <button type="button" class="file-link" [title]="file.fileName" (click)="openTaskAttachments(i)">
                     {{ file.fileName }}
                   </button>
                   <small>{{ formatAttachmentSize(file.fileSize) }}</small>
@@ -109,10 +109,59 @@
                     <span class="toggle-switch__thumb"></span>
                   </span>
                 </label>
-                <span class="subtask-title" [class.done]="st.isCompleted">{{ st.title }}</span>
+                @if (isEditingSubTask(st.id)) {
+                  <input
+                    #subTaskEditInput
+                    type="text"
+                    class="subtask-title-input"
+                    [formControl]="editingSubTaskTitle"
+                    [attr.maxlength]="subTaskTitleMax"
+                    [disabled]="savingSubTaskId() === st.id"
+                    (keydown)="onSubTaskTitleKeydown($event, st)"
+                    (blur)="onSubTaskEditBlur(st)"
+                  />
+                } @else {
+                  <span class="subtask-title" [class.done]="st.isCompleted">{{ st.title }}</span>
+                }
               </div>
               @if (canManageTask()) {
-                <button type="button" class="btn-link-danger" (click)="deleteSubTask(st)">Eliminar</button>
+                <div class="subtask-actions">
+                  @if (isEditingSubTask(st.id)) {
+                    <button
+                      type="button"
+                      class="task-save-btn"
+                      aria-label="Guardar subtarea"
+                      title="Guardar subtarea"
+                      [disabled]="savingSubTaskId() === st.id"
+                      (mousedown)="$event.preventDefault()"
+                      (click)="saveSubTaskEdit(st, true)"
+                    >
+                      <i class="pi pi-save" aria-hidden="true"></i>
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      class="task-edit-btn"
+                      aria-label="Editar subtarea"
+                      title="Editar subtarea"
+                      (mousedown)="$event.preventDefault()"
+                      (click)="startEditSubTask(st)"
+                    >
+                      <i class="pi pi-pencil" aria-hidden="true"></i>
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="task-delete-btn"
+                    aria-label="Eliminar subtarea"
+                    title="Eliminar subtarea"
+                    [disabled]="isEditingSubTask(st.id)"
+                    (mousedown)="$event.preventDefault()"
+                    (click)="deleteSubTask(st)"
+                  >
+                    <i class="pi pi-trash" aria-hidden="true"></i>
+                  </button>
+                </div>
               }
             </li>
           }
@@ -123,7 +172,14 @@
       @if (canManageTask()) {
         <div class="subtask-add">
           <input type="text" [formControl]="newSubTaskTitle" placeholder="Nueva subtarea..." />
-          <button type="button" class="btn-primary-sm" (click)="addSubTask()">Agregar</button>
+          <button
+            type="button"
+            class="btn-primary-sm"
+            (mousedown)="$event.preventDefault()"
+            (click)="addSubTask()"
+          >
+            Agregar
+          </button>
         </div>
       }
     </section>

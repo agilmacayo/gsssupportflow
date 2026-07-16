@@ -29,6 +29,7 @@ import {
 import { EmojiPickerComponent } from '../../../shared/components/emoji-picker/emoji-picker.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { insertEmojiInNgxEditor } from '../../../shared/utils/emoji-insert.util';
+import { stripImagesFromHtml } from '../../../shared/utils/ngx-editor-paste-files.util';
 import {
   createNgxEditorWithSpellcheck,
   patchNgxEditorSpellcheck,
@@ -82,6 +83,7 @@ export class TicketFormComponent implements OnInit, AfterViewInit, OnDestroy {
 
   readonly modalMode = input(false);
   private readonly editorHost = viewChild<ElementRef<HTMLElement>>('editorHost');
+  private readonly fileUpload = viewChild(FileUploadComponent);
   private spellcheckObserver?: MutationObserver;
   /** Referencia del ticket al editar en modal (GUID o id). */
   readonly editTicketRef = input<string | null>(null);
@@ -116,7 +118,9 @@ export class TicketFormComponent implements OnInit, AfterViewInit, OnDestroy {
   });
 
   ngOnInit(): void {
-    this.editor = createNgxEditorWithSpellcheck();
+    this.editor = createNgxEditorWithSpellcheck({
+      onPasteFiles: (files) => this.fileUpload()?.addExternalFiles(files),
+    });
     this.form.controls.title.valueChanges.subscribe((value) => {
       const upper = (value ?? '').toUpperCase();
       if (value !== upper) {
@@ -374,7 +378,7 @@ export class TicketFormComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     const title = raw.title.trim();
-    const description = (raw.description ?? '').trim();
+    const description = stripImagesFromHtml((raw.description ?? '').trim());
     const plainDescription = plainTextFromHtml(description);
 
     if (!title || !plainDescription) {
